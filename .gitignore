@@ -1,0 +1,18 @@
+# Private working notes, never committed.
+BRIEF.md
+brief*.md
+NOTES.md
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Raw GGUF headers and weight files are a download cache. The committed ground truth is the
+# manifest in data/ (rebuild with tools/fetch_gguf_manifest.py).
+data/cache/
+*.gguf
+
+rtl/**/build/
+results/*.tmp
