@@ -1,0 +1,38 @@
+# Model files this study reads, pinned by Hub commit. Only headers are fetched
+# (tools/fetch_gguf_manifest.py --all data/models.yaml); each key is a directory under data/.
+bonsai25_27b:
+  repo: prism-ml/Ternary-Bonsai-2.5-27B-GGUF
+  revision: 28a7093cc25bc151cc2b284c5570f12ce343fdcf
+  files:
+    - Ternary-Bonsai-2.5-27B-PTQ1_0.gguf
+    - Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf
+    - Ternary-Bonsai-2.5-27B-PQ2_0.gguf
+    - Ternary-Bonsai-2.5-27B-PQ2_0-mtp.gguf
+    - Ternary-Bonsai-2.5-27B-Q2_0.gguf
+    - Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf
+bonsai2_27b:
+  repo: prism-ml/Ternary-Bonsai-2-27B-gguf
+  revision: 839bd57023c1558945afea70a74fa83c054f35f9
+  files:
+    - Ternary-Bonsai-2-27B-PTQ1_0.gguf
+    - Ternary-Bonsai-2-27B-PQ2_0.gguf
+bonsai2_9b:
+  repo: prism-ml/Ternary-Bonsai-2-9B-gguf
+  revision: 82265ccc78ddaac4700286a35e9badcc32376dd9
+  files:
+    - Ternary-Bonsai-2-9B-PTQ1_0.gguf
+    - Ternary-Bonsai-2-9B-PQ2_0.gguf
+    - Ternary-Bonsai-2-9B-PQ2_0-MTP-Q8_0.gguf
+bonsai2_4b:
+  repo: prism-ml/Ternary-Bonsai-2-4B-gguf
+  revision: 50ebba61be85e5be07e8083db468ace0fc1bac43
+  files:
+    - Ternary-Bonsai-2-4B-PTQ1_0.gguf
+    - Ternary-Bonsai-2-4B-PQ2_0.gguf
+    - Ternary-Bonsai-2-4B-PQ2_0-MTP-Q8_0.gguf
+bonsai2_2b:
+  repo: prism-ml/Ternary-Bonsai-2-2B-gguf
+  revision: a6032a5089ac27e96be3a80c7b42d1ad0bd89887
+  files:
+    - Ternary-Bonsai-2-2B-PTQ1_0.gguf
+    - Ternary-Bonsai-2-2B-PQ2_0.gguf

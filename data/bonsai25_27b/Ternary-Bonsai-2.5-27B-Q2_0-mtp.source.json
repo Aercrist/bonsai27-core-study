@@ -1,0 +1,12 @@
+{
+ "repo": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+ "revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf",
+ "file": "Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf",
+ "file_bytes": 7912178944,
+ "gguf_version": 3,
+ "header_bytes": 11121916,
+ "data_start": 11121920,
+ "alignment": 32,
+ "n_tensors": 866,
+ "header_sha256": "67dfaed285c2822e6de6ab73bc9d9751a58d7fdf70f343d931d29fa893fa729c"
+}

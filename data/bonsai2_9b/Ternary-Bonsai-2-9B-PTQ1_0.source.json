@@ -1,0 +1,12 @@
+{
+ "repo": "prism-ml/Ternary-Bonsai-2-9B-gguf",
+ "revision": "82265ccc78ddaac4700286a35e9badcc32376dd9",
+ "file": "Ternary-Bonsai-2-9B-PTQ1_0.gguf",
+ "file_bytes": 1997486976,
+ "gguf_version": 3,
+ "header_bytes": 11039588,
+ "data_start": 11039616,
+ "alignment": 32,
+ "n_tensors": 427,
+ "header_sha256": "9dc5082d17cb7887c3bd7984a00a979165bf7b58abb481adbc9086b2d958fd08"
+}
