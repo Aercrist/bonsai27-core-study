@@ -1,0 +1,188 @@
+{
+ "demo_commit": "71cbcc856ea8415b7d751a674e6daa33418eab86",
+ "tables": [
+  {
+   "block": "speed_plain_2026_11",
+   "key": "rows",
+   "paper": "bonsai-2-5-27b-whitepaper.pdf",
+   "rows": 9,
+   "confirmed": 9,
+   "missing": []
+  },
+  {
+   "block": "speed_draft_2026_11",
+   "key": "rows",
+   "paper": "bonsai-2-5-27b-whitepaper.pdf",
+   "rows": 10,
+   "confirmed": 10,
+   "missing": []
+  },
+  {
+   "block": "speed_energy_2026_09",
+   "key": "rows",
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "rows": 12,
+   "confirmed": 12,
+   "missing": []
+  },
+  {
+   "block": "speed_energy_2026_09",
+   "key": "apple_pq2_0_metal",
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "rows": 3,
+   "confirmed": 3,
+   "missing": []
+  }
+ ],
+ "strings": [
+  {
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "text": "26,238,464",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "text": "0.0976%",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "text": "52 MB",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "text": "53.80",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "text": "5.80",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "text": "5.93",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "text": "7.25",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "text": "1.72",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "text": "1.76",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "text": "2.16",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "text": "8.49",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "text": "36 rather than 34",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "text": "201 GB/s",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "text": "27.0 W",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "text": "32.8 W",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "text": "0.17 W",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "text": "1.47 W",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "text": "76–91%",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-27b-whitepaper.pdf",
+   "text": "2026-09-16",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-5-27b-whitepaper.pdf",
+   "text": "24.35B",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-5-27b-whitepaper.pdf",
+   "text": "0.47B",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-5-27b-whitepaper.pdf",
+   "text": "2.54B",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-5-27b-whitepaper.pdf",
+   "text": "27.36B",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-5-27b-whitepaper.pdf",
+   "text": "262K",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-5-27b-whitepaper.pdf",
+   "text": "26.9B",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-5-27b-whitepaper.pdf",
+   "text": "99.3%",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-5-27b-whitepaper.pdf",
+   "text": "109 tokens/s",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-5-27b-whitepaper.pdf",
+   "text": "1,020",
+   "found": true
+  },
+  {
+   "paper": "bonsai-2-5-27b-whitepaper.pdf",
+   "text": "September 17, 2026",
+   "found": true
+  }
+ ],
+ "rows": 34,
+ "rows_confirmed": 34,
+ "strings_found": 29,
+ "strings_total": 29
+}
