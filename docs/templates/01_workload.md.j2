@@ -1,0 +1,274 @@
+{% set C = W.config %}
+{% set PA = W.params %}
+{% set ST = W.storage %}
+{% set PT = W.per_token %}
+{% set KV = W.kv %}
+{% set D = W.draft_head %}
+{% set X = W.crossovers %}
+{% set S = W.source.PTQ1_0 %}
+{% set B = WT.bonsai25_27b %}
+{% set B2 = WT.bonsai2_2b %}
+# 01 · Workload
+
+This page describes the inference workload of Ternary Bonsai 2.5 27B. We read it from the headers of
+the published files and counted it from the weights, **before any simulation**. We render each
+number from `results/workload.json` and `results/weights.json`.
+
+This page uses four labels:
+
+- **derived**: exact arithmetic on the file headers.
+- **measured**: a count over the published weights.
+- **published (source)**: a figure from a public source. We did not measure it.
+- **napkin**: a first-order estimate. Later, the simulator must reproduce it or correct it.
+
+## 1. What was read
+
+| what | where | key in [sources](sources.md) |
+|---|---|---|
+| Headers of six GGUF files of the model ({{ n(S.n_tensors) }} tensors each without the draft head) | `{{ S.repo }}` at `{{ S.revision[:8] }}` | `bonsai25-hf` |
+| Headers of nine GGUF files of the Bonsai 2 family (2B, 4B, 9B, 27B) | `prism-ml/Ternary-Bonsai-2-*-gguf` | `bonsai2-hf` |
+| The weights of one file, {{ gb(W.source.PTQ1_0.file_bytes + W.draft_head.file_delta_bytes, 2) }}, and of the 2B sibling | the same repositories | `bonsai25-hf`, `bonsai2-hf` |
+| Two whitepapers | PrismML-Eng/Bonsai-demo at `{{ PC.demo_commit[:7] }}` | `bonsai25-whitepaper`, `bonsai2-whitepaper` |
+| The format of the ternary blocks and of the rotation | PrismML's llama.cpp fork at `prism-b12178-03ec600` | `prism-llama-cpp` |
+
+For the headers we downloaded about 11 MB per file. `tools/fetch_gguf_manifest.py` reads them with
+HTTP range requests, and `data/models.yaml` pins each file by its commit on the Hub.
+
+We copied the published figures by hand into `data/published.yaml`. A script then compared them with
+the text of the two PDFs: {{ PC.rows_confirmed }} of {{ PC.rows }} table rows and
+{{ PC.strings_found }} of {{ PC.strings_total }} single figures are in the PDFs as we typed them
+(`tools/check_published.py`).
+
+## 2. The model in numbers (derived)
+
+| | |
+|---|---|
+| blocks | {{ C.blocks }}: {{ C.blocks - C.full_blocks | length }} linear-attention blocks (Gated DeltaNet) and {{ C.full_blocks | length }} full-attention blocks, one in every {{ C.full_interval }} |
+| width | {{ n(C.hidden) }}; feed-forward {{ n(C.inter) }} |
+| full attention | {{ C.heads }} heads of {{ C.head_dim }}, {{ C.kv_heads }} key-value heads |
+| linear attention | {{ C.linear_key_heads }} key heads and {{ C.linear_value_heads }} value heads of {{ C.linear_head_dim }}, convolution kernel {{ C.conv_kernel }} |
+| vocabulary | {{ n(C.vocab) }}; the embedding and the output matrix are separate |
+| context | {{ n(C.context) }} tokens |
+| ternary weights in the blocks | {{ n(PA.ternary_blocks) }} |
+| ternary weights in the embedding and in the output matrix | {{ n(PA.ternary_embedding) }} each |
+| parameters kept in full precision | {{ n(PA.full_precision) }} |
+| language model, total | {{ n(PA.language_model) }} |
+
+Every matrix is ternary: each weight is -1, 0 or +1, and each group of {{ C.group }} weights along
+the input dimension has one FP16 scale. The parameters in full precision are these:
+
+| tensor | shape | tensors | parameters | stored as |
+|---|---|---|---|---|
+{% for k, e in PA.full_precision_by_tensor.items() %}
+| `{{ k }}` | {{ e.dims }} | {{ e.tensors }} | {{ n(e.params) }} | {{ e.types | join(", ") }} |
+{% endfor %}
+
+### Published figures against the headers
+
+{{ W.cross_checks_passed }} of {{ W.cross_checks_total }} published figures reproduce from the
+headers. A figure reproduces when our value rounds to the published value.
+
+| figure | ours | published | |
+|---|---|---|---|
+{% for c in W.cross_checks + KV.cross_checks + D.cross_checks %}
+| {{ c.what }} | {{ auto(c.ours) }} | {{ auto(c.published) }} | {{ "ok" if c.ok else "**no**" }} |
+{% endfor %}
+
+The figure that does not reproduce is the vision tower. Its file holds {{ n(ST.vision_params) }}
+parameters, and PrismML gives 0.47B. Vision is outside this study.
+
+## 3. Storage (derived)
+
+The same weights ship in three packings.
+
+| packing | bytes per {{ C.group }} weights | bits per ternary weight | ternary bytes | file |
+|---|---|---|---|---|
+| PTQ1_0 | 28: five weights per byte, then the scale | {{ sig(ST.packings.PTQ1_0.ternary_bits_per_weight, 4) }} | {{ n(ST.packings.PTQ1_0.ternary_bytes) }} | {{ n(ST.packings.PTQ1_0.file_bytes) }} |
+| PQ2_0 | 34: two bits per weight, and the scale | {{ sig(ST.packings.PQ2_0.ternary_bits_per_weight, 4) }} | {{ n(ST.packings.PQ2_0.ternary_bytes) }} | {{ n(ST.packings.PQ2_0.file_bytes) }} |
+| Q2_0 | 36: two bits per weight, one scale per 64 | {{ sig(ST.packings.Q2_0.ternary_bits_per_weight, 4) }} | {{ n(ST.packings.Q2_0.ternary_bytes) }} | {{ n(ST.packings.Q2_0.file_bytes) }} |
+
+Two published sizes need a note, because they use two different accountings.
+
+- **PTQ1_0, 5.93 GB and 1.76 bits per weight.** This is the packed ternary data plus the
+  full-precision tensors at BF16: {{ gb(ST.packings.PTQ1_0.gb_packed_plus_bf16 * 1e9, 3) }} and
+  {{ sig(ST.packings.PTQ1_0.bits_per_weight_packed_plus_bf16, 4) }} bits. The file stores those
+  tensors as F32 and has an {{ mb(ST.packings.PTQ1_0.header_bytes, 1) }} header. Thus the file is
+  {{ gb(ST.packings.PTQ1_0.file_bytes, 2) }}, or {{ sig(ST.packings.PTQ1_0.bits_per_weight_file, 4) }} bits per weight.
+- **PQ2_0, 7.25 GB and 2.16 bits per weight.** This is the whole file:
+  {{ gb(ST.packings.PQ2_0.file_bytes, 3) }} and {{ sig(ST.packings.PQ2_0.bits_per_weight_file, 4) }} bits.
+  With the accounting of the PTQ1_0 row, it is {{ gb(ST.packings.PQ2_0.gb_packed_plus_bf16 * 1e9, 2) }}
+  and {{ sig(ST.packings.PQ2_0.bits_per_weight_packed_plus_bf16, 3) }} bits.
+
+In this study, "the weights" of a packing are the bytes that a chip must hold: the ternary bytes plus
+the full-precision tensors as stored.
+
+## 4. One decoded token (derived)
+
+For one request without the draft head, one token reads every ternary matrix of the blocks and the
+output matrix once. It reads one row of the embedding.
+
+| | per token |
+|---|---|
+| weight terms (weight times activation) | {{ n(PT.weight_ops_upper_bound) }} |
+| multiplies by a group scale | {{ n(PT.scale_multiplies) }} |
+| ternary bytes read (PTQ1_0) | {{ n(PT.weight_bytes) }} |
+| full-precision bytes read | {{ n(PT.full_precision_bytes) }} |
+| **bytes read, total** | **{{ n(PT.streamed_bytes) }}** ({{ gb(PT.streamed_bytes, 2) }}) |
+
+The count of weight terms is an upper bound on additions and subtractions. A zero weight needs none,
+and section 7 shows that {{ pct(B.share.zero, 1) }} of the weights are zero.
+
+| where the weight terms are | weight terms | share |
+|---|---|---|
+{% for k, e in PT.weight_ops_by_tensor.items() | sort(attribute="1.weights", reverse=true) %}
+| {{ k }} | {{ n(e.weights) }} | {{ pct(e.weights / PT.weight_ops_upper_bound, 1) }} |
+{% endfor %}
+
+**The rotation.** The weights are stored in a rotated basis. Before each of the
+{{ PT.hadamard.rotated_tensors }} rotated matrices, the runtime multiplies the activation by a vector
+of signs and applies a Walsh-Hadamard transform in blocks of {{ n(PT.hadamard.block) }}. The transform
+has no multiplier: one block is {{ n(PT.hadamard.block) }} x 10 additions or subtractions. Matrices
+that read the same activation can share one transform. With sharing, a token needs
+{{ n(PT.hadamard.blocks_shared) }} blocks, or {{ mn(PT.hadamard.addsub_shared, 1) }} additions and
+subtractions: {{ pct(PT.hadamard.addsub_shared / PT.weight_ops_upper_bound, 2) }} of the weight terms.
+Without sharing, a token needs {{ n(PT.hadamard.blocks_per_weight) }} blocks.
+
+**The memory ceiling (napkin).** If nothing but the delivery of weights limited a decode step, one
+terabyte per second of memory bandwidth would give {{ n(W.ceilings.tokens_per_s_per_tb_per_s) }}
+tokens a second for one request. The published {{ PUB.speed_plain_2026_11.rows[1].ptq1_0_decode | int }}
+tok/s on an H100 uses {{ sig(W.ceilings.tb_per_s_for["186"], 3) }} TB/s. A speed of 10,000 tok/s
+needs {{ n(W.ceilings.tb_per_s_for["10000"]) }} TB/s.
+
+PrismML states that the M5 Pro moves about {{ W.m5_pro_traffic.published_gb_per_s | int }} GB/s of
+weights at 27.7 tok/s (published, `bonsai2-whitepaper`). That figure is the speed times the size of
+the whole PQ2_0 file ({{ n(W.m5_pro_traffic.speed_times_file_size) }} GB/s). The bytes that a token
+reads give {{ n(W.m5_pro_traffic.speed_times_streamed_bytes) }} GB/s, because the embedding is a
+lookup of one row.
+
+## 5. What each request carries (derived)
+
+Two things belong to a request and not to the model. No chip can fix them in its masks.
+
+**The KV cache of the {{ PT.attention.full_blocks }} full-attention blocks.** It holds
+{{ n(KV.values_per_token) }} values per token of context.
+
+| cache type | bytes per token | at 8,192 tokens | at 102,400 | at {{ n(C.context) }} |
+|---|---|---|---|---|
+{% for k in ["f16", "q8_0", "q4_0"] %}
+| {{ k }} | {{ n(KV.bytes_per_token[k]) }} | {{ sig(KV.gib_at[k]["8192"], 3) }} GiB | {{ sig(KV.gib_at[k]["102400"], 3) }} GiB | {{ sig(KV.gib_at[k]["262144"], 3) }} GiB |
+{% endfor %}
+
+For each decoded token, attention reads the whole cache and does
+{{ n(PT.attention.macs_per_context_token) }} multiply-adds per token of context. These are true
+multiplies of one activation by another.
+
+**The state of the {{ PT.state.linear_blocks }} linear-attention blocks.** Each block keeps one
+{{ C.linear_head_dim }} x {{ C.linear_head_dim }} matrix per value head:
+{{ n(PT.state.values_per_block) }} values per block and {{ n(PT.state["values"]) }} in total. In the
+runtime the state is F32, {{ mb(PT.state.bytes_f32) }} per request. Its size does not change with
+the context. Each token reads and writes all of it, with {{ PT.state.passes }} multiplies per value:
+{{ mn(PT.state.multiplies_per_token) }} multiplies per token.
+
+**Where the request passes the model (napkin).**
+
+| | context |
+|---|---|
+| KV cache bytes per token equal the weight bytes per token, FP16 cache | {{ n(X.kv_bytes_equal_weight_bytes_f16, -2) }} tokens |
+| the same with the state traffic counted | {{ n(X.kv_plus_state_bytes_equal_weight_bytes_f16, -2) }} tokens |
+| the same with a 4-bit cache | {{ n(X.kv_bytes_equal_weight_bytes_q4_0, -2) }} tokens, above the limit of {{ n(X.max_context) }} |
+| attention multiply-adds equal the scale multiplies | {{ n(X.attention_macs_equal_scale_multiplies) }} tokens |
+| attention multiply-adds equal the weight terms | {{ n(X.attention_macs_equal_weight_ops, -2) }} tokens |
+
+A multiply costs many additions. Thus attention passes the weights in energy at a much shorter
+context than in count. Prediction P23 puts a number on it.
+
+## 6. The draft head (derived)
+
+Each `-mtp` file has one more block, the draft head. It is a full-attention block with
+{{ n(D.params) }} parameters. Its matrices are not ternary and not rotated: they are 4-bit (Q4_0,
+{{ D.bits_per_weight }} bits per weight with the block scales). One draft pass does
+{{ mn(D.multiplies_per_pass) }} multiplies by 4-bit weights.
+
+The `-mtp` file is {{ n(D.file_delta_bytes) }} bytes larger. The draft tensors are
+{{ n(D.bytes) }} bytes and the header grows by {{ D.header_delta_bytes }} bytes, which is the whole
+difference.
+
+## 7. What the weights look like (measured)
+
+We counted all {{ n(B.weights) }} ternary weights of the 27B file ({{ n(B.groups) }} groups of
+{{ C.group }}) and all {{ n(B2.weights) }} of the 2B sibling.
+
+| | 27B | 2B |
+|---|---|---|
+| zero | {{ pct(B.share.zero, 2) }} | {{ pct(B2.share.zero, 2) }} |
+| +1 | {{ pct(B.share.plus, 2) }} | {{ pct(B2.share.plus, 2) }} |
+| -1 | {{ pct(B.share.minus, 2) }} | {{ pct(B2.share.minus, 2) }} |
+| groups with exactly {{ B.zeros_per_group.mode }} zeros | {{ pct(B.zeros_per_group.share_at_mode, 2) }} | {{ pct(B2.zeros_per_group.share_at_mode, 2) }} |
+| groups with more than {{ B.zeros_per_group.mode }} zeros | {{ pct(B.zeros_per_group.share_above_mode, 4) }} | {{ pct(B2.zeros_per_group.share_above_mode, 4) }} |
+| groups with 40 to 44 zeros | {{ pct(B.zeros_per_group.share_40_to_44, 2) }} | {{ pct(B2.zeros_per_group.share_40_to_44, 2) }} |
+| +1 minus -1 in a group: mean, standard deviation | {{ sig(B.sign_balance.mean, 2) }}, {{ sig(B.sign_balance.sd, 3) }} | {{ sig(B2.sign_balance.mean, 2) }}, {{ sig(B2.sign_balance.sd, 3) }} |
+| entropy of the packed bytes, bits per weight | {{ sig(B.entropy.bits_per_weight_min, 5) }} to {{ sig(B.entropy.bits_per_weight_max, 5) }} | {{ sig(B2.entropy.bits_per_weight_min, 5) }} to {{ sig(B2.entropy.bits_per_weight_max, 5) }} |
+| spread of the scales in one output row, bits: median, 95th percentile, largest | {{ sig(B.row_scale_spread_bits.p50, 2) }}, {{ sig(B.row_scale_spread_bits.p95, 2) }}, {{ sig(B.row_scale_spread_bits.max, 3) }} | {{ sig(B2.row_scale_spread_bits.p50, 2) }}, {{ sig(B2.row_scale_spread_bits.p95, 2) }}, {{ sig(B2.row_scale_spread_bits.max, 3) }} |
+| smallest and largest scale | {{ sig(B.scale.min, 3) }}, {{ sig(B.scale.max, 3) }} | {{ sig(B2.scale.min, 3) }}, {{ sig(B2.scale.max, 3) }} |
+
+Four things follow for a chip.
+
+1. **A group is {{ B.zeros_per_group.nonzero_at_mode }} additions, not {{ C.group }}.** In the 27B
+   file, {{ pct(B.zeros_per_group.share_at_mode, 1) }} of the groups hold exactly
+   {{ B.zeros_per_group.mode }} zeros, and no group holds more. The few other groups hold fewer.
+2. **The signs look like fair coins.** The standard deviation of +1 minus -1 in a group is
+   {{ sig(B.sign_balance.sd, 3) }}. For {{ B.zeros_per_group.nonzero_at_mode }} fair coins it is
+   {{ sig(B.sign_balance.sd_of_fair_coins, 3) }}.
+3. **Compression gains almost nothing.** The entropy of the packed bytes is
+   {{ sig(B.entropy.bits_per_weight_max, 4) }} bits per weight, and log2(3) is
+   {{ sig(B.entropy.log2_3, 4) }}. PTQ1_0 spends {{ sig(B.entropy.packed_bits_per_weight, 4) }} bits
+   on a weight before the scale. A code that used the fixed count of zeros would need
+   {{ sig(B.entropy.fixed_zero_count_bits_per_weight, 4) }} bits, which is
+   {{ pct(1 - B.entropy.fixed_zero_count_bits_per_weight / B.entropy.packed_bits_per_weight, 1) }} less.
+4. **The scales in one output row are close together.** In half of the rows, the largest scale is
+   less than 2^{{ sig(B.row_scale_spread_bits.p50, 2) }} times the smallest. In 95% of the rows it
+   is less than 2^{{ sig(B.row_scale_spread_bits.p95, 2) }} times. This suggests one scale per row
+   with a small correction per group. The numerics page (02) tests it.
+
+The shares are the same in every kind of matrix:
+
+| matrix | input width | zero | non-zero weights per output row |
+|---|---|---|---|
+{% for k, e in B.by_kind.items() %}
+| `{{ k }}` | {{ n(e.in_dim) }} | {{ pct(e.zero_share, 2) }} | {{ n(e.row_nonzeros_mean) }} |
+{% endfor %}
+
+## 8. From Bonsai 2 to Bonsai 2.5 (derived)
+
+PrismML released Bonsai 2 27B on {{ PUB.releases.bonsai_2_27b }} and Bonsai 2.5 27B on
+{{ PUB.releases.bonsai_2_5_27b }}. The two PTQ1_0 files have the same tensor names and the same
+shapes. Only two kinds of tensor changed their storage type:
+
+| tensor | from | to | tensors | bytes added |
+|---|---|---|---|---|
+{% for k, e in W.release_diff.retyped.items() %}
+| `{{ k }}` | {{ e["from"] }} | {{ e["to"] }} | {{ e.tensors }} | {{ n(e.byte_delta) }} |
+{% endfor %}
+
+That is the whole difference of {{ n(W.release_diff.file_delta_bytes) }} bytes between the files.
+A chip that can load weights runs the new release. A chip with the weights in its masks needs new
+masks.
+
+## 9. The family (derived)
+
+| model | width | blocks (full) | feed-forward | output matrix | parameters | bytes read per token | KV bytes per token | state values |
+|---|---|---|---|---|---|---|---|---|
+{% for r in W.ladder %}
+| {{ r.name }} | {{ n(r.hidden) }} | {{ r.blocks }} ({{ r.full_blocks }}) | {{ n(r.inter) }} | {{ "shared with the embedding" if r.tied_head else "separate" }} | {{ bn(r.language_params, 2) }} | {{ gb(r.streamed_bytes_per_token, 3) }} | {{ n(r.kv_bytes_per_token_f16) }} | {{ mn(r.state_values, 1) }} |
+{% endfor %}
+
+All five files use the same format. One chip design scales over the family by its width and its
+number of blocks.
+
+## 10. Open points
+
+- The vision tower: 0.46B in the file against 0.47B published (section 2).
+- The file sets the sampling default `min_p` to 0.05. The table in the whitepaper prints 0. The
+  demo repository names 0.05 as the newer default.
+- We read the arithmetic of a decode step from the runtime's source. It is not on this page yet. We
+  publish it on the numerics page (02), when our own model reproduces the runtime's output.

@@ -1,5 +1,9 @@
 PY ?= python3
-.PHONY: test manifest tools
+.PHONY: reproduce test manifest tools
+
+## Regenerate every number and doc from the committed inputs (no network; seconds).
+reproduce:
+	$(PY) -m experiments.run_all
 
 ## Fast invariants (seconds).
 test:

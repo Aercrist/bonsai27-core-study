@@ -1,0 +1,114 @@
+{% set PT = W.per_token %}
+{% set X = W.crossovers %}
+{% macro table(group) %}
+| id | prediction | predicted (range) | why | observed | verdict |
+|---|---|---|---|---|---|
+{% for p in PG[group] %}
+{% set o = PRD[p.id] %}
+| {{ p.id }} | {{ p.claim }}{% if p.unit != "ratio" %} [{{ p.unit }}]{% endif %} | {{ rng(p) }} | {{ p.basis | trim }} | {% if o.observed is none %}pending{% else %}**{{ sig(o.observed) }}{{ "x" if p.unit == "ratio" else "" }}**{% if o.note %} ({{ o.note }}){% endif %}{% endif %} | {{ o.verdict }} |
+{% endfor %}
+{% endmacro %}
+# 00 · Hypotheses and pre-registered predictions
+
+**Frozen on {{ PRE.frozen_on }}, before any simulation of Ternary Bonsai 2.5 27B, before any circuit,
+and before we counted the 27B weights.** We wrote the predictions below from the file headers, the
+figures that PrismML published and first-order arithmetic ([01 · Workload](01_workload.md)). They
+are in [`data/preregistration.yaml`](../data/preregistration.yaml). We did not edit them after the
+commit that added them (`make test` checks a hash). `experiments/predictions.py` fills the
+"observed" column from `results/predictions.json`.
+
+Three things were known when we wrote them, and the file says so: the header arithmetic, a first
+count of the 2B sibling's weights, and a reading of the runtime's source.
+
+## Scorecard
+
+**{{ PR.inside }} of {{ PR.scored }} scored predictions are inside their range**; {{ PR.total - PR.scored }} are pending.
+
+| group | inside / scored | predictions |
+|---|---|---|
+{% for g, v in PR.by_group.items() %}
+| {{ g }} | {{ v.inside }} / {{ v.scored }} | {{ v.total }} |
+{% endfor %}
+
+{% if PR.rows | selectattr("verdict", "in", ["above", "below"]) | list %}
+### Why the misses missed
+
+{% for r in PR.rows if r.verdict in ["above", "below"] %}
+- **{{ r.id }}** {{ r.claim }}: predicted {{ sig(r.central) }} ({{ sig(r.low) }} to {{ sig(r.high) }}), observed {{ sig(r.observed) }}. {{ WHY[r.id] if r.id in WHY else "" }}
+{% endfor %}
+
+{% endif %}
+## The hypotheses
+
+| hypothesis | what it says |
+|---|---|
+| H1 · where the weights live | With the weights in HBM, a ternary chip has about the speed of the best software on the same GPU. The speed gain comes from weights that do not move. |
+| H2 · what ternary leaves behind | When the weights are cheap, the arithmetic that is not ternary and the memory of each request set the cost: attention over the KV cache, the DeltaNet state and the scale multiplies. |
+| H3 · the price of reloadable weights | Reloadable weights on the die cost a small multiple of the silicon of fixed weights. They need a few dies, not hundreds. |
+| H4 · the circuit blocks | A ternary lane uses far less energy per weight than a multiplier lane. A lane with fixed weights is about half of a reloadable lane. |
+| H5 · energy, cost and the edge | One request gains more than 10x in tokens per joule. A busy system gains a small multiple. An edge chip with the weights on the die gains more than 10x on a laptop GPU. |
+
+Our prior, written before the study: {{ PRE.prior_stated_in_advance | trim }}
+
+## The designs
+
+| name | what it is |
+|---|---|
+| **G0** | {{ PRE.operating_points.g0 }} |
+| **G1** | {{ PRE.operating_points.g1 }} |
+{% for k, v in PRE.platforms.items() %}
+| **{{ k }}** | {{ v }} |
+{% endfor %}
+
+## Operating points
+
+| name | meaning |
+|---|---|
+{% for k, v in PRE.operating_points.items() if k not in ["g0", "g1"] %}
+| `{{ k }}` | {{ v }} |
+{% endfor %}
+
+## What the predictions rest on
+
+Four facts from the workload page are the most important. We render all of them from
+`results/workload.json`.
+
+1. One token needs at most {{ bn(PT.weight_ops_upper_bound, 1) }} additions or subtractions
+   (derived). A zero weight needs none.
+2. One token reads {{ gb(PT.streamed_bytes, 2) }} of weights for one request (derived). Thus one
+   terabyte per second of memory bandwidth gives at most {{ n(W.ceilings.tokens_per_s_per_tb_per_s) }}
+   tokens a second. The published {{ PUB.speed_plain_2026_11.rows[1].ptq1_0_decode | int }} tok/s on an H100
+   needs {{ sig(W.ceilings.tb_per_s_for["186"], 3) }} TB/s.
+3. The KV cache is {{ n(W.kv.bytes_per_token.f16) }} bytes per token of context (derived). Its bytes
+   per decoded token pass the weights at about {{ n(X.kv_bytes_equal_weight_bytes_f16, -3) }} tokens
+   of context (napkin).
+4. Attention does {{ n(PT.attention.macs_per_context_token) }} multiply-adds per token of context
+   (derived). That count equals the count of scale multiplies at {{ n(X.attention_macs_equal_scale_multiplies) }}
+   tokens and the count of weight terms at {{ n(X.attention_macs_equal_weight_ops, -3) }} tokens (napkin).
+
+## Predictions
+
+### The weights and the numerics (measured)
+
+{{ table("workload") }}
+### The GPU baseline
+
+{{ table("baseline") }}
+### H1 · Where the weights live
+
+{{ table("H1") }}
+### H2 · What ternary leaves behind
+
+{{ table("H2") }}
+### H3 · The price of reloadable weights
+
+{{ table("H3") }}
+### H4 · The circuit blocks
+
+{{ table("H4") }}
+### H5 · Energy, cost and the edge
+
+{{ table("H5") }}
+### Method
+
+{{ table("method") }}
