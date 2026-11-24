@@ -1,0 +1,116 @@
+# Figures that PrismML published for Ternary Bonsai 2 27B and 2.5 27B, copied by hand.
+# Each block names its source; the keys are entries in docs/sources.md. Nothing here is ours.
+# Speeds are tokens per second for one request (batch 1).
+
+model:
+  src: bonsai25-whitepaper Table 1; bonsai2-whitepaper Tables 1-3 and section 2.2
+  params_language_blocks: 24.35e9
+  params_vision_tower: 0.47e9
+  params_embedding_and_head: 2.54e9
+  params_total: 27.36e9
+  blocks: 64
+  vision_blocks: 27
+  context_tokens: 262144
+  full_precision_params: 26238464
+  full_precision_share_of_language_model: 0.000976
+  full_precision_mb_at_bf16: 52
+  language_model_params_for_bpw: 26.9e9      # bonsai25-whitepaper Appendix A
+  linear_attention_share: 0.75
+  hadamard_block: 1024
+  group_size: 128
+
+storage:
+  src: bonsai2-whitepaper Table 3 and section 2.1 (sizes in decimal GB)
+  fp16: {bpw: 16.0, gb: 53.80}
+  true_ternary: {bpw: 1.72, gb: 5.80}
+  ptq1_0: {bpw: 1.76, gb: 5.93}
+  pq2_0: {bpw: 2.16, gb: 7.25}
+  ternary_tensors_only_bpw: 1.71
+  mlx_bytes_per_128_weights: 36
+  mlx_package_gb: 8.49
+
+kv_cache:
+  src: bonsai-demo KV-CACHE.md and README.md
+  f16_kib_per_token: 64
+  q4_0_kib_per_token: 18
+  f16_gib_at_100k: 6.3
+  q4_0_gib_at_100k: 1.8
+
+draft_head:
+  src: bonsai25-whitepaper sections 1 and 6; bonsai-demo MODEL-FORMATS.md
+  extra_layers: 1
+  extra_gib_on_disk: 0.2
+  decode_gain_nvidia: [1.5, 1.8]
+  decode_gain_other: [1.1, 2.1]
+  prefill_loss_nvidia: [0.09, 0.23]
+  prefill_loss_other: [0.02, 0.08]
+
+# Plain decoding (no draft head), current runtime, llama-bench tg128 and pp2048, flash attention on,
+# five repetitions in two order-swapped runs. The Apple row is Metal, PQ2_0 only, prefill pp512.
+speed_plain_2026_11:
+  src: bonsai25-whitepaper Table 5
+  rows:
+    - {device: NVIDIA H200,   pq2_0_decode: 184,  ptq1_0_decode: 189, pq2_0_prefill: 3441, ptq1_0_prefill: 2962}
+    - {device: NVIDIA H100,   pq2_0_decode: 177,  ptq1_0_decode: 186, pq2_0_prefill: 3401, ptq1_0_prefill: 2987}
+    - {device: NVIDIA B200,   pq2_0_decode: 149,  ptq1_0_decode: 192, pq2_0_prefill: 3376, ptq1_0_prefill: 3228}
+    - {device: NVIDIA A100,   pq2_0_decode: 86,   ptq1_0_decode: 107, pq2_0_prefill: 1387, ptq1_0_prefill: 1405}
+    - {device: RTX PRO 6000,  pq2_0_decode: 137,  ptq1_0_decode: 158, pq2_0_prefill: 4223, ptq1_0_prefill: 4283}
+    - {device: RTX 5090,      pq2_0_decode: 143,  ptq1_0_decode: 163, pq2_0_prefill: 4163, ptq1_0_prefill: 4198}
+    - {device: RTX 4090,      pq2_0_decode: 98,   ptq1_0_decode: 112, pq2_0_prefill: 3444, ptq1_0_prefill: 3452}
+    - {device: NVIDIA L40S,   pq2_0_decode: 82,   ptq1_0_decode: 95,  pq2_0_prefill: 3057, ptq1_0_prefill: 3018}
+    - {device: Apple M5 Pro,  pq2_0_decode: 30.2, pq2_0_prefill_pp512: 416}
+
+# With the draft head, llama-server on 36 real prompts; prefill is the server rate on a
+# 2,048-token prompt. "kernels" adds the kernels PrismML had in testing. Rows are PTQ1_0 unless noted.
+speed_draft_2026_11:
+  src: bonsai25-whitepaper Table 6
+  rows:
+    - {device: NVIDIA H200,       drafts: 3, p_min: 0.1, decode_off: 194,  decode_on: 296,  decode_kernels: 306,  prefill_off: 2475, prefill_on: 2252, prefill_kernels: 3362}
+    - {device: NVIDIA H100,       drafts: 3, p_min: 0.1, decode_off: 184,  decode_on: 282,  decode_kernels: 291,  prefill_off: 2746, prefill_on: 2151, prefill_kernels: 3196}
+    - {device: NVIDIA B200,       drafts: 3, p_min: 0.1, decode_off: 191,  decode_on: 296,  decode_kernels: 309,  prefill_off: 3076, prefill_on: 2620, prefill_kernels: 3493}
+    - {device: NVIDIA A100,       drafts: 3, p_min: 0.1, decode_off: 105,  decode_on: 171,  decode_kernels: 175,  prefill_off: 1342, prefill_on: 1201, prefill_kernels: 1435}
+    - {device: RTX PRO 6000,      drafts: 3, p_min: 0.1, decode_off: 158,  decode_on: 277,  decode_kernels: 283,  prefill_off: 3930, prefill_on: 3358, prefill_kernels: 4445}
+    - {device: RTX 5090,          drafts: 3, p_min: 0.1, decode_off: 174,  decode_on: 305,  decode_kernels: 312,  prefill_off: 3854, prefill_on: 2998, prefill_kernels: 4173}
+    - {device: RTX 4090,          drafts: 3, p_min: 0.0, decode_off: 111,  decode_on: 204,  decode_kernels: 204,  prefill_off: 2808, prefill_on: 2166, prefill_kernels: 3014}
+    - {device: Apple M4 Pro,      drafts: 1, p_min: 0.6, decode_off: 22.9, decode_on: 25.3, decode_kernels: 29.2, prefill_off: 126,  prefill_on: 122,  prefill_kernels: 126, note: "Metal, PQ2_0, 18 of the 36 prompts"}
+    - {device: Core Ultra laptop, drafts: 8, p_min: 0.6, decode_off: 11.1, decode_on: 23.1, decode_kernels: 24.5, prefill_off: 236,  prefill_on: 218,  note: "integrated GPU, SYCL"}
+    - {device: Galaxy S26 Ultra,  drafts: 1, p_min: 0.0, decode_off: 6.34, decode_on: 8.79, prefill_off: 137, prefill_on: 132, note: "Q2_0, whole model on the Hexagon NPU, 10 of the prompts"}
+
+# The September 2026 build of Bonsai 2 27B: tg128, pp512, three runs after a warm-up, depth 0.
+# Energy is nvidia-smi board power with no idle subtraction, divided by the decode rate.
+speed_energy_2026_09:
+  src: bonsai2-whitepaper Table 5, Table 6 and Appendix D
+  measured_on: 2026-09-16
+  rows:
+    - {device: RTX 5090,               pq2_0_decode: 142.5, pq2_0_prefill: 4121, pq2_0_mwh_per_token: 0.582, ptq1_0_decode: 134.4, ptq1_0_prefill: 1901, ptq1_0_mwh_per_token: 0.609}
+    - {device: RTX PRO 6000 Blackwell, pq2_0_decode: 140.6, pq2_0_prefill: 4520, pq2_0_mwh_per_token: 0.637, ptq1_0_decode: 136.8, ptq1_0_prefill: 2290, ptq1_0_mwh_per_token: 0.642}
+    - {device: H200 SXM,               pq2_0_decode: 118.0, pq2_0_prefill: 2818, pq2_0_mwh_per_token: 0.708, ptq1_0_decode: 89.5,  ptq1_0_prefill: 1216, ptq1_0_mwh_per_token: 0.814}
+    - {device: B200,                   pq2_0_decode: 117.1, pq2_0_prefill: 3112, pq2_0_mwh_per_token: 0.830, ptq1_0_decode: 91.9,  ptq1_0_prefill: 1406, ptq1_0_mwh_per_token: 1.019}
+    - {device: H100 NVL,               pq2_0_decode: 106.4, pq2_0_prefill: 2484, pq2_0_mwh_per_token: 0.541, ptq1_0_decode: 81.6,  ptq1_0_prefill: 1098, ptq1_0_mwh_per_token: 0.647}
+    - {device: H100 SXM,               pq2_0_decode: 103.2, pq2_0_prefill: 2467, pq2_0_mwh_per_token: 0.584, ptq1_0_decode: 77.3,  ptq1_0_prefill: 1097, ptq1_0_mwh_per_token: 0.706}
+    - {device: RTX 4090,               pq2_0_decode: 90.9,  pq2_0_prefill: 3134, pq2_0_mwh_per_token: 0.714, ptq1_0_decode: 96.7,  ptq1_0_prefill: 1634, ptq1_0_mwh_per_token: 0.682}
+    - {device: RTX 6000 Ada,           pq2_0_decode: 84.8,  pq2_0_prefill: 2430, pq2_0_mwh_per_token: 0.731, ptq1_0_decode: 92.0,  ptq1_0_prefill: 1627, ptq1_0_mwh_per_token: 0.701}
+    - {device: L40S,                   pq2_0_decode: 74.6,  pq2_0_prefill: 2827, pq2_0_mwh_per_token: 0.812, ptq1_0_decode: 82.8,  ptq1_0_prefill: 1601, ptq1_0_mwh_per_token: 0.743}
+    - {device: A100 SXM,               pq2_0_decode: 74.0,  pq2_0_prefill: 1328, pq2_0_mwh_per_token: 0.776, ptq1_0_decode: 54.6,  ptq1_0_prefill: 703,  ptq1_0_mwh_per_token: 0.932}
+    - {device: L4,                     pq2_0_decode: 29.7,  pq2_0_prefill: 778,  pq2_0_mwh_per_token: 0.629, ptq1_0_decode: 32.1,  ptq1_0_prefill: 468,  ptq1_0_mwh_per_token: 0.585}
+    - {device: Apple M5 Pro,           pq2_0_decode: 27.7,  pq2_0_prefill: 397,  ptq1_0_decode: 27.1, ptq1_0_prefill: 369}
+  apple_pq2_0_metal:
+    - {device: Apple M5 Max, decode: 46.8, prefill: 765}
+    - {device: Apple M5 Pro, decode: 27.7, prefill: 397}
+    - {device: Apple M4 Pro, decode: 18.0, prefill: 125, note: "earlier pre-rotation build"}
+  m5_pro_sustained: {decode: 27.0, gpu_rail_w: 27.0, cpu_and_gpu_w: 32.8, idle_gpu_w: 0.17, idle_cpu_w: 1.47}
+  m5_pro_weight_traffic_gb_per_s: 201
+  prefill_mwh_per_token: [0.012, 0.060]
+  nvidia_bandwidth_health_check_share_of_rated: [0.76, 0.91]
+
+kernel_validation:
+  src: bonsai25-whitepaper section 6
+  stock_llama_cpp_vs_prism_runtime_h200_q2_0: {mean_kl: 3.6e-4, same_top_token: 0.993, stock_decode: 109, prism_decode: 150}
+  draft_on_vs_off_h200_ptq1_0_mean_kl: 5.2e-5
+  mlx_vs_llama_cpp_mean_kl: [4.0e-6, 3.0e-5]
+  mlx_positions_checked: 1020
+
+releases:
+  src: bonsai25-whitepaper section 6 and reference 1; prismml.com/news
+  bonsai_2_27b: 2026-09-17
+  bonsai_2_5_27b: 2026-11-24
