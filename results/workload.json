@@ -1,0 +1,778 @@
+{
+ "source": {
+  "PTQ1_0": {
+   "repo": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+   "revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf",
+   "file": "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+   "file_bytes": 5993834848,
+   "gguf_version": 3,
+   "header_bytes": 11120961,
+   "data_start": 11120992,
+   "alignment": 32,
+   "n_tensors": 851,
+   "header_sha256": "ee54e63ad450bed2eb1f63c85a25091718cf39bf67edd84fa3b0fcdad1f7d09a"
+  },
+  "PQ2_0": {
+   "repo": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+   "revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf",
+   "file": "Ternary-Bonsai-2.5-27B-PQ2_0.gguf",
+   "file_bytes": 7253354848,
+   "gguf_version": 3,
+   "header_bytes": 11120961,
+   "data_start": 11120992,
+   "alignment": 32,
+   "n_tensors": 851,
+   "header_sha256": "c3fed2565e3c75916898697bdb5afb7783e03ab3a2e42de6102863367042c20c"
+  },
+  "Q2_0": {
+   "repo": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+   "revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf",
+   "file": "Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+   "file_bytes": 7673194848,
+   "gguf_version": 3,
+   "header_bytes": 11120961,
+   "data_start": 11120992,
+   "alignment": 32,
+   "n_tensors": 851,
+   "header_sha256": "38267041a32486e5134967c9782dd72e96244fe928acc3078194d3aff5a4067c"
+  }
+ },
+ "config": {
+  "hidden": 5120,
+  "inter": 17408,
+  "vocab": 248320,
+  "context": 262144,
+  "blocks": 64,
+  "full_blocks": [
+   3,
+   7,
+   11,
+   15,
+   19,
+   23,
+   27,
+   31,
+   35,
+   39,
+   43,
+   47,
+   51,
+   55,
+   59,
+   63
+  ],
+  "full_interval": 4,
+  "heads": 24,
+  "kv_heads": 4,
+  "head_dim": 256,
+  "linear_key_heads": 16,
+  "linear_value_heads": 48,
+  "linear_head_dim": 128,
+  "conv_kernel": 4,
+  "group": 128
+ },
+ "params": {
+  "label": "derived",
+  "ternary_blocks": 24326963200,
+  "ternary_embedding": 1271398400,
+  "ternary_head": 1271398400,
+  "full_precision": 26238464,
+  "full_precision_by_tensor": {
+   "output_norm.weight": {
+    "dims": "5120",
+    "tensors": 1,
+    "params": 5120,
+    "types": [
+     "F32"
+    ]
+   },
+   "attn_norm.weight": {
+    "dims": "5120",
+    "tensors": 64,
+    "params": 327680,
+    "types": [
+     "F32"
+    ]
+   },
+   "post_attention_norm.weight": {
+    "dims": "5120",
+    "tensors": 64,
+    "params": 327680,
+    "types": [
+     "F32"
+    ]
+   },
+   "ssm_a": {
+    "dims": "48",
+    "tensors": 48,
+    "params": 2304,
+    "types": [
+     "F32"
+    ]
+   },
+   "ssm_alpha.weight": {
+    "dims": "5120x48",
+    "tensors": 48,
+    "params": 11796480,
+    "types": [
+     "F32"
+    ]
+   },
+   "ssm_beta.weight": {
+    "dims": "5120x48",
+    "tensors": 48,
+    "params": 11796480,
+    "types": [
+     "F32"
+    ]
+   },
+   "ssm_conv1d.weight": {
+    "dims": "4x10240",
+    "tensors": 48,
+    "params": 1966080,
+    "types": [
+     "F32"
+    ]
+   },
+   "ssm_dt.bias": {
+    "dims": "48",
+    "tensors": 48,
+    "params": 2304,
+    "types": [
+     "F32"
+    ]
+   },
+   "ssm_norm.weight": {
+    "dims": "128",
+    "tensors": 48,
+    "params": 6144,
+    "types": [
+     "F32"
+    ]
+   },
+   "attn_k_norm.weight": {
+    "dims": "256",
+    "tensors": 16,
+    "params": 4096,
+    "types": [
+     "F32"
+    ]
+   },
+   "attn_q_norm.weight": {
+    "dims": "256",
+    "tensors": 16,
+    "params": 4096,
+    "types": [
+     "F32"
+    ]
+   }
+  },
+  "language_model": 26895998464,
+  "draft_head": 0,
+  "draft_head_by_type": {
+   "q4": 0,
+   "q8": 0,
+   "float": 0,
+   "ternary": 0
+  }
+ },
+ "storage": {
+  "label": "derived",
+  "packings": {
+   "PTQ1_0": {
+    "file_bytes": 5993834848,
+    "header_bytes": 11120992,
+    "ternary_bytes": 5877760000,
+    "ternary_bits_per_weight": 1.75,
+    "full_precision_bytes_as_stored": 104953856,
+    "full_precision_bytes_at_bf16": 52476928,
+    "bits_per_weight_packed_plus_bf16": 1.7639,
+    "gb_packed_plus_bf16": 5.93024,
+    "bits_per_weight_file": 1.78282,
+    "gb_file": 5.99383
+   },
+   "PQ2_0": {
+    "file_bytes": 7253354848,
+    "header_bytes": 11120992,
+    "ternary_bytes": 7137280000,
+    "ternary_bits_per_weight": 2.125,
+    "full_precision_bytes_as_stored": 104953856,
+    "full_precision_bytes_at_bf16": 52476928,
+    "bits_per_weight_packed_plus_bf16": 2.13854,
+    "gb_packed_plus_bf16": 7.18976,
+    "bits_per_weight_file": 2.15745,
+    "gb_file": 7.25335
+   },
+   "Q2_0": {
+    "file_bytes": 7673194848,
+    "header_bytes": 11120992,
+    "ternary_bytes": 7557120000,
+    "ternary_bits_per_weight": 2.25,
+    "full_precision_bytes_as_stored": 104953856,
+    "full_precision_bytes_at_bf16": 52476928,
+    "bits_per_weight_packed_plus_bf16": 2.26341,
+    "gb_packed_plus_bf16": 7.6096,
+    "bits_per_weight_file": 2.28233,
+    "gb_file": 7.67319
+   }
+  },
+  "true_ternary": {
+   "bits_per_ternary_weight": 1.70996,
+   "bytes": 5743290000.0,
+   "gb_plus_bf16": 5.79576,
+   "bits_per_weight_plus_bf16": 1.7239
+  },
+  "fp16_gb": 53.792,
+  "vision_params": 460730096
+ },
+ "per_token": {
+  "label": "derived",
+  "weight_ops_upper_bound": 25598361600,
+  "weight_ops_by_tensor": {
+   "head": {
+    "weights": 1271398400,
+    "bytes": 278118400
+   },
+   "linear:attn_gate": {
+    "weights": 1509949440,
+    "bytes": 330301440
+   },
+   "linear:attn_qkv": {
+    "weights": 2516582400,
+    "bytes": 550502400
+   },
+   "linear:ffn_down": {
+    "weights": 4278190080,
+    "bytes": 935854080
+   },
+   "linear:ffn_gate": {
+    "weights": 4278190080,
+    "bytes": 935854080
+   },
+   "linear:ffn_up": {
+    "weights": 4278190080,
+    "bytes": 935854080
+   },
+   "linear:ssm_out": {
+    "weights": 1509949440,
+    "bytes": 330301440
+   },
+   "full:attn_k": {
+    "weights": 83886080,
+    "bytes": 18350080
+   },
+   "full:attn_output": {
+    "weights": 503316480,
+    "bytes": 110100480
+   },
+   "full:attn_q": {
+    "weights": 1006632960,
+    "bytes": 220200960
+   },
+   "full:attn_v": {
+    "weights": 83886080,
+    "bytes": 18350080
+   },
+   "full:ffn_down": {
+    "weights": 1426063360,
+    "bytes": 311951360
+   },
+   "full:ffn_gate": {
+    "weights": 1426063360,
+    "bytes": 311951360
+   },
+   "full:ffn_up": {
+    "weights": 1426063360,
+    "bytes": 311951360
+   }
+  },
+  "scale_multiplies": 199987200,
+  "weight_bytes": 5599641600,
+  "full_precision_bytes": 104953856,
+  "streamed_bytes": 5704595456,
+  "embedding_row_bytes": 1120,
+  "hadamard": {
+   "block": 1024,
+   "rotated_tensors": 401,
+   "blocks_shared": 2122,
+   "blocks_per_weight": 2842,
+   "addsub_shared": 21729280,
+   "addsub_per_weight": 29102080
+  },
+  "attention": {
+   "full_blocks": 16,
+   "macs_per_context_token": 196608,
+   "macs_at": {
+    "2048": 402653184,
+    "8192": 1610612736,
+    "32768": 6442450944,
+    "102400": 20132659200,
+    "262144": 51539607552
+   }
+  },
+  "state": {
+   "linear_blocks": 48,
+   "values": 37748736,
+   "values_per_block": 786432,
+   "bytes_f32": 150994944,
+   "conv_values": 1474560,
+   "multiplies_per_token": 150994944,
+   "passes": 4,
+   "read_write_bytes_f32": 301989888
+  },
+  "mlp_gate_multiplies": 1114112
+ },
+ "kv": {
+  "label": "derived",
+  "values_per_token": 32768,
+  "bytes_per_token": {
+   "f16": 65536.0,
+   "q8_0": 34816.0,
+   "q4_0": 18432.0
+  },
+  "gib_at": {
+   "f16": {
+    "2048": 0.125,
+    "8192": 0.5,
+    "32768": 2.0,
+    "102400": 6.25,
+    "262144": 16.0
+   },
+   "q8_0": {
+    "2048": 0.0664062,
+    "8192": 0.265625,
+    "32768": 1.0625,
+    "102400": 3.32031,
+    "262144": 8.5
+   },
+   "q4_0": {
+    "2048": 0.0351562,
+    "8192": 0.140625,
+    "32768": 0.5625,
+    "102400": 1.75781,
+    "262144": 4.5
+   }
+  },
+  "cross_checks": [
+   {
+    "what": "KV cache, FP16, KiB per token",
+    "ours": 64.0,
+    "published": 64,
+    "ok": true
+   },
+   {
+    "what": "KV cache, 4-bit, KiB per token",
+    "ours": 18.0,
+    "published": 18,
+    "ok": true
+   },
+   {
+    "what": "KV cache, FP16, GiB at 102,400 tokens",
+    "ours": 6.25,
+    "published": 6.3,
+    "ok": true
+   },
+   {
+    "what": "KV cache, 4-bit, GiB at 102,400 tokens",
+    "ours": 1.75781,
+    "published": 1.8,
+    "ok": true
+   }
+  ]
+ },
+ "draft_head": {
+  "label": "derived",
+  "params": 424699392,
+  "bytes": 238983168,
+  "tensors": {
+   "attn_k.weight": {
+    "type": "Q4_0",
+    "dims": "5120x1024",
+    "params": 5242880,
+    "bytes": 2949120
+   },
+   "attn_k_norm.weight": {
+    "type": "F32",
+    "dims": "256",
+    "params": 256,
+    "bytes": 1024
+   },
+   "attn_norm.weight": {
+    "type": "F32",
+    "dims": "5120",
+    "params": 5120,
+    "bytes": 20480
+   },
+   "attn_output.weight": {
+    "type": "Q4_0",
+    "dims": "6144x5120",
+    "params": 31457280,
+    "bytes": 17694720
+   },
+   "attn_q.weight": {
+    "type": "Q4_0",
+    "dims": "5120x12288",
+    "params": 62914560,
+    "bytes": 35389440
+   },
+   "attn_q_norm.weight": {
+    "type": "F32",
+    "dims": "256",
+    "params": 256,
+    "bytes": 1024
+   },
+   "attn_v.weight": {
+    "type": "Q4_0",
+    "dims": "5120x1024",
+    "params": 5242880,
+    "bytes": 2949120
+   },
+   "ffn_down.weight": {
+    "type": "Q4_0",
+    "dims": "17408x5120",
+    "params": 89128960,
+    "bytes": 50135040
+   },
+   "ffn_gate.weight": {
+    "type": "Q4_0",
+    "dims": "5120x17408",
+    "params": 89128960,
+    "bytes": 50135040
+   },
+   "ffn_up.weight": {
+    "type": "Q4_0",
+    "dims": "5120x17408",
+    "params": 89128960,
+    "bytes": 50135040
+   },
+   "nextn.eh_proj.weight": {
+    "type": "Q4_0",
+    "dims": "10240x5120",
+    "params": 52428800,
+    "bytes": 29491200
+   },
+   "nextn.enorm.weight": {
+    "type": "F32",
+    "dims": "5120",
+    "params": 5120,
+    "bytes": 20480
+   },
+   "nextn.hnorm.weight": {
+    "type": "F32",
+    "dims": "5120",
+    "params": 5120,
+    "bytes": 20480
+   },
+   "nextn.shared_head_norm.weight": {
+    "type": "F32",
+    "dims": "5120",
+    "params": 5120,
+    "bytes": 20480
+   },
+   "post_attention_norm.weight": {
+    "type": "F32",
+    "dims": "5120",
+    "params": 5120,
+    "bytes": 20480
+   }
+  },
+  "block_type": "full",
+  "file_delta_bytes": 238984096,
+  "header_delta_bytes": 928,
+  "multiplies_per_pass": 424673280,
+  "bits_per_weight": 4.5,
+  "cross_checks": [
+   {
+    "what": "file growth equals the draft tensors plus header growth",
+    "ours": 238984096,
+    "published": 238984096,
+    "ok": true
+   },
+   {
+    "what": "draft head, GiB on disk",
+    "ours": 0.222571,
+    "published": 0.2,
+    "ok": true
+   }
+  ]
+ },
+ "crossovers": {
+  "label": "napkin",
+  "kv_bytes_equal_weight_bytes_f16": 87045.2,
+  "kv_bytes_equal_weight_bytes_q4_0": 309494.0,
+  "kv_plus_state_bytes_equal_weight_bytes_f16": 82437.2,
+  "attention_macs_equal_weight_ops": 130200.0,
+  "attention_macs_equal_scale_multiplies": 1017.19,
+  "max_context": 262144
+ },
+ "ceilings": {
+  "label": "napkin",
+  "tokens_per_s_per_tb_per_s": 175.297,
+  "tb_per_s_for": {
+   "100": 0.57046,
+   "186": 1.06105,
+   "1000": 5.7046,
+   "10000": 57.046
+  }
+ },
+ "m5_pro_traffic": {
+  "label": "derived from a published speed",
+  "published_gb_per_s": 201,
+  "speed_times_file_size": 200.918,
+  "speed_times_streamed_bytes": 191.255
+ },
+ "ladder": [
+  {
+   "name": "Ternary Bonsai 2 2B",
+   "revision": "a6032a5089ac",
+   "hidden": 2048,
+   "blocks": 24,
+   "full_blocks": 6,
+   "linear_blocks": 18,
+   "inter": 6144,
+   "vocab": 248320,
+   "tied_head": true,
+   "heads": 8,
+   "kv_heads": 2,
+   "head_dim": 256,
+   "language_params": 1881825088,
+   "weight_ops_per_token": 1880096768,
+   "streamed_bytes_per_token": 418184448,
+   "kv_bytes_per_token_f16": 12288.0,
+   "state_values": 4718592,
+   "file_bytes": 429183456
+  },
+  {
+   "name": "Ternary Bonsai 2 4B",
+   "revision": "50ebba61be85",
+   "hidden": 2560,
+   "blocks": 32,
+   "full_blocks": 8,
+   "linear_blocks": 24,
+   "inter": 9216,
+   "vocab": 248320,
+   "tied_head": true,
+   "heads": 16,
+   "kv_heads": 4,
+   "head_dim": 256,
+   "language_params": 4205751296,
+   "weight_ops_per_token": 4200857600,
+   "streamed_bytes_per_token": 938512384,
+   "kv_bytes_per_token_f16": 32768.0,
+   "state_values": 12582912,
+   "file_bytes": 949549920
+  },
+  {
+   "name": "Ternary Bonsai 2 9B",
+   "revision": "82265ccc78dd",
+   "hidden": 4096,
+   "blocks": 32,
+   "full_blocks": 8,
+   "linear_blocks": 24,
+   "inter": 12288,
+   "vocab": 248320,
+   "tied_head": false,
+   "heads": 16,
+   "kv_heads": 4,
+   "head_dim": 256,
+   "language_params": 8953803264,
+   "weight_ops_per_token": 7929331712,
+   "streamed_bytes_per_token": 1763952640,
+   "kv_bytes_per_token_f16": 32768.0,
+   "state_values": 12582912,
+   "file_bytes": 1997486976
+  },
+  {
+   "name": "Ternary Bonsai 2 27B",
+   "revision": "839bd57023c1",
+   "hidden": 5120,
+   "blocks": 64,
+   "full_blocks": 16,
+   "linear_blocks": 48,
+   "inter": 17408,
+   "vocab": 248320,
+   "tied_head": false,
+   "heads": 24,
+   "kv_heads": 4,
+   "head_dim": 256,
+   "language_params": 26895998464,
+   "weight_ops_per_token": 25598361600,
+   "streamed_bytes_per_token": 5657409536,
+   "kv_bytes_per_token_f16": 65536.0,
+   "state_values": 37748736,
+   "file_bytes": 5946648928
+  },
+  {
+   "name": "Ternary Bonsai 2.5 27B",
+   "revision": "28a7093cc25b",
+   "hidden": 5120,
+   "blocks": 64,
+   "full_blocks": 16,
+   "linear_blocks": 48,
+   "inter": 17408,
+   "vocab": 248320,
+   "tied_head": false,
+   "heads": 24,
+   "kv_heads": 4,
+   "head_dim": 256,
+   "language_params": 26895998464,
+   "weight_ops_per_token": 25598361600,
+   "streamed_bytes_per_token": 5704595456,
+   "kv_bytes_per_token_f16": 65536.0,
+   "state_values": 37748736,
+   "file_bytes": 5993834848
+  }
+ ],
+ "release_diff": {
+  "label": "derived",
+  "same_tensor_names": true,
+  "same_shapes": true,
+  "retyped": {
+   "ssm_alpha.weight": {
+    "from": "BF16",
+    "to": "F32",
+    "tensors": 48,
+    "byte_delta": 23592960
+   },
+   "ssm_beta.weight": {
+    "from": "BF16",
+    "to": "F32",
+    "tensors": 48,
+    "byte_delta": 23592960
+   }
+  },
+  "file_delta_bytes": 47185920,
+  "retyped_byte_delta": 47185920,
+  "header_delta_bytes": 0
+ },
+ "cross_checks": [
+  {
+   "what": "parameters in the 64 blocks, billions",
+   "ours": 24.3532,
+   "published": 24.35,
+   "ok": true
+  },
+  {
+   "what": "embedding plus head, billions",
+   "ours": 2.5428,
+   "published": 2.54,
+   "ok": true
+  },
+  {
+   "what": "parameters kept in full precision",
+   "ours": 26238464,
+   "published": 26238464,
+   "ok": true
+  },
+  {
+   "what": "share kept in full precision",
+   "ours": 0.000975553,
+   "published": 0.000976,
+   "ok": true
+  },
+  {
+   "what": "language model plus vision projector, billions",
+   "ours": 27.3567,
+   "published": 27.36,
+   "ok": true
+  },
+  {
+   "what": "vision projector, billions",
+   "ours": 0.46073,
+   "published": 0.47,
+   "ok": false
+  },
+  {
+   "what": "language-model parameters used for bits per weight, billions",
+   "ours": 26.896,
+   "published": 26.9,
+   "ok": true
+  },
+  {
+   "what": "blocks",
+   "ours": 64,
+   "published": 64,
+   "ok": true
+  },
+  {
+   "what": "context length",
+   "ours": 262144,
+   "published": 262144,
+   "ok": true
+  },
+  {
+   "what": "share of linear-attention blocks",
+   "ours": 0.75,
+   "published": 0.75,
+   "ok": true
+  },
+  {
+   "what": "Hadamard block",
+   "ours": 1024,
+   "published": 1024,
+   "ok": true
+  },
+  {
+   "what": "weights per scale",
+   "ours": 128,
+   "published": 128,
+   "ok": true
+  },
+  {
+   "what": "PTQ1_0 size, GB: packed ternary plus full-precision tensors at BF16",
+   "ours": 5.93024,
+   "published": 5.93,
+   "ok": true
+  },
+  {
+   "what": "PTQ1_0 bits per weight, same accounting",
+   "ours": 1.7639,
+   "published": 1.76,
+   "ok": true
+  },
+  {
+   "what": "PQ2_0 size, GB: the whole file",
+   "ours": 7.25335,
+   "published": 7.25,
+   "ok": true
+  },
+  {
+   "what": "PQ2_0 bits per weight: the whole file",
+   "ours": 2.15745,
+   "published": 2.16,
+   "ok": true
+  },
+  {
+   "what": "true ternary size, GB",
+   "ours": 5.79576,
+   "published": 5.8,
+   "ok": true
+  },
+  {
+   "what": "true ternary bits per weight",
+   "ours": 1.7239,
+   "published": 1.72,
+   "ok": true
+  },
+  {
+   "what": "ternary tensors only, bits per weight",
+   "ours": 1.70996,
+   "published": 1.71,
+   "ok": true
+  },
+  {
+   "what": "FP16 size, GB",
+   "ours": 53.792,
+   "published": 53.8,
+   "ok": true
+  },
+  {
+   "what": "full-precision tensors at BF16, MB",
+   "ours": 52.4769,
+   "published": 52,
+   "ok": true
+  }
+ ],
+ "cross_checks_passed": 26,
+ "cross_checks_total": 27
+}

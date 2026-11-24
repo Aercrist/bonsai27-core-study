@@ -10,6 +10,7 @@ bonsai25_27b:
     - Ternary-Bonsai-2.5-27B-PQ2_0-mtp.gguf
     - Ternary-Bonsai-2.5-27B-Q2_0.gguf
     - Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf
+    - Ternary-Bonsai-2.5-27B-mmproj-BF16.gguf
 bonsai2_27b:
   repo: prism-ml/Ternary-Bonsai-2-27B-gguf
   revision: 839bd57023c1558945afea70a74fa83c054f35f9
