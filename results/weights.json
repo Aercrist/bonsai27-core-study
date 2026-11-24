@@ -1,0 +1,316 @@
+{
+ "bonsai25_27b": {
+  "label": "measured",
+  "file": "Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+  "revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf",
+  "tensors": 402,
+  "weights": 26869760000,
+  "groups": 209920000,
+  "share": {
+   "zero": 0.32759,
+   "plus": 0.335875,
+   "minus": 0.336535
+  },
+  "zeros_per_group": {
+   "mode": 42,
+   "max": 42,
+   "min": 0,
+   "share_at_mode": 0.972228,
+   "share_40_to_44": 0.991512,
+   "share_below_40": 0.00848819,
+   "share_above_mode": 0.0,
+   "nonzero_at_mode": 86
+  },
+  "sign_balance": {
+   "mean": -0.084521,
+   "sd": 9.27707,
+   "sd_of_fair_coins": 9.27362,
+   "largest": 103
+  },
+  "entropy": {
+   "bits_per_weight_min": 1.58459,
+   "bits_per_weight_max": 1.58478,
+   "log2_3": 1.58496,
+   "packed_bits_per_weight": 1.625,
+   "fixed_zero_count_bits_per_weight": 1.55567
+  },
+  "scale": {
+   "min": 3.63588e-06,
+   "max": 0.444824,
+   "zero_groups": 0,
+   "negative_groups": 0
+  },
+  "row_scale_spread_bits": {
+   "p50": 0.4375,
+   "p95": 0.625,
+   "p99": 0.6875,
+   "max": 3.34291,
+   "rows": 4396032
+  },
+  "by_kind": {
+   "output": {
+    "tensors": 1,
+    "weights": 1271398400,
+    "in_dim": 5120,
+    "zero_share": 0.327889,
+    "row_nonzeros_mean": 3441.21,
+    "scale_p50_min": 0.0147171,
+    "scale_p50_max": 0.0147171
+   },
+   "token_embd": {
+    "tensors": 1,
+    "weights": 1271398400,
+    "in_dim": 5120,
+    "zero_share": 0.328003,
+    "row_nonzeros_mean": 3440.62,
+    "scale_p50_min": 0.0139084,
+    "scale_p50_max": 0.0139084
+   },
+   "attn_gate": {
+    "tensors": 48,
+    "weights": 1509949440,
+    "in_dim": 5120,
+    "zero_share": 0.327455,
+    "row_nonzeros_mean": 3443.43,
+    "scale_p50_min": 0.0147781,
+    "scale_p50_max": 0.0179138
+   },
+   "attn_qkv": {
+    "tensors": 48,
+    "weights": 2516582400,
+    "in_dim": 5120,
+    "zero_share": 0.327637,
+    "row_nonzeros_mean": 3442.5,
+    "scale_p50_min": 0.016449,
+    "scale_p50_max": 0.0181732
+   },
+   "ffn_down": {
+    "tensors": 64,
+    "weights": 5704253440,
+    "in_dim": 17408,
+    "zero_share": 0.327654,
+    "row_nonzeros_mean": 11704.2,
+    "scale_p50_min": 0.0115433,
+    "scale_p50_max": 0.0138931
+   },
+   "ffn_gate": {
+    "tensors": 64,
+    "weights": 5704253440,
+    "in_dim": 5120,
+    "zero_share": 0.327417,
+    "row_nonzeros_mean": 3443.62,
+    "scale_p50_min": 0.0111542,
+    "scale_p50_max": 0.0147629
+   },
+   "ffn_up": {
+    "tensors": 64,
+    "weights": 5704253440,
+    "in_dim": 5120,
+    "zero_share": 0.327669,
+    "row_nonzeros_mean": 3442.34,
+    "scale_p50_min": 0.010849,
+    "scale_p50_max": 0.0141754
+   },
+   "ssm_out": {
+    "tensors": 48,
+    "weights": 1509949440,
+    "in_dim": 6144,
+    "zero_share": 0.327522,
+    "row_nonzeros_mean": 4131.71,
+    "scale_p50_min": 0.0157013,
+    "scale_p50_max": 0.0177155
+   },
+   "attn_k": {
+    "tensors": 16,
+    "weights": 83886080,
+    "in_dim": 5120,
+    "zero_share": 0.327286,
+    "row_nonzeros_mean": 3444.3,
+    "scale_p50_min": 0.0147095,
+    "scale_p50_max": 0.0177612
+   },
+   "attn_output": {
+    "tensors": 16,
+    "weights": 503316480,
+    "in_dim": 6144,
+    "zero_share": 0.327438,
+    "row_nonzeros_mean": 4132.22,
+    "scale_p50_min": 0.0164337,
+    "scale_p50_max": 0.0213318
+   },
+   "attn_q": {
+    "tensors": 16,
+    "weights": 1006632960,
+    "in_dim": 5120,
+    "zero_share": 0.327164,
+    "row_nonzeros_mean": 3444.92,
+    "scale_p50_min": 0.0148163,
+    "scale_p50_max": 0.0175018
+   },
+   "attn_v": {
+    "tensors": 16,
+    "weights": 83886080,
+    "in_dim": 5120,
+    "zero_share": 0.327417,
+    "row_nonzeros_mean": 3443.63,
+    "scale_p50_min": 0.0172272,
+    "scale_p50_max": 0.0295715
+   }
+  }
+ },
+ "bonsai2_2b": {
+  "label": "measured",
+  "file": "Ternary-Bonsai-2-2B-PTQ1_0.gguf",
+  "revision": "a6032a5089ac27e96be3a80c7b42d1ad0bd89887",
+  "tensors": 151,
+  "weights": 1880096768,
+  "groups": 14688256,
+  "share": {
+   "zero": 0.326386,
+   "plus": 0.336555,
+   "minus": 0.337059
+  },
+  "zeros_per_group": {
+   "mode": 42,
+   "max": 128,
+   "min": 6,
+   "share_at_mode": 0.887406,
+   "share_40_to_44": 0.974516,
+   "share_below_40": 0.0254685,
+   "share_above_mode": 1.52503e-05,
+   "nonzero_at_mode": 86
+  },
+  "sign_balance": {
+   "mean": -0.0644994,
+   "sd": 9.38473,
+   "sd_of_fair_coins": 9.27362,
+   "largest": 86
+  },
+  "entropy": {
+   "bits_per_weight_min": 1.58415,
+   "bits_per_weight_max": 1.58473,
+   "log2_3": 1.58496,
+   "packed_bits_per_weight": 1.625,
+   "fixed_zero_count_bits_per_weight": 1.55567
+  },
+  "scale": {
+   "min": 0.00127506,
+   "max": 0.108276,
+   "zero_groups": 224,
+   "negative_groups": 0
+  },
+  "row_scale_spread_bits": {
+   "p50": 0.375,
+   "p95": 0.5625,
+   "p99": 0.75,
+   "max": 2.67064,
+   "rows": 819698
+  },
+  "by_kind": {
+   "token_embd": {
+    "tensors": 1,
+    "weights": 508559360,
+    "in_dim": 2048,
+    "zero_share": 0.327837,
+    "row_nonzeros_mean": 1376.59,
+    "scale_p50_min": 0.0162354,
+    "scale_p50_max": 0.0162354
+   },
+   "attn_gate": {
+    "tensors": 18,
+    "weights": 75497472,
+    "in_dim": 2048,
+    "zero_share": 0.326747,
+    "row_nonzeros_mean": 1378.82,
+    "scale_p50_min": 0.0132294,
+    "scale_p50_max": 0.0170288
+   },
+   "attn_qkv": {
+    "tensors": 18,
+    "weights": 226492416,
+    "in_dim": 2048,
+    "zero_share": 0.327057,
+    "row_nonzeros_mean": 1378.19,
+    "scale_p50_min": 0.0166931,
+    "scale_p50_max": 0.0207062
+   },
+   "ffn_down": {
+    "tensors": 24,
+    "weights": 301989888,
+    "in_dim": 6144,
+    "zero_share": 0.324979,
+    "row_nonzeros_mean": 4147.33,
+    "scale_p50_min": 0.0110321,
+    "scale_p50_max": 0.0142593
+   },
+   "ffn_gate": {
+    "tensors": 24,
+    "weights": 301989888,
+    "in_dim": 2048,
+    "zero_share": 0.326073,
+    "row_nonzeros_mean": 1380.2,
+    "scale_p50_min": 0.0110931,
+    "scale_p50_max": 0.0187683
+   },
+   "ffn_up": {
+    "tensors": 24,
+    "weights": 301989888,
+    "in_dim": 2048,
+    "zero_share": 0.325014,
+    "row_nonzeros_mean": 1382.37,
+    "scale_p50_min": 0.0114899,
+    "scale_p50_max": 0.0160828
+   },
+   "ssm_out": {
+    "tensors": 18,
+    "weights": 75497472,
+    "in_dim": 2048,
+    "zero_share": 0.326377,
+    "row_nonzeros_mean": 1379.58,
+    "scale_p50_min": 0.0131989,
+    "scale_p50_max": 0.0154648
+   },
+   "attn_k": {
+    "tensors": 6,
+    "weights": 6291456,
+    "in_dim": 2048,
+    "zero_share": 0.326072,
+    "row_nonzeros_mean": 1380.2,
+    "scale_p50_min": 0.0152969,
+    "scale_p50_max": 0.01828
+   },
+   "attn_output": {
+    "tensors": 6,
+    "weights": 25165824,
+    "in_dim": 2048,
+    "zero_share": 0.326811,
+    "row_nonzeros_mean": 1378.69,
+    "scale_p50_min": 0.014595,
+    "scale_p50_max": 0.0227814
+   },
+   "attn_q": {
+    "tensors": 6,
+    "weights": 50331648,
+    "in_dim": 2048,
+    "zero_share": 0.326547,
+    "row_nonzeros_mean": 1379.23,
+    "scale_p50_min": 0.013649,
+    "scale_p50_max": 0.0163574
+   },
+   "attn_v": {
+    "tensors": 6,
+    "weights": 6291456,
+    "in_dim": 2048,
+    "zero_share": 0.326547,
+    "row_nonzeros_mean": 1379.23,
+    "scale_p50_min": 0.0173645,
+    "scale_p50_max": 0.0300293
+   }
+  }
+ },
+ "predictions": {
+  "P01": 0.32759,
+  "P02": 0.991512,
+  "P03": 0.625
+ }
+}
