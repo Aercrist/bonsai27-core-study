@@ -1,0 +1,37 @@
+{
+ "run": "adder_prompt",
+ "what": "activations entering every matmul with a ternary weight tensor, after quantization to Q8_0, dumped by a hook in the CPU matmul of the runtime; one prompt, greedy decoding",
+ "weight_file": "Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+ "weight_file_bytes": 6232818944,
+ "weight_repository_revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf",
+ "runtime": {
+  "repository": "https://github.com/PrismML-Eng/llama.cpp",
+  "commit": "03ec60072cdd32a03ae931969af62e57bfb0c8dc",
+  "describe": "prism-b12178-03ec600"
+ },
+ "hook": {
+  "patch": "tools/dump_activations.patch",
+  "sha256": "c9e63ff3f4e6ce218b55da7f70d5f498f878893d8b3bedd469f204bc142de08c"
+ },
+ "prompt": "A ripple-carry adder and a carry-save adder both add binary numbers. Explain in a few sentences how the two differ. Then say which one a hardware multiplier uses to sum its partial products, and give the reason.",
+ "command": "BONSAI_ACT_DUMP_DIR=<dir> BONSAI_ACT_DUMP_MAX_ROWS=128 llama-completion -m Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf -cnv -st --jinja --no-warmup --temp 0 -t 4 -c 2048 -n 24 -p <prompt>",
+ "prompt_tokens": 98,
+ "decode_steps": 23,
+ "tensors": 401,
+ "rows_per_tensor": [
+  24,
+  121
+ ],
+ "dump_bytes": 370300704,
+ "lane_tensors": [
+  "blk.0.ffn_up.weight",
+  "blk.31.attn_q.weight",
+  "blk.40.ssm_out.weight",
+  "output.weight"
+ ],
+ "kept": {
+  "csv": "data/activations/adder_prompt.activations.csv",
+  "lane_rows": "data/activations/adder_prompt.lane.npz"
+ },
+ "not_kept": "the dump itself; rerun the command with the hook to get it again"
+}

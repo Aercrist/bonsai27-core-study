@@ -1,0 +1,85 @@
+diff --git a/ggml/src/ggml-cpu/ggml-cpu.c b/ggml/src/ggml-cpu/ggml-cpu.c
+index 0f07b8a..a3e5c22 100644
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1304,6 +1304,69 @@ static void ggml_compute_forward_mul_mat_one_chunk(
+     }
+ }
+ 
++// Study hook, not part of the runtime: with BONSAI_ACT_DUMP_DIR set, the quantized activations that
++// a ternary matmul is about to consume are appended to <dir>/<weight tensor name>.act.
++// One record per call: int32 magic 'BACT', ne10, ne11, activation type, bytes per row; then ne11 rows.
++// BONSAI_ACT_DUMP_NAMES: comma-separated weight tensor names (all ternary tensors if unset).
++// BONSAI_ACT_DUMP_MAX_ROWS: stop appending to a file once it holds this many rows (default 64).
++static void ggml_bonsai_dump_activations(const struct ggml_tensor * w, const void * wdata,
++                                         enum ggml_type act_type, int64_t ne10, int64_t ne11) {
++    static int state = 0; // 0 not read yet, 1 on, -1 off
++    static const char * dir = NULL;
++    static const char * names = NULL;
++    static long max_rows = 64;
++    if (state == 0) {
++        dir   = getenv("BONSAI_ACT_DUMP_DIR");
++        names = getenv("BONSAI_ACT_DUMP_NAMES");
++        const char * m = getenv("BONSAI_ACT_DUMP_MAX_ROWS");
++        if (m != NULL) {
++            max_rows = atol(m);
++        }
++        state = dir != NULL ? 1 : -1;
++    }
++    if (state < 0) {
++        return;
++    }
++    if (w->type != GGML_TYPE_PTQ1_0 && w->type != GGML_TYPE_PQ2_0 && w->type != GGML_TYPE_Q2_0) {
++        return;
++    }
++    if (names != NULL && names[0] != 0) {
++        const size_t n = strlen(w->name);
++        const char * p = names;
++        int hit = 0;
++        while (*p) {
++            const char * e = strchr(p, ',');
++            const size_t len = e ? (size_t) (e - p) : strlen(p);
++            if (len == n && strncmp(p, w->name, n) == 0) {
++                hit = 1;
++                break;
++            }
++            if (e == NULL) {
++                break;
++            }
++            p = e + 1;
++        }
++        if (!hit) {
++            return;
++        }
++    }
++    char path[1024];
++    snprintf(path, sizeof(path), "%s/%s.act", dir, w->name);
++    const size_t row = ggml_row_size(act_type, ne10);
++    FILE * f = fopen(path, "ab");
++    if (f == NULL) {
++        return;
++    }
++    fseek(f, 0, SEEK_END);
++    if (ftell(f) < (long) (max_rows * (long) row)) {
++        const int32_t head[5] = { 0x54434142, (int32_t) ne10, (int32_t) ne11, (int32_t) act_type, (int32_t) row };
++        fwrite(head, sizeof(head), 1, f);
++        fwrite(wdata, row, (size_t) ne11, f);
++    }
++    fclose(f);
++}
++
++
+ void ggml_compute_forward_mul_mat(
+         const struct ggml_compute_params * params,
+               struct ggml_tensor * dst) {
+@@ -1435,6 +1498,10 @@ UseGgmlGemm1:;
+ 
+     ggml_barrier(params->threadpool);
+ 
++    if (ith == 0 && src1->type != vec_dot_type && ne12 == 1 && ne13 == 1) {
++        ggml_bonsai_dump_activations(src0, params->wdata, vec_dot_type, ne10, ne11);
++    }
++
+ #if GGML_USE_LLAMAFILE
+     if (!params->use_ref && src1->type != vec_dot_type) {
+         const void* wdata = (src1->type == vec_dot_type) ? src1->data : params->wdata;
