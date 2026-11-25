@@ -78,3 +78,6 @@ def test_committed_layout_is_closed_and_bit_exact():
         e = d["energy_vcd"]
         assert abs(e["per_group_pj"] - d["power_vcd_w"]["total"] * d["clock_period_ps"]) < 1e-9, name
         assert abs(e["per_weight_fj"] * ref.GROUP - e["per_group_pj"] * 1e3) < 1e-6, name
+        assert d["gate_level_real"]["vectors"] > 0 and d["gate_level_real"]["mismatches"] == 0, name
+        r = d["energy_vcd_real"]
+        assert abs(r["per_group_pj"] - d["power_vcd_real_w"]["total"] * d["clock_period_ps"]) < 1e-9, name

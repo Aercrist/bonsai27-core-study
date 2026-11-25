@@ -54,6 +54,48 @@
   "weight_file": "Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
   "weight_file_revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf",
   "activations": "SYNTHETIC, not from a run of the model: SYNTHETIC activations: Gaussian values quantized to Q8_0 as the reference does (verify.synthetic_activations)",
+  "real_activations": {
+   "what": "the int8 blocks that the ternary matmuls of the runtime consumed during one prompt, dumped by the hook in tools/dump_activations.patch",
+   "source": {
+    "run": "adder_prompt",
+    "what": "activations entering every matmul with a ternary weight tensor, after quantization to Q8_0, dumped by a hook in the CPU matmul of the runtime; one prompt, greedy decoding",
+    "weight_file": "Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "weight_file_bytes": 6232818944,
+    "weight_repository_revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf",
+    "runtime": {
+     "repository": "https://github.com/PrismML-Eng/llama.cpp",
+     "commit": "03ec60072cdd32a03ae931969af62e57bfb0c8dc",
+     "describe": "prism-b12178-03ec600"
+    },
+    "hook": {
+     "patch": "tools/dump_activations.patch",
+     "sha256": "c9e63ff3f4e6ce218b55da7f70d5f498f878893d8b3bedd469f204bc142de08c"
+    },
+    "prompt": "A ripple-carry adder and a carry-save adder both add binary numbers. Explain in a few sentences how the two differ. Then say which one a hardware multiplier uses to sum its partial products, and give the reason.",
+    "command": "BONSAI_ACT_DUMP_DIR=<dir> BONSAI_ACT_DUMP_MAX_ROWS=128 llama-completion -m Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf -cnv -st --jinja --no-warmup --temp 0 -t 4 -c 2048 -n 24 -p <prompt>",
+    "prompt_tokens": 98,
+    "decode_steps": 23,
+    "tensors": 401,
+    "rows_per_tensor": [
+     24,
+     121
+    ],
+    "dump_bytes": 370300704,
+    "lane_tensors": [
+     "blk.0.ffn_up.weight",
+     "blk.31.attn_q.weight",
+     "blk.40.ssm_out.weight",
+     "output.weight"
+    ],
+    "kept": {
+     "csv": "data/activations/adder_prompt.activations.csv",
+     "lane_rows": "data/activations/adder_prompt.lane.npz"
+    },
+    "not_kept": "the dump itself; rerun the command with the hook to get it again"
+   },
+   "vcd_run": "2048 clocks at the smallest closing period only. Fixed lanes: the 128 inputs their group sits on, one token after another. R lanes: the same weight stream as the synthetic run, each weight group with the activation group at the same position of a token, a new token with every weight row. Both cycle through the tokens of the dump.",
+   "limits": "one prompt; decode on a CPU build of the runtime; the lane sees the values the x86 kernel quantized"
+  },
   "vcd_run": "2048 clocks, a new synthetic activation vector on every clock, the same vectors for every design. R lanes: a new real group on every clock, 512 consecutive groups from output row 1000 of each of blk.0.ffn_up.weight, blk.31.attn_q.weight, blk.40.ssm_out.weight, output.weight. Fixed lanes: their own group.",
   "second_gate_level_run": "no VCD. R lanes: the int8 edge cases on 256 groups of the stream, synthetic and uniform random activations on other real groups, and the edge cases on made-up weights (all -1, all 0, all +1). Fixed lanes: the edge cases, synthetic and uniform random activations.",
   "gate_level_simulation": "Icarus, routed netlist, ASAP7 cell models without delays: functional transitions only, no glitches",
@@ -246,6 +288,40 @@
     }
    },
    "measure_seconds": 66.1,
+   "power_vcd_real_w": {
+    "sequential": 0.002735378,
+    "combinational": 0.00335092,
+    "clock": 0.001587039,
+    "total": 0.007673345,
+    "internal": 0.005272279,
+    "switching": 0.002400125,
+    "leakage": 9.409679e-07
+   },
+   "port_buffer_power_real_w": 0.0007032162732,
+   "energy_vcd_real": {
+    "per_group_pj": 7.0594774,
+    "per_weight_fj": 55.1521671875
+   },
+   "energy_vcd_real_without_port_buffers": {
+    "per_group_pj": 6.412518428655999,
+    "per_weight_fj": 50.09780022387499
+   },
+   "real_over_synthetic_power": 1.000419810628901,
+   "gate_level_real": {
+    "vectors": 2048,
+    "mismatches": 0,
+    "vcd_clocks": 2048,
+    "vcd_pins": {
+     "vcd": 26663,
+     "unannotated": 2
+    }
+   },
+   "real_activations": {
+    "mean_abs": 46.39254379272461,
+    "zero_share": 0.006855010986328125,
+    "mean_abs_step_between_clocks": 65.67063461773327
+   },
+   "measure_real_seconds": 49.6,
    "relaxed_clock": {
     "clock_period_ps": 1500.0,
     "setup_slack_ps": 490.036,
@@ -568,6 +644,40 @@
     }
    },
    "measure_seconds": 280.2,
+   "power_vcd_real_w": {
+    "sequential": 0.00150621,
+    "combinational": 0.002842089,
+    "clock": 0.0009395774,
+    "total": 0.005287868,
+    "internal": 0.003359688,
+    "switching": 0.001927098,
+    "leakage": 1.083763e-06
+   },
+   "port_buffer_power_real_w": 0.0004200353165,
+   "energy_vcd_real": {
+    "per_group_pj": 8.40771012,
+    "per_weight_fj": 65.68523531250001
+   },
+   "energy_vcd_real_without_port_buffers": {
+    "per_group_pj": 7.739853966765001,
+    "per_weight_fj": 60.467609115351564
+   },
+   "real_over_synthetic_power": 1.0002684221487808,
+   "gate_level_real": {
+    "vectors": 2048,
+    "mismatches": 0,
+    "vcd_clocks": 2048,
+    "vcd_pins": {
+     "vcd": 36170,
+     "unannotated": 2
+    }
+   },
+   "real_activations": {
+    "mean_abs": 46.39254379272461,
+    "zero_share": 0.006855010986328125,
+    "mean_abs_step_between_clocks": 65.67063461773327
+   },
+   "measure_real_seconds": 162.0,
    "relaxed_clock": {
     "clock_period_ps": 2400.0,
     "setup_slack_ps": 507.101,
@@ -894,6 +1004,42 @@
     }
    },
    "measure_seconds": 21.4,
+   "power_vcd_real_w": {
+    "sequential": 0.001798101,
+    "combinational": 0.001707182,
+    "clock": 0.0008652968,
+    "total": 0.004370582,
+    "internal": 0.002993662,
+    "switching": 0.001376527,
+    "leakage": 3.933922e-07
+   },
+   "port_buffer_power_real_w": 0.0004628734118,
+   "energy_vcd_real": {
+    "per_group_pj": 3.2342306799999996,
+    "per_weight_fj": 25.267427187499997,
+    "per_nonzero_weight_fj": 37.60733348837209
+   },
+   "energy_vcd_real_without_port_buffers": {
+    "per_group_pj": 2.8917043552679993,
+    "per_weight_fj": 22.591440275531244,
+    "per_nonzero_weight_fj": 33.624469247302315
+   },
+   "real_over_synthetic_power": 0.995358421375903,
+   "gate_level_real": {
+    "vectors": 2048,
+    "mismatches": 0,
+    "vcd_clocks": 2048,
+    "vcd_pins": {
+     "vcd": 12850,
+     "unannotated": 2
+    }
+   },
+   "real_activations": {
+    "mean_abs": 45.89497756958008,
+    "zero_share": 0.00714874267578125,
+    "mean_abs_step_between_clocks": 59.11552729604299
+   },
+   "measure_real_seconds": 16.5,
    "relaxed_clock": {
     "clock_period_ps": 1200.0,
     "setup_slack_ps": 379.179,
@@ -1229,6 +1375,42 @@
     }
    },
    "measure_seconds": 20.9,
+   "power_vcd_real_w": {
+    "sequential": 0.00177754,
+    "combinational": 0.001697188,
+    "clock": 0.000857615,
+    "total": 0.004332341,
+    "internal": 0.002964389,
+    "switching": 0.00136756,
+    "leakage": 3.922881e-07
+   },
+   "port_buffer_power_real_w": 0.0004611487465,
+   "energy_vcd_real": {
+    "per_group_pj": 3.24925575,
+    "per_weight_fj": 25.384810546875002,
+    "per_nonzero_weight_fj": 37.782043604651165
+   },
+   "energy_vcd_real_without_port_buffers": {
+    "per_group_pj": 2.9033941901249998,
+    "per_weight_fj": 22.68276711035156,
+    "per_nonzero_weight_fj": 33.76039755959302
+   },
+   "real_over_synthetic_power": 0.9955008374462679,
+   "gate_level_real": {
+    "vectors": 2048,
+    "mismatches": 0,
+    "vcd_clocks": 2048,
+    "vcd_pins": {
+     "vcd": 12730,
+     "unannotated": 2
+    }
+   },
+   "real_activations": {
+    "mean_abs": 47.668304443359375,
+    "zero_share": 0.00632476806640625,
+    "mean_abs_step_between_clocks": 60.864347978749386
+   },
+   "measure_real_seconds": 18.7,
    "relaxed_clock": {
     "clock_period_ps": 1200.0,
     "setup_slack_ps": 378.818,
@@ -1557,6 +1739,42 @@
     }
    },
    "measure_seconds": 22.8,
+   "power_vcd_real_w": {
+    "sequential": 0.00178953,
+    "combinational": 0.001690968,
+    "clock": 0.0008936993,
+    "total": 0.0043742,
+    "internal": 0.002974025,
+    "switching": 0.00139976,
+    "leakage": 4.144781e-07
+   },
+   "port_buffer_power_real_w": 0.0004496655624,
+   "energy_vcd_real": {
+    "per_group_pj": 3.324392,
+    "per_weight_fj": 25.9718125,
+    "per_nonzero_weight_fj": 36.937688888888886
+   },
+   "energy_vcd_real_without_port_buffers": {
+    "per_group_pj": 2.982646172576,
+    "per_weight_fj": 23.30192322325,
+    "per_nonzero_weight_fj": 33.14051302862222
+   },
+   "real_over_synthetic_power": 0.9736492347498088,
+   "gate_level_real": {
+    "vectors": 2048,
+    "mismatches": 0,
+    "vcd_clocks": 2048,
+    "vcd_pins": {
+     "vcd": 13513,
+     "unannotated": 2
+    }
+   },
+   "real_activations": {
+    "mean_abs": 46.99472427368164,
+    "zero_share": 0.007297515869140625,
+    "mean_abs_step_between_clocks": 42.32623580239375
+   },
+   "measure_real_seconds": 21.5,
    "relaxed_clock": {
     "clock_period_ps": 1200.0,
     "setup_slack_ps": 393.437,
@@ -1896,6 +2114,42 @@
     }
    },
    "measure_seconds": 20.3,
+   "power_vcd_real_w": {
+    "sequential": 0.001769046,
+    "combinational": 0.001584914,
+    "clock": 0.0009133923,
+    "total": 0.004267351,
+    "internal": 0.002945243,
+    "switching": 0.001321698,
+    "leakage": 4.096808e-07
+   },
+   "port_buffer_power_real_w": 0.000417589332989,
+   "energy_vcd_real": {
+    "per_group_pj": 3.07249272,
+    "per_weight_fj": 24.003849375,
+    "per_nonzero_weight_fj": 35.72665953488372
+   },
+   "energy_vcd_real_without_port_buffers": {
+    "per_group_pj": 2.77182840024792,
+    "per_weight_fj": 21.654909376936875,
+    "per_nonzero_weight_fj": 32.23056279358047
+   },
+   "real_over_synthetic_power": 0.9421355154991395,
+   "gate_level_real": {
+    "vectors": 2048,
+    "mismatches": 0,
+    "vcd_clocks": 2048,
+    "vcd_pins": {
+     "vcd": 12857,
+     "unannotated": 2
+    }
+   },
+   "real_activations": {
+    "mean_abs": 61.5839729309082,
+    "zero_share": 0.002777099609375,
+    "mean_abs_step_between_clocks": 31.13222474963361
+   },
+   "measure_real_seconds": 15.6,
    "relaxed_clock": {
     "clock_period_ps": 1200.0,
     "setup_slack_ps": 393.521,
@@ -2234,6 +2488,42 @@
     }
    },
    "measure_seconds": 22.4,
+   "power_vcd_real_w": {
+    "sequential": 0.001842358,
+    "combinational": 0.001768123,
+    "clock": 0.0008815392,
+    "total": 0.004492025,
+    "internal": 0.003076545,
+    "switching": 0.001415081,
+    "leakage": 3.984986e-07
+   },
+   "port_buffer_power_real_w": 0.0004694430975,
+   "energy_vcd_real": {
+    "per_group_pj": 3.234258,
+    "per_weight_fj": 25.267640625000002,
+    "per_nonzero_weight_fj": 37.6076511627907
+   },
+   "energy_vcd_real_without_port_buffers": {
+    "per_group_pj": 2.8962589698,
+    "per_weight_fj": 22.627023201562498,
+    "per_nonzero_weight_fj": 33.67742988139535
+   },
+   "real_over_synthetic_power": 0.9892142771101451,
+   "gate_level_real": {
+    "vectors": 2048,
+    "mismatches": 0,
+    "vcd_clocks": 2048,
+    "vcd_pins": {
+     "vcd": 12995,
+     "unannotated": 2
+    }
+   },
+   "real_activations": {
+    "mean_abs": 46.13008117675781,
+    "zero_share": 0.008331298828125,
+    "mean_abs_step_between_clocks": 55.952090712017586
+   },
+   "measure_real_seconds": 18.1,
    "relaxed_clock": {
     "clock_period_ps": 1200.0,
     "setup_slack_ps": 401.438,
@@ -2572,6 +2862,42 @@
     }
    },
    "measure_seconds": 22.3,
+   "power_vcd_real_w": {
+    "sequential": 0.001800388,
+    "combinational": 0.001723515,
+    "clock": 0.0009008501,
+    "total": 0.004424752,
+    "internal": 0.003027704,
+    "switching": 0.001396648,
+    "leakage": 3.997705e-07
+   },
+   "port_buffer_power_real_w": 0.0004585096741,
+   "energy_vcd_real": {
+    "per_group_pj": 3.2300689599999997,
+    "per_weight_fj": 25.234913749999997,
+    "per_nonzero_weight_fj": 37.55894139534883
+   },
+   "energy_vcd_real_without_port_buffers": {
+    "per_group_pj": 2.895356897907,
+    "per_weight_fj": 22.619975764898438,
+    "per_nonzero_weight_fj": 33.66694067333721
+   },
+   "real_over_synthetic_power": 0.9831394903163664,
+   "gate_level_real": {
+    "vectors": 2048,
+    "mismatches": 0,
+    "vcd_clocks": 2048,
+    "vcd_pins": {
+     "vcd": 13037,
+     "unannotated": 2
+    }
+   },
+   "real_activations": {
+    "mean_abs": 44.92824935913086,
+    "zero_share": 0.006793975830078125,
+    "mean_abs_step_between_clocks": 47.38050729726429
+   },
+   "measure_real_seconds": 19.3,
    "relaxed_clock": {
     "clock_period_ps": 1200.0,
     "setup_slack_ps": 373.367,
@@ -2907,6 +3233,42 @@
     }
    },
    "measure_seconds": 21.7,
+   "power_vcd_real_w": {
+    "sequential": 0.0016601,
+    "combinational": 0.001563836,
+    "clock": 0.000813371,
+    "total": 0.004037307,
+    "internal": 0.002756784,
+    "switching": 0.001280123,
+    "leakage": 3.998941e-07
+   },
+   "port_buffer_power_real_w": 0.0004242189675,
+   "energy_vcd_real": {
+    "per_group_pj": 3.2298456000000004,
+    "per_weight_fj": 25.233168750000004,
+    "per_nonzero_weight_fj": 37.556344186046516
+   },
+   "energy_vcd_real_without_port_buffers": {
+    "per_group_pj": 2.8904704260000003,
+    "per_weight_fj": 22.581800203125002,
+    "per_nonzero_weight_fj": 33.61012123255814
+   },
+   "real_over_synthetic_power": 0.9897558134232749,
+   "gate_level_real": {
+    "vectors": 2048,
+    "mismatches": 0,
+    "vcd_clocks": 2048,
+    "vcd_pins": {
+     "vcd": 12925,
+     "unannotated": 2
+    }
+   },
+   "real_activations": {
+    "mean_abs": 43.60862350463867,
+    "zero_share": 0.0048828125,
+    "mean_abs_step_between_clocks": 50.5923684049829
+   },
+   "measure_real_seconds": 17.4,
    "relaxed_clock": {
     "clock_period_ps": 1200.0,
     "setup_slack_ps": 316.344,
@@ -3246,6 +3608,42 @@
     }
    },
    "measure_seconds": 21.4,
+   "power_vcd_real_w": {
+    "sequential": 0.001814929,
+    "combinational": 0.001743924,
+    "clock": 0.0008383224,
+    "total": 0.004397173,
+    "internal": 0.003007925,
+    "switching": 0.001388844,
+    "leakage": 4.042113e-07
+   },
+   "port_buffer_power_real_w": 0.000461592792058,
+   "energy_vcd_real": {
+    "per_group_pj": 3.20993629,
+    "per_weight_fj": 25.077627265625,
+    "per_nonzero_weight_fj": 37.32484058139535
+   },
+   "energy_vcd_real_without_port_buffers": {
+    "per_group_pj": 2.87297355179766,
+    "per_weight_fj": 22.44510587341922,
+    "per_nonzero_weight_fj": 33.40666920694954
+   },
+   "real_over_synthetic_power": 0.9914618582921461,
+   "gate_level_real": {
+    "vectors": 2048,
+    "mismatches": 0,
+    "vcd_clocks": 2048,
+    "vcd_pins": {
+     "vcd": 12903,
+     "unannotated": 2
+    }
+   },
+   "real_activations": {
+    "mean_abs": 44.44702911376953,
+    "zero_share": 0.006847381591796875,
+    "mean_abs_step_between_clocks": 47.1550897655105
+   },
+   "measure_real_seconds": 15.6,
    "relaxed_clock": {
     "clock_period_ps": 1200.0,
     "setup_slack_ps": 385.927,
@@ -3393,5 +3791,5 @@
  },
  "place_and_route_seconds_total": 9755.0,
  "measure_seconds_total": 1042.3,
- "this_call_seconds": 4703.5
+ "this_call_seconds": 363.8
 }

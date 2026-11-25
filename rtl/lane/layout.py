@@ -12,7 +12,9 @@ in the JSON). Finished runs and measurements are reused from
 $BONSAI_SCRATCH/orfs_work, so a second call only rewrites the JSON. A first call takes hours.
 
 Needs Docker with the image openroad/orfs, Icarus, and the weight file: the R lanes are driven with a
-stream of real groups. The activations are SYNTHETIC (verify.synthetic_activations).
+stream of real groups. Power is measured twice: with SYNTHETIC activations (verify.synthetic_activations)
+and, for the run at the smallest closing period, with activations dumped from a run of the model
+(data/activations/, written by tools/activation_stats.py).
 """
 from __future__ import annotations
 
@@ -39,6 +41,8 @@ MAX_RUNS = {"R": 5, "F": 4}
 POWER_CLOCKS = 2048                     # clocks of the VCD run
 STREAM_ROW = 1000                       # the weight stream of an R lane starts at this output row of each tensor
 SCOPE = "tb/dut/dut"                    # the block inside flow/tb/tb_stream.sv and its wrapper
+ACT_RUN = "adder_prompt"                # the activation dump the "real" power run uses
+ACT_DIR = D.ROOT / "data" / "activations"
 
 
 def stream(weights: ref.Weights, n: int, first_row: int) -> np.ndarray:
@@ -97,7 +101,58 @@ def measure(name: str, period: float, weights: ref.Weights | None) -> dict:
     return res
 
 
-def measured(name: str, run: dict, weights: ref.Weights | None) -> dict:
+def real_activations(name: str, weights: ref.Weights | None) -> np.ndarray:
+    """POWER_CLOCKS activation groups from a run of the model -> int8 [POWER_CLOCKS, 128].
+
+    A fixed lane always sits on the same 128 inputs of its matmul, so it gets those 128 values of one
+    token after another. An R lane walks along weight rows, so it gets group i of a token together
+    with group i of the weight row, and the next token with the next weight row. Both cycle through
+    the tokens of the dump."""
+    z = np.load(ACT_DIR / f"{ACT_RUN}.lane.npz")
+    if name in D.FIXED:
+        f = D.FIXED[name]
+        q = z[f["tensor"] + ":q"]
+        token = np.arange(POWER_CLOCKS) % len(q)
+        return np.ascontiguousarray(q[token, f["group"] * ref.GROUP:(f["group"] + 1) * ref.GROUP])
+    out = []
+    for tensor in gen_fixed.TENSORS:                    # the same walk as stream()
+        _, per_row, _ = weights.tensors[tensor]
+        q = z[tensor + ":q"]
+        i = STREAM_ROW * per_row + np.arange(POWER_CLOCKS // len(gen_fixed.TENSORS))
+        out.append(q.reshape(len(q), per_row, ref.GROUP)[(i // per_row) % len(q), i % per_row])
+    return np.concatenate(out)
+
+
+def measure_real(name: str, period: float, weights: ref.Weights | None) -> dict:
+    """Gate-level check and OpenSTA power of one routed design on real activations; cached next to the run."""
+    tag = pnr_jobs.tag_of(f"lane_{name}", period)
+    dut = D.dut(name)
+    x = real_activations(name, weights)
+    b = (np.broadcast_to(D.fixed_block(name), (len(x), ref.BLOCK)) if name in D.FIXED
+         else stream(weights, POWER_CLOCKS, STREAM_ROW))
+    din = D.words(name, x, b)
+    netlist = orfs.stage_dir(tag, "results") / "6_final.v"
+    key = hashlib.sha256(din.tobytes() + netlist.read_bytes()).hexdigest()
+    cache = orfs.WORK / tag / "power" / "measure_real.json"
+    if cache.exists() and json.loads(cache.read_text())["key"] == key:
+        return json.loads(cache.read_text())
+    t0 = time.time()
+    vcd = orfs.WORK / tag / "power" / "real.vcd"
+    out, known = power.gate_sim(tag, dut, din, period, vcd)
+    bad = V.count(D.sums(out), known, ref.lane_sums(ref.unpack(b), x))
+    sta = power.sta(tag, {"real": SCOPE})
+    vcd.unlink()
+    mag = np.abs(x.astype(np.int16))
+    res = {"key": key, "vcd": sta["vcd"]["real"], "measure_seconds": round(time.time() - t0, 1),
+           "gate_level": {"vectors": len(din), "mismatches": bad, "vcd_clocks": len(din),
+                          "vcd_pins": sta["vcd"]["real"]["pins_annotated"]},
+           "activations": {"mean_abs": float(mag.mean()), "zero_share": float((x == 0).mean()),
+                           "mean_abs_step_between_clocks": float(np.abs(np.diff(x.astype(np.int16), axis=0)).mean())}}
+    cache.write_text(json.dumps(res, indent=1) + "\n")
+    return res
+
+
+def measured(name: str, run: dict, weights: ref.Weights | None, real: bool = False) -> dict:
     """Every figure of one routed run: the flow's reports, OpenSTA, power, energy, the gate-level check."""
     period = run["clock_period_ps"]
     m = measure(name, period, weights)
@@ -124,6 +179,17 @@ def measured(name: str, run: dict, weights: ref.Weights | None) -> dict:
         "energy_vcd": energy(vcd["power"]["total"]["total_w"]),
         "energy_vcd_without_port_buffers": energy(vcd["power"]["total"]["total_w"] - vcd["port_buffers_w"]),
         "gate_level": m["gate_level"], "measure_seconds": m["measure_seconds"]})
+    if real:
+        r = measure_real(name, period, weights)
+        watts = r["vcd"]["power"]["total"]["total_w"]
+        out.update({
+            "power_vcd_real_w": table(r["vcd"]["power"]),
+            "port_buffer_power_real_w": r["vcd"]["port_buffers_w"],
+            "energy_vcd_real": energy(watts),
+            "energy_vcd_real_without_port_buffers": energy(watts - r["vcd"]["port_buffers_w"]),
+            "real_over_synthetic_power": watts / vcd["power"]["total"]["total_w"],
+            "gate_level_real": r["gate_level"], "real_activations": r["activations"],
+            "measure_real_seconds": r["measure_seconds"]})
     return out
 
 
@@ -139,7 +205,7 @@ def entry(name: str, search: dict, weights: ref.Weights | None) -> dict:
     if search["best_period_ps"] is None:
         return {**out, "failed": "no run closed timing; see the search"}
     best = next(r for r in search["runs"] if r["clock_period_ps"] == search["best_period_ps"] and "failed" not in r)
-    out.update(measured(name, best, weights))
+    out.update(measured(name, best, weights, real=True))
     out["relaxed_clock"] = measured(name, search["runs"][0], weights)
     return out
 
@@ -164,7 +230,9 @@ def main() -> None:
         if "failed" not in d:
             print(f"{n:3s} {d['clock_period_ps']:6.0f} ps  slack {d['setup_slack_ps']:+7.1f}  area {d['cell_area_um2']:8.1f} um2  "
                   f"vcd {d['power_vcd_w']['total'] * 1e3:.3f} mW  {d['energy_vcd']['per_weight_fj']:.1f} fJ/weight  "
-                  f"gate level {d['gate_level']['mismatches']} of {d['gate_level']['vectors']} wrong", flush=True)
+                  f"gate level {d['gate_level']['mismatches']} of {d['gate_level']['vectors']} wrong  |  real activations "
+                  f"{d['power_vcd_real_w']['total'] * 1e3:.3f} mW  {d['energy_vcd_real']['per_weight_fj']:.1f} fJ/weight  "
+                  f"gate level {d['gate_level_real']['mismatches']} of {d['gate_level_real']['vectors']} wrong", flush=True)
     done = [n for n in D.NAMES if "failed" not in designs[n]]
     out = {
         "block": "ternary lane: one group of 128 ternary weights against 128 int8 activations per clock, four sums out",
@@ -184,6 +252,15 @@ def main() -> None:
         "stimulus": {
             "seed": SEED, "weight_file": weights.source["file"], "weight_file_revision": weights.source["revision"],
             "activations": "SYNTHETIC, not from a run of the model: " + V.SYNTHETIC + " (verify.synthetic_activations)",
+            "real_activations": {
+                "what": "the int8 blocks that the ternary matmuls of the runtime consumed during one prompt, dumped by the hook "
+                        "in tools/dump_activations.patch",
+                "source": json.loads((ACT_DIR / f"{ACT_RUN}.source.json").read_text()),
+                "vcd_run": f"{POWER_CLOCKS} clocks at the smallest closing period only. Fixed lanes: the 128 inputs their group "
+                           "sits on, one token after another. R lanes: the same weight stream as the synthetic run, each weight "
+                           "group with the activation group at the same position of a token, a new token with every weight row. "
+                           "Both cycle through the tokens of the dump.",
+                "limits": "one prompt; decode on a CPU build of the runtime; the lane sees the values the x86 kernel quantized"},
             "vcd_run": f"{POWER_CLOCKS} clocks, a new synthetic activation vector on every clock, the same vectors for every design. "
                        f"R lanes: a new real group on every clock, {POWER_CLOCKS // len(gen_fixed.TENSORS)} consecutive groups from "
                        f"output row {STREAM_ROW} of each of {', '.join(gen_fixed.TENSORS)}. Fixed lanes: their own group.",
