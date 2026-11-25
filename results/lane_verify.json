@@ -1,0 +1,407 @@
+{
+ "block": "ternary lane: R2 (two-bit weight codes), R1 (PTQ1_0 bytes), F0..F7 (hard-wired to one real group)",
+ "reference": "rtl/lane/ref.py, the integer arithmetic of dequantize_row_ptq1_0 and ggml_vec_dot_ptq1_0_q8_0_generic",
+ "vector": "one group of 128 weights with one activation vector (one clock); a mismatch is a vector with a wrong sum",
+ "simulators": {
+  "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "icarus": "Icarus Verilog version 12.0 (stable) ()"
+ },
+ "simulators_run": [
+  "verilator",
+  "icarus"
+ ],
+ "stimulus": {
+  "seed": 20261124,
+  "weight_file": "Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+  "weight_file_revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf",
+  "real_groups": 20480,
+  "tensors_sampled": 32,
+  "groups_per_tensor": {
+   "blk.0.ffn_up.weight": 640,
+   "blk.31.attn_q.weight": 640,
+   "blk.40.ssm_out.weight": 640,
+   "output.weight": 640,
+   "token_embd.weight": 640,
+   "blk.0.attn_gate.weight": 640,
+   "blk.10.ffn_gate.weight": 640,
+   "blk.12.ssm_out.weight": 640,
+   "blk.15.attn_q.weight": 640,
+   "blk.17.ffn_gate.weight": 640,
+   "blk.19.ffn_up.weight": 640,
+   "blk.21.ffn_down.weight": 640,
+   "blk.23.ffn_down.weight": 640,
+   "blk.26.attn_gate.weight": 640,
+   "blk.28.ffn_down.weight": 640,
+   "blk.3.ffn_gate.weight": 640,
+   "blk.32.attn_gate.weight": 640,
+   "blk.34.ffn_gate.weight": 640,
+   "blk.36.ssm_out.weight": 640,
+   "blk.39.attn_output.weight": 640,
+   "blk.40.ffn_gate.weight": 640,
+   "blk.43.attn_output.weight": 640,
+   "blk.45.ffn_down.weight": 640,
+   "blk.47.ffn_gate.weight": 640,
+   "blk.5.attn_qkv.weight": 640,
+   "blk.51.ffn_down.weight": 640,
+   "blk.53.ssm_out.weight": 640,
+   "blk.56.attn_qkv.weight": 640,
+   "blk.58.ffn_up.weight": 640,
+   "blk.6.ssm_out.weight": 640,
+   "blk.62.ffn_down.weight": 640,
+   "blk.7.ffn_down.weight": 640
+  },
+  "zeros_per_sampled_group": {
+   "min": 27,
+   "max": 42,
+   "share_with_42": 0.971826171875
+  },
+  "edge_cases": [
+   "all +127",
+   "all -128",
+   "all 0",
+   "+127 and -128 alternating",
+   "-128 and +127 alternating"
+  ],
+  "synthetic_activations": {
+   "label": "SYNTHETIC, not from a run of the model",
+   "how": "float32 standard normal values, quantized per 32 values by ref.quantize_q8_0 (quantize_row_q8_0_ref: d = max|x| / 127, round half away from zero)",
+   "vectors_per_real_group": 5,
+   "min": -127,
+   "max": 127,
+   "mean_abs": 44.19236167907715,
+   "share_zero": 0.00733062744140625
+  },
+  "fixed_lanes": "each on its own group: the edge cases, synthetic activations and uniform random int8",
+  "made_up_weights": "the sections whose name starts with MADE-UP use weights that are not from the file",
+  "sum_range_reached": [
+   -4096,
+   4096
+  ]
+ },
+ "variants": {
+  "R2": {
+   "module": "ternary_lane",
+   "sections": [
+    {
+     "name": "real groups x int8 edge cases",
+     "vectors": 102400,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "real groups x SYNTHETIC activations: Gaussian values quantized to Q8_0 as the reference does",
+     "vectors": 102400,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "MADE-UP weights (all -1, all 0, all +1) x edge cases and synthetic activations",
+     "vectors": 96,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "MADE-UP weights (each of the 256 byte values in all 26 bytes) x uniform random int8",
+     "vectors": 512,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "MADE-UP weights (uniform random bytes) x uniform random int8",
+     "vectors": 4096,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "MADE-UP weight codes 0..3 (uniform; code 3 counts as 0) x uniform random int8",
+     "vectors": 4096,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    }
+   ],
+   "vectors": 213600,
+   "verilator_mismatches": 0,
+   "icarus_mismatches": 0
+  },
+  "R1": {
+   "module": "ternary_lane_packed",
+   "sections": [
+    {
+     "name": "real groups x int8 edge cases",
+     "vectors": 102400,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "real groups x SYNTHETIC activations: Gaussian values quantized to Q8_0 as the reference does",
+     "vectors": 102400,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "MADE-UP weights (all -1, all 0, all +1) x edge cases and synthetic activations",
+     "vectors": 96,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "MADE-UP weights (each of the 256 byte values in all 26 bytes) x uniform random int8",
+     "vectors": 512,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "MADE-UP weights (uniform random bytes) x uniform random int8",
+     "vectors": 4096,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    }
+   ],
+   "vectors": 209504,
+   "verilator_mismatches": 0,
+   "icarus_mismatches": 0
+  },
+  "F0": {
+   "module": "ternary_lane_fixed_blk0_ffn_up_r1000_g3",
+   "sections": [
+    {
+     "name": "own real group x int8 edge cases",
+     "vectors": 5,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "own real group x SYNTHETIC activations: Gaussian values quantized to Q8_0 as the reference does",
+     "vectors": 20000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "own real group x uniform random int8",
+     "vectors": 4000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    }
+   ],
+   "vectors": 24005,
+   "verilator_mismatches": 0,
+   "icarus_mismatches": 0
+  },
+  "F1": {
+   "module": "ternary_lane_fixed_blk0_ffn_up_r4000_g30",
+   "sections": [
+    {
+     "name": "own real group x int8 edge cases",
+     "vectors": 5,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "own real group x SYNTHETIC activations: Gaussian values quantized to Q8_0 as the reference does",
+     "vectors": 20000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "own real group x uniform random int8",
+     "vectors": 4000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    }
+   ],
+   "vectors": 24005,
+   "verilator_mismatches": 0,
+   "icarus_mismatches": 0
+  },
+  "F2": {
+   "module": "ternary_lane_fixed_blk31_attn_q_r1000_g3",
+   "sections": [
+    {
+     "name": "own real group x int8 edge cases",
+     "vectors": 5,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "own real group x SYNTHETIC activations: Gaussian values quantized to Q8_0 as the reference does",
+     "vectors": 20000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "own real group x uniform random int8",
+     "vectors": 4000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    }
+   ],
+   "vectors": 24005,
+   "verilator_mismatches": 0,
+   "icarus_mismatches": 0
+  },
+  "F3": {
+   "module": "ternary_lane_fixed_blk31_attn_q_r4000_g30",
+   "sections": [
+    {
+     "name": "own real group x int8 edge cases",
+     "vectors": 5,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "own real group x SYNTHETIC activations: Gaussian values quantized to Q8_0 as the reference does",
+     "vectors": 20000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "own real group x uniform random int8",
+     "vectors": 4000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    }
+   ],
+   "vectors": 24005,
+   "verilator_mismatches": 0,
+   "icarus_mismatches": 0
+  },
+  "F4": {
+   "module": "ternary_lane_fixed_blk40_ssm_out_r1000_g3",
+   "sections": [
+    {
+     "name": "own real group x int8 edge cases",
+     "vectors": 5,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "own real group x SYNTHETIC activations: Gaussian values quantized to Q8_0 as the reference does",
+     "vectors": 20000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "own real group x uniform random int8",
+     "vectors": 4000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    }
+   ],
+   "vectors": 24005,
+   "verilator_mismatches": 0,
+   "icarus_mismatches": 0
+  },
+  "F5": {
+   "module": "ternary_lane_fixed_blk40_ssm_out_r4000_g30",
+   "sections": [
+    {
+     "name": "own real group x int8 edge cases",
+     "vectors": 5,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "own real group x SYNTHETIC activations: Gaussian values quantized to Q8_0 as the reference does",
+     "vectors": 20000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "own real group x uniform random int8",
+     "vectors": 4000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    }
+   ],
+   "vectors": 24005,
+   "verilator_mismatches": 0,
+   "icarus_mismatches": 0
+  },
+  "F6": {
+   "module": "ternary_lane_fixed_output_r1000_g3",
+   "sections": [
+    {
+     "name": "own real group x int8 edge cases",
+     "vectors": 5,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "own real group x SYNTHETIC activations: Gaussian values quantized to Q8_0 as the reference does",
+     "vectors": 20000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "own real group x uniform random int8",
+     "vectors": 4000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    }
+   ],
+   "vectors": 24005,
+   "verilator_mismatches": 0,
+   "icarus_mismatches": 0
+  },
+  "F7": {
+   "module": "ternary_lane_fixed_output_r4000_g30",
+   "sections": [
+    {
+     "name": "own real group x int8 edge cases",
+     "vectors": 5,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "own real group x SYNTHETIC activations: Gaussian values quantized to Q8_0 as the reference does",
+     "vectors": 20000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "own real group x uniform random int8",
+     "vectors": 4000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    }
+   ],
+   "vectors": 24005,
+   "verilator_mismatches": 0,
+   "icarus_mismatches": 0
+  }
+ },
+ "ref_py_against_c_kernel": {
+  "ran": true,
+  "library": "libggml-base.so and libggml-cpu.so of PrismML llama.cpp, built for this CPU",
+  "functions": [
+   "dequantize_row_ptq1_0",
+   "quantize_row_q8_0_ref",
+   "ggml_vec_dot_ptq1_0_q8_0_generic"
+  ],
+  "weights_decoded": 2621440,
+  "weight_mismatches": 0,
+  "activations_quantized": 13107200,
+  "activation_mismatches": 0,
+  "sums_compared": 81920,
+  "sum_mismatches": 0
+ },
+ "lint_verilator_wall": {
+  "clean": true,
+  "files": {
+   "rtl/lane/generated/ternary_lane_fixed_blk0_ffn_up_r1000_g3.sv": "",
+   "rtl/lane/generated/ternary_lane_fixed_blk0_ffn_up_r4000_g30.sv": "",
+   "rtl/lane/generated/ternary_lane_fixed_blk31_attn_q_r1000_g3.sv": "",
+   "rtl/lane/generated/ternary_lane_fixed_blk31_attn_q_r4000_g30.sv": "",
+   "rtl/lane/generated/ternary_lane_fixed_blk40_ssm_out_r1000_g3.sv": "",
+   "rtl/lane/generated/ternary_lane_fixed_blk40_ssm_out_r4000_g30.sv": "",
+   "rtl/lane/generated/ternary_lane_fixed_output_r1000_g3.sv": "",
+   "rtl/lane/generated/ternary_lane_fixed_output_r4000_g30.sv": "",
+   "rtl/lane/ptq1_0_unpack.sv": "",
+   "rtl/lane/ternary_lane.sv": "",
+   "rtl/lane/ternary_lane_packed.sv": "",
+   "rtl/lane/ternary_sum.sv": ""
+  }
+ },
+ "pass": true,
+ "seconds": 230.4
+}
