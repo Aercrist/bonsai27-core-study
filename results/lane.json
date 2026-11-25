@@ -1,0 +1,3397 @@
+{
+ "block": "ternary lane: one group of 128 ternary weights against 128 int8 activations per clock, four sums out",
+ "designs_note": "R2 takes two-bit weight codes, R1 takes the 26 PTQ1_0 bytes and unpacks them, F0..F7 are hard-wired to one real group each (rtl/lane/generated/manifest.json)",
+ "evidence": "post-route, open predictive kit: placed and routed cells with extracted parasitics; no silicon",
+ "flow": {
+  "what": "OpenROAD-flow-scripts in Docker: Yosys synthesis (flattened), floorplan, placement, clock tree, global and detailed routing, parasitic extraction, OpenSTA",
+  "config_mk": "export PLATFORM = {platform}\nexport DESIGN_NAME = {top}\nexport DESIGN_NICKNAME = {tag}\nexport VERILOG_FILES = {files}\nexport SDC_FILE = /work/constraint.sdc\nexport CORNER = {corner}\nexport CORE_UTILIZATION = {util}\nexport CORE_ASPECT_RATIO = 1\nexport CORE_MARGIN = 1\nexport PLACE_DENSITY = {density}\n",
+  "constraint_sdc": "current_design {top}\nset clk_period {period}\ncreate_clock -name clk -period $clk_period [get_ports clk]\nset_input_delay  [expr {{0.2 * $clk_period}}] -clock clk [all_inputs -no_clocks]\nset_output_delay [expr {{0.2 * $clk_period}}] -clock clk [all_outputs]\n",
+  "search": {
+   "start_period_ps": {
+    "R2": 1500,
+    "R1": 2400,
+    "F0": 1200,
+    "F1": 1200,
+    "F2": 1200,
+    "F3": 1200,
+    "F4": 1200,
+    "F5": 1200,
+    "F6": 1200,
+    "F7": 1200
+   },
+   "max_runs": {
+    "R": 5,
+    "F": 4
+   },
+   "step_ps": 10,
+   "shrink": 0.92,
+   "stop_gap": 0.03,
+   "closed_means": "setup and hold slack not negative and no routing violation",
+   "rule": "A run is one design at one clock period, in the work directory <name>_p<period> (flow/orfs.py). `tighten` starts at a relaxed period and walks down. After a run that closes (setup and hold slack not negative, no routing violation) the next period is SHRINK times the minimum period that run reached (its period minus its slack). After a run that does not close, the next period is just above the minimum period that run reached. The search stops when the next period is already known, when the gap between the best closing period and the nearest failing one is under GAP, or after `max_runs`. Finished runs are reused, so a search can be repeated or extended. "
+  },
+  "libraries": [
+   "library(asap7sc7p5t_AO_RVT_TT_nldm_211120){nom_temperature:25;nom_voltage:0.7;",
+   "library(asap7sc7p5t_INVBUF_RVT_TT_nldm_211120){nom_temperature:25;nom_voltage:0.7;",
+   "library(asap7sc7p5t_OA_RVT_TT_nldm_211120){nom_temperature:25;nom_voltage:0.7;",
+   "library(asap7sc7p5t_SEQ_RVT_TT_nldm_220123){nom_temperature:25;nom_voltage:0.7;",
+   "library(asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120){nom_temperature:25;nom_voltage:0.7;"
+  ]
+ },
+ "tools": {
+  "orfs_image": "openroad/orfs:latest",
+  "orfs_image_digest": "openroad/orfs@sha256:19b2e6f2bbea0593b13fde65829e76d2ca28cc246d7a92d1a42365f8a3d891cc",
+  "orfs_image_created": "2026-11-24T19:59:42.260034884Z",
+  "yosys": "Yosys 0.68+post (git sha1 UNKNOWN, Release, GNU /usr/local/bin/wrapped-cc/g++ 15.2.0)",
+  "openroad_version_reported": "unknown",
+  "opensta": "3.2.0",
+  "platform": "asap7",
+  "corner": "TC",
+  "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "icarus": "Icarus Verilog version 12.0 (stable) ()"
+ },
+ "stimulus": {
+  "seed": 20261125,
+  "weight_file": "Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+  "weight_file_revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf",
+  "activations": "SYNTHETIC, not from a run of the model: SYNTHETIC activations: Gaussian values quantized to Q8_0 as the reference does (verify.synthetic_activations)",
+  "vcd_run": "2048 clocks, a new synthetic activation vector on every clock, the same vectors for every design. R lanes: a new real group on every clock, 512 consecutive groups from output row 1000 of each of blk.0.ffn_up.weight, blk.31.attn_q.weight, blk.40.ssm_out.weight, output.weight. Fixed lanes: their own group.",
+  "second_gate_level_run": "no VCD. R lanes: the int8 edge cases on 256 groups of the stream, synthetic and uniform random activations on other real groups, and the edge cases on made-up weights (all -1, all 0, all +1). Fixed lanes: the edge cases, synthetic and uniform random activations.",
+  "gate_level_simulation": "Icarus, routed netlist, ASAP7 cell models without delays: functional transitions only, no glitches",
+  "energy": "power x clock period, one group per clock; per weight is per group / 128, zeros included"
+ },
+ "designs": {
+  "R2": {
+   "module": "ternary_lane",
+   "search": [
+    {
+     "clock_period_ps": 1500.0,
+     "setup_slack_ps": 490.036,
+     "hold_slack_ps": 103.837,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 1009.9639999999999,
+     "cell_area_um2": 1166.7497,
+     "flow_seconds": 464.0
+    },
+    {
+     "clock_period_ps": 920.0,
+     "setup_slack_ps": 2.16516,
+     "hold_slack_ps": 79.4332,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 917.83484,
+     "cell_area_um2": 1209.14894,
+     "flow_seconds": 408.0
+    },
+    {
+     "clock_period_ps": 840.0,
+     "setup_slack_ps": -78.5594,
+     "hold_slack_ps": 60.6436,
+     "route_drc_violations": 0,
+     "closed": false,
+     "min_period_ps": 918.5594,
+     "cell_area_um2": 1234.40192,
+     "flow_seconds": 370.0
+    },
+    {
+     "clock_period_ps": 910.0,
+     "setup_slack_ps": -4.89464,
+     "hold_slack_ps": 78.014,
+     "route_drc_violations": 0,
+     "closed": false,
+     "min_period_ps": 914.89464,
+     "cell_area_um2": 1215.33086,
+     "flow_seconds": 359.0
+    }
+   ],
+   "place_and_route_seconds": 1601.0,
+   "clock_period_ps": 920.0,
+   "setup_slack_ps": 2.16516,
+   "hold_slack_ps": 79.4332,
+   "timing_closed": true,
+   "cell_area_um2": 1209.14894,
+   "sequential_area_um2": 389.811,
+   "combinational_area_um2": 819.3379400000001,
+   "repair_buffer_area_um2": 157.96,
+   "area_by_class_um2": {
+    "fill_cell": 797.234,
+    "tap_cell": 12.1306,
+    "clock_buffer": 39.191,
+    "timing_repair_buffer": 157.96,
+    "inverter": 96.6508,
+    "clock_inverter": 4.85514,
+    "sequential_cell": 389.811,
+    "multi_input_combinational_cell": 520.681
+   },
+   "cells": 9005,
+   "sequential_cells": 1336,
+   "cells_by_class": {
+    "fill_cell": 10183,
+    "tap_cell": 416,
+    "clock_buffer": 111,
+    "timing_repair_buffer": 1759,
+    "inverter": 2209,
+    "clock_inverter": 27,
+    "sequential_cell": 1336,
+    "multi_input_combinational_cell": 3563
+   },
+   "cells_by_type": {
+    "AND2x2_ASAP7_75t_R": 1146,
+    "AND2x4_ASAP7_75t_R": 5,
+    "AND3x1_ASAP7_75t_R": 14,
+    "AND4x1_ASAP7_75t_R": 4,
+    "AO211x2_ASAP7_75t_R": 1,
+    "AO21x1_ASAP7_75t_R": 17,
+    "AO221x1_ASAP7_75t_R": 5,
+    "AO32x1_ASAP7_75t_R": 1,
+    "AOI21x1_ASAP7_75t_R": 1,
+    "BUFx10_ASAP7_75t_R": 8,
+    "BUFx16f_ASAP7_75t_R": 9,
+    "BUFx24_ASAP7_75t_R": 75,
+    "BUFx2_ASAP7_75t_R": 8,
+    "BUFx3_ASAP7_75t_R": 1689,
+    "BUFx4f_ASAP7_75t_R": 11,
+    "BUFx6f_ASAP7_75t_R": 70,
+    "CKINVDCx12_ASAP7_75t_R": 2,
+    "CKINVDCx14_ASAP7_75t_R": 1,
+    "CKINVDCx5p33_ASAP7_75t_R": 2,
+    "CKINVDCx6p67_ASAP7_75t_R": 3,
+    "CKINVDCx8_ASAP7_75t_R": 1,
+    "DFFHQNx1_ASAP7_75t_R": 1320,
+    "DFFHQNx2_ASAP7_75t_R": 16,
+    "FAx1_ASAP7_75t_R": 1056,
+    "HAxp5_ASAP7_75t_R": 116,
+    "INVx1_ASAP7_75t_R": 2207,
+    "INVx2_ASAP7_75t_R": 2,
+    "INVx3_ASAP7_75t_R": 10,
+    "INVx5_ASAP7_75t_R": 3,
+    "INVx6_ASAP7_75t_R": 3,
+    "INVx8_ASAP7_75t_R": 2,
+    "NAND2x1_ASAP7_75t_R": 9,
+    "NOR2x1_ASAP7_75t_R": 1,
+    "OA211x2_ASAP7_75t_R": 15,
+    "OA21x2_ASAP7_75t_R": 63,
+    "OA221x2_ASAP7_75t_R": 1,
+    "OA31x2_ASAP7_75t_R": 2,
+    "OR2x2_ASAP7_75t_R": 14,
+    "OR3x1_ASAP7_75t_R": 17,
+    "OR4x1_ASAP7_75t_R": 2,
+    "OR4x2_ASAP7_75t_R": 1,
+    "OR5x1_ASAP7_75t_R": 2,
+    "XNOR2x1_ASAP7_75t_R": 1,
+    "XNOR2x2_ASAP7_75t_R": 1027,
+    "XOR2x2_ASAP7_75t_R": 42
+   },
+   "core_area_um2": 2018.51,
+   "die_area_um2": 2217.28,
+   "utilization": 0.605039,
+   "pins": 1339,
+   "route_drc_violations": 0,
+   "flow_equivalence_check_passed": true,
+   "route_wirelength_um": 27312,
+   "synth_cell_area_um2": 1016.5,
+   "synth_cells": 7244,
+   "flow_seconds": 408.0,
+   "opensta": {
+    "setup_slack_ps": 2.1651569512755207,
+    "hold_slack_ps": 79.43323808255809,
+    "min_period_ps": 917.83,
+    "fmax_mhz": 1089.52,
+    "critical_path": {
+     "from": "w_q[79]$_DFF_P_",
+     "to": "sum[26]$_DFF_P_"
+    }
+   },
+   "power_vectorless_w": {
+    "sequential": 0.001824913,
+    "combinational": 0.001549974,
+    "clock": 0.001587039,
+    "total": 0.004961935,
+    "internal": 0.003494202,
+    "switching": 0.001466776,
+    "leakage": 9.56345e-07
+   },
+   "power_vcd_w": {
+    "sequential": 0.002734617,
+    "combinational": 0.003348465,
+    "clock": 0.001587039,
+    "total": 0.007670125,
+    "internal": 0.005270186,
+    "switching": 0.002398998,
+    "leakage": 9.410093e-07
+   },
+   "port_buffer_power_w": {
+    "vectorless": 0.00016866755146,
+    "vcd": 0.0007026159744
+   },
+   "energy_vectorless": {
+    "per_group_pj": 4.5649802,
+    "per_weight_fj": 35.6639078125
+   },
+   "energy_vcd": {
+    "per_group_pj": 7.056515,
+    "per_weight_fj": 55.1290234375
+   },
+   "energy_vcd_without_port_buffers": {
+    "per_group_pj": 6.410108303552,
+    "per_weight_fj": 50.0789711215
+   },
+   "gate_level": {
+    "vectors": 7439,
+    "mismatches": 0,
+    "vcd_clocks": 2048,
+    "vcd_pins": {
+     "vcd": 26663,
+     "unannotated": 2
+    }
+   },
+   "measure_seconds": 66.1,
+   "relaxed_clock": {
+    "clock_period_ps": 1500.0,
+    "setup_slack_ps": 490.036,
+    "hold_slack_ps": 103.837,
+    "timing_closed": true,
+    "cell_area_um2": 1166.7497,
+    "sequential_area_um2": 389.578,
+    "combinational_area_um2": 777.1717000000001,
+    "repair_buffer_area_um2": 116.873,
+    "area_by_class_um2": {
+     "fill_cell": 839.633,
+     "tap_cell": 12.1306,
+     "clock_buffer": 39.2785,
+     "timing_repair_buffer": 116.873,
+     "inverter": 96.6217,
+     "clock_inverter": 4.0095,
+     "sequential_cell": 389.578,
+     "multi_input_combinational_cell": 520.389
+    },
+    "cells": 8581,
+    "sequential_cells": 1336,
+    "cells_by_class": {
+     "fill_cell": 10396,
+     "tap_cell": 416,
+     "clock_buffer": 109,
+     "timing_repair_buffer": 1336,
+     "inverter": 2209,
+     "clock_inverter": 28,
+     "sequential_cell": 1336,
+     "multi_input_combinational_cell": 3563
+    },
+    "cells_by_type": {
+     "AND2x2_ASAP7_75t_R": 1151,
+     "AND3x1_ASAP7_75t_R": 14,
+     "AND4x1_ASAP7_75t_R": 4,
+     "AO211x2_ASAP7_75t_R": 1,
+     "AO21x1_ASAP7_75t_R": 17,
+     "AO221x1_ASAP7_75t_R": 5,
+     "AO32x1_ASAP7_75t_R": 1,
+     "AOI21x1_ASAP7_75t_R": 1,
+     "BUFx10_ASAP7_75t_R": 7,
+     "BUFx16f_ASAP7_75t_R": 9,
+     "BUFx24_ASAP7_75t_R": 76,
+     "BUFx2_ASAP7_75t_R": 6,
+     "BUFx3_ASAP7_75t_R": 1336,
+     "BUFx4f_ASAP7_75t_R": 11,
+     "CKINVDCx12_ASAP7_75t_R": 2,
+     "CKINVDCx5p33_ASAP7_75t_R": 3,
+     "DFFHQNx1_ASAP7_75t_R": 1336,
+     "FAx1_ASAP7_75t_R": 1056,
+     "HAxp5_ASAP7_75t_R": 116,
+     "INVx1_ASAP7_75t_R": 2209,
+     "INVx3_ASAP7_75t_R": 8,
+     "INVx5_ASAP7_75t_R": 9,
+     "INVx6_ASAP7_75t_R": 3,
+     "INVx8_ASAP7_75t_R": 3,
+     "NAND2x1_ASAP7_75t_R": 9,
+     "NOR2x1_ASAP7_75t_R": 1,
+     "OA211x2_ASAP7_75t_R": 15,
+     "OA21x2_ASAP7_75t_R": 63,
+     "OA221x2_ASAP7_75t_R": 1,
+     "OA31x2_ASAP7_75t_R": 2,
+     "OR2x2_ASAP7_75t_R": 14,
+     "OR3x1_ASAP7_75t_R": 17,
+     "OR4x1_ASAP7_75t_R": 2,
+     "OR4x2_ASAP7_75t_R": 1,
+     "OR5x1_ASAP7_75t_R": 2,
+     "XNOR2x1_ASAP7_75t_R": 1,
+     "XNOR2x2_ASAP7_75t_R": 1027,
+     "XOR2x2_ASAP7_75t_R": 42
+    },
+    "core_area_um2": 2018.51,
+    "die_area_um2": 2217.28,
+    "utilization": 0.584034,
+    "pins": 1339,
+    "route_drc_violations": 0,
+    "flow_equivalence_check_passed": true,
+    "route_wirelength_um": 27153,
+    "synth_cell_area_um2": 1016.5,
+    "synth_cells": 7244,
+    "flow_seconds": 464.0,
+    "opensta": {
+     "setup_slack_ps": 490.03634679377564,
+     "hold_slack_ps": 103.83722395670478,
+     "min_period_ps": 1009.96,
+     "fmax_mhz": 990.13,
+     "critical_path": {
+      "from": "w_q[247]$_DFF_P_",
+      "to": "sum[51]$_DFF_P_"
+     }
+    },
+    "power_vectorless_w": {
+     "sequential": 0.001138589,
+     "combinational": 0.0008865449,
+     "clock": 0.0009741601,
+     "total": 0.002999296,
+     "internal": 0.002103898,
+     "switching": 0.0008944952,
+     "leakage": 9.028684e-07
+    },
+    "power_vcd_w": {
+     "sequential": 0.001763164,
+     "combinational": 0.001849256,
+     "clock": 0.0009741601,
+     "total": 0.004586582,
+     "internal": 0.003129055,
+     "switching": 0.001456644,
+     "leakage": 8.833541e-07
+    },
+    "port_buffer_power_w": {
+     "vectorless": 0.00010375206955,
+     "vcd": 0.000431781127
+    },
+    "energy_vectorless": {
+     "per_group_pj": 4.498944,
+     "per_weight_fj": 35.147999999999996
+    },
+    "energy_vcd": {
+     "per_group_pj": 6.879872999999999,
+     "per_weight_fj": 53.74900781249999
+    },
+    "energy_vcd_without_port_buffers": {
+     "per_group_pj": 6.2322013095,
+     "per_weight_fj": 48.689072730468745
+    },
+    "gate_level": {
+     "vectors": 7439,
+     "mismatches": 0,
+     "vcd_clocks": 2048,
+     "vcd_pins": {
+      "vcd": 25815,
+      "unannotated": 2
+     }
+    },
+    "measure_seconds": 57.3
+   }
+  },
+  "R1": {
+   "module": "ternary_lane_packed",
+   "search": [
+    {
+     "clock_period_ps": 2400.0,
+     "setup_slack_ps": 507.101,
+     "hold_slack_ps": 100.262,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 1892.899,
+     "cell_area_um2": 1420.9677,
+     "flow_seconds": 553.0
+    },
+    {
+     "clock_period_ps": 1740.0,
+     "setup_slack_ps": 50.8386,
+     "hold_slack_ps": 94.7535,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 1689.1614,
+     "cell_area_um2": 1436.7285,
+     "flow_seconds": 509.0
+    },
+    {
+     "clock_period_ps": 1550.0,
+     "setup_slack_ps": -21.1641,
+     "hold_slack_ps": 126.194,
+     "route_drc_violations": 0,
+     "closed": false,
+     "min_period_ps": 1571.1641,
+     "cell_area_um2": 1531.92108,
+     "flow_seconds": 398.0
+    },
+    {
+     "clock_period_ps": 1590.0,
+     "setup_slack_ps": 8.60612,
+     "hold_slack_ps": 95.9547,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 1581.39388,
+     "cell_area_um2": 1511.87356,
+     "flow_seconds": 412.0
+    }
+   ],
+   "place_and_route_seconds": 1872.0,
+   "clock_period_ps": 1590.0,
+   "setup_slack_ps": 8.60612,
+   "hold_slack_ps": 95.9547,
+   "timing_closed": true,
+   "cell_area_um2": 1511.87356,
+   "sequential_area_um2": 375.581,
+   "combinational_area_um2": 1136.2925599999999,
+   "repair_buffer_area_um2": 203.712,
+   "area_by_class_um2": {
+    "fill_cell": 999.269,
+    "tap_cell": 16.3296,
+    "clock_buffer": 39.5701,
+    "timing_repair_buffer": 203.712,
+    "inverter": 168.545,
+    "clock_inverter": 7.10046,
+    "sequential_cell": 375.581,
+    "multi_input_combinational_cell": 717.365
+   },
+   "cells": 12296,
+   "sequential_cells": 1288,
+   "cells_by_class": {
+    "fill_cell": 12955,
+    "tap_cell": 560,
+    "clock_buffer": 104,
+    "timing_repair_buffer": 2312,
+    "inverter": 3844,
+    "clock_inverter": 35,
+    "sequential_cell": 1288,
+    "multi_input_combinational_cell": 4713
+   },
+   "cells_by_type": {
+    "AND2x2_ASAP7_75t_R": 1020,
+    "AND2x4_ASAP7_75t_R": 8,
+    "AND3x1_ASAP7_75t_R": 7,
+    "AND4x1_ASAP7_75t_R": 2,
+    "AO21x1_ASAP7_75t_R": 32,
+    "AO221x1_ASAP7_75t_R": 4,
+    "AO22x1_ASAP7_75t_R": 1,
+    "AO22x2_ASAP7_75t_R": 2,
+    "AO32x1_ASAP7_75t_R": 2,
+    "BUFx10_ASAP7_75t_R": 5,
+    "BUFx16f_ASAP7_75t_R": 9,
+    "BUFx24_ASAP7_75t_R": 79,
+    "BUFx2_ASAP7_75t_R": 4,
+    "BUFx3_ASAP7_75t_R": 2287,
+    "BUFx4f_ASAP7_75t_R": 7,
+    "BUFx6f_ASAP7_75t_R": 25,
+    "CKINVDCx11_ASAP7_75t_R": 1,
+    "CKINVDCx12_ASAP7_75t_R": 1,
+    "CKINVDCx16_ASAP7_75t_R": 1,
+    "CKINVDCx5p33_ASAP7_75t_R": 6,
+    "CKINVDCx6p67_ASAP7_75t_R": 4,
+    "CKINVDCx8_ASAP7_75t_R": 1,
+    "DFFHQNx1_ASAP7_75t_R": 1288,
+    "FAx1_ASAP7_75t_R": 1668,
+    "HAxp5_ASAP7_75t_R": 608,
+    "INVx1_ASAP7_75t_R": 3823,
+    "INVx2_ASAP7_75t_R": 15,
+    "INVx3_ASAP7_75t_R": 10,
+    "INVx4_ASAP7_75t_R": 1,
+    "INVx5_ASAP7_75t_R": 6,
+    "INVx6_ASAP7_75t_R": 6,
+    "INVx8_ASAP7_75t_R": 4,
+    "NAND2x1_ASAP7_75t_R": 12,
+    "NOR2x1_ASAP7_75t_R": 2,
+    "OA211x2_ASAP7_75t_R": 8,
+    "OA21x2_ASAP7_75t_R": 215,
+    "OA31x2_ASAP7_75t_R": 5,
+    "OAI21x1_ASAP7_75t_R": 26,
+    "OR2x2_ASAP7_75t_R": 10,
+    "OR3x1_ASAP7_75t_R": 8,
+    "OR4x1_ASAP7_75t_R": 1,
+    "XNOR2x1_ASAP7_75t_R": 2,
+    "XNOR2x2_ASAP7_75t_R": 1032,
+    "XOR2x2_ASAP7_75t_R": 38
+   },
+   "core_area_um2": 2527.47,
+   "die_area_um2": 2745.45,
+   "utilization": 0.604637,
+   "pins": 1291,
+   "route_drc_violations": 0,
+   "flow_equivalence_check_passed": true,
+   "route_wirelength_um": 33659,
+   "synth_cell_area_um2": 1269.95,
+   "synth_cells": 9973,
+   "flow_seconds": 412.0,
+   "opensta": {
+    "setup_slack_ps": 8.606115854375167,
+    "hold_slack_ps": 95.95470290041429,
+    "min_period_ps": 1581.39,
+    "fmax_mhz": 632.35,
+    "critical_path": {
+     "from": "q_q[17]$_DFF_P_",
+     "to": "sum[41]$_DFF_P_"
+    }
+   },
+   "power_vectorless_w": {
+    "sequential": 0.001012373,
+    "combinational": 0.001953464,
+    "clock": 0.0009395774,
+    "total": 0.003905415,
+    "internal": 0.002469928,
+    "switching": 0.001434379,
+    "leakage": 1.107693e-06
+   },
+   "power_vcd_w": {
+    "sequential": 0.0015058,
+    "combinational": 0.002841078,
+    "clock": 0.0009395774,
+    "total": 0.005286449,
+    "internal": 0.003358631,
+    "switching": 0.001926734,
+    "leakage": 1.083787e-06
+   },
+   "port_buffer_power_w": {
+    "vectorless": 9.631776834e-05,
+    "vcd": 0.0004198661729
+   },
+   "energy_vectorless": {
+    "per_group_pj": 6.2096098500000005,
+    "per_weight_fj": 48.512576953125006
+   },
+   "energy_vcd": {
+    "per_group_pj": 8.40545391,
+    "per_weight_fj": 65.667608671875
+   },
+   "energy_vcd_without_port_buffers": {
+    "per_group_pj": 7.737866695089,
+    "per_weight_fj": 60.45208355538281
+   },
+   "gate_level": {
+    "vectors": 7439,
+    "mismatches": 0,
+    "vcd_clocks": 2048,
+    "vcd_pins": {
+     "vcd": 36170,
+     "unannotated": 2
+    }
+   },
+   "measure_seconds": 280.2,
+   "relaxed_clock": {
+    "clock_period_ps": 2400.0,
+    "setup_slack_ps": 507.101,
+    "hold_slack_ps": 100.262,
+    "timing_closed": true,
+    "cell_area_um2": 1420.9677,
+    "sequential_area_um2": 375.581,
+    "combinational_area_um2": 1045.3867,
+    "repair_buffer_area_um2": 113.199,
+    "area_by_class_um2": {
+     "fill_cell": 1090.18,
+     "tap_cell": 16.3296,
+     "clock_buffer": 39.8617,
+     "timing_repair_buffer": 113.199,
+     "inverter": 168.137,
+     "clock_inverter": 7.29,
+     "sequential_cell": 375.581,
+     "multi_input_combinational_cell": 716.899
+    },
+    "cells": 11279,
+    "sequential_cells": 1288,
+    "cells_by_class": {
+     "fill_cell": 13097,
+     "tap_cell": 560,
+     "clock_buffer": 105,
+     "timing_repair_buffer": 1294,
+     "inverter": 3844,
+     "clock_inverter": 35,
+     "sequential_cell": 1288,
+     "multi_input_combinational_cell": 4713
+    },
+    "cells_by_type": {
+     "AND2x2_ASAP7_75t_R": 1028,
+     "AND3x1_ASAP7_75t_R": 7,
+     "AND4x1_ASAP7_75t_R": 2,
+     "AO21x1_ASAP7_75t_R": 32,
+     "AO221x1_ASAP7_75t_R": 4,
+     "AO22x1_ASAP7_75t_R": 1,
+     "AO22x2_ASAP7_75t_R": 2,
+     "AO32x1_ASAP7_75t_R": 2,
+     "BUFx10_ASAP7_75t_R": 8,
+     "BUFx16f_ASAP7_75t_R": 9,
+     "BUFx24_ASAP7_75t_R": 79,
+     "BUFx2_ASAP7_75t_R": 6,
+     "BUFx3_ASAP7_75t_R": 1294,
+     "BUFx4f_ASAP7_75t_R": 3,
+     "CKINVDCx12_ASAP7_75t_R": 3,
+     "CKINVDCx5p33_ASAP7_75t_R": 6,
+     "CKINVDCx6p67_ASAP7_75t_R": 5,
+     "CKINVDCx8_ASAP7_75t_R": 2,
+     "DFFHQNx1_ASAP7_75t_R": 1288,
+     "FAx1_ASAP7_75t_R": 1668,
+     "HAxp5_ASAP7_75t_R": 608,
+     "INVx1_ASAP7_75t_R": 3844,
+     "INVx3_ASAP7_75t_R": 7,
+     "INVx5_ASAP7_75t_R": 5,
+     "INVx6_ASAP7_75t_R": 7,
+     "NAND2x1_ASAP7_75t_R": 12,
+     "NOR2x1_ASAP7_75t_R": 2,
+     "OA211x2_ASAP7_75t_R": 8,
+     "OA21x2_ASAP7_75t_R": 215,
+     "OA31x2_ASAP7_75t_R": 5,
+     "OAI21x1_ASAP7_75t_R": 26,
+     "OR2x2_ASAP7_75t_R": 10,
+     "OR3x1_ASAP7_75t_R": 8,
+     "OR4x1_ASAP7_75t_R": 1,
+     "XNOR2x1_ASAP7_75t_R": 2,
+     "XNOR2x2_ASAP7_75t_R": 1032,
+     "XOR2x2_ASAP7_75t_R": 38
+    },
+    "core_area_um2": 2527.47,
+    "die_area_um2": 2745.45,
+    "utilization": 0.56867,
+    "pins": 1291,
+    "route_drc_violations": 0,
+    "flow_equivalence_check_passed": true,
+    "route_wirelength_um": 33491,
+    "synth_cell_area_um2": 1269.95,
+    "synth_cells": 9973,
+    "flow_seconds": 553.0,
+    "opensta": {
+     "setup_slack_ps": 507.1005857727521,
+     "hold_slack_ps": 100.26195191953659,
+     "min_period_ps": 1892.9,
+     "fmax_mhz": 528.29,
+     "critical_path": {
+      "from": "q_q[105]$_DFF_P_",
+      "to": "sum[41]$_DFF_P_"
+     }
+    },
+    "power_vectorless_w": {
+     "sequential": 0.000670317,
+     "combinational": 0.001164257,
+     "clock": 0.0006248439,
+     "total": 0.002459419,
+     "internal": 0.001530124,
+     "switching": 0.0009283029,
+     "leakage": 9.921415e-07
+    },
+    "power_vcd_w": {
+     "sequential": 0.0009958477,
+     "combinational": 0.001707729,
+     "clock": 0.0006248439,
+     "total": 0.003328421,
+     "internal": 0.002081363,
+     "switching": 0.001246088,
+     "leakage": 9.698776e-07
+    },
+    "port_buffer_power_w": {
+     "vectorless": 6.480616714e-05,
+     "vcd": 0.000281358622
+    },
+    "energy_vectorless": {
+     "per_group_pj": 5.9026056,
+     "per_weight_fj": 46.11410625
+    },
+    "energy_vcd": {
+     "per_group_pj": 7.9882104,
+     "per_weight_fj": 62.40789375
+    },
+    "energy_vcd_without_port_buffers": {
+     "per_group_pj": 7.3129497072,
+     "per_weight_fj": 57.132419587499996
+    },
+    "gate_level": {
+     "vectors": 7439,
+     "mismatches": 0,
+     "vcd_clocks": 2048,
+     "vcd_pins": {
+      "vcd": 34136,
+      "unannotated": 2
+     }
+    },
+    "measure_seconds": 295.7
+   }
+  },
+  "F0": {
+   "module": "ternary_lane_fixed_blk0_ffn_up_r1000_g3",
+   "search": [
+    {
+     "clock_period_ps": 1200.0,
+     "setup_slack_ps": 379.179,
+     "hold_slack_ps": 64.5794,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 820.821,
+     "cell_area_um2": 545.50982,
+     "flow_seconds": 131.0
+    },
+    {
+     "clock_period_ps": 750.0,
+     "setup_slack_ps": 14.2811,
+     "hold_slack_ps": 46.9441,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 735.7189,
+     "cell_area_um2": 553.45634,
+     "flow_seconds": 144.0
+    },
+    {
+     "clock_period_ps": 670.0,
+     "setup_slack_ps": -59.1536,
+     "hold_slack_ps": 30.1486,
+     "route_drc_violations": 0,
+     "closed": false,
+     "min_period_ps": 729.1536,
+     "cell_area_um2": 558.85072,
+     "flow_seconds": 143.0
+    },
+    {
+     "clock_period_ps": 740.0,
+     "setup_slack_ps": 2.97351,
+     "hold_slack_ps": 47.9813,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 737.02649,
+     "cell_area_um2": 553.60214,
+     "flow_seconds": 156.0
+    }
+   ],
+   "place_and_route_seconds": 574.0,
+   "weights": {
+    "tensor": "blk.0.ffn_up.weight",
+    "row": 1000,
+    "group": 3,
+    "plus": 40,
+    "minus": 46,
+    "zero": 42
+   },
+   "clock_period_ps": 740.0,
+   "setup_slack_ps": 2.97351,
+   "hold_slack_ps": 47.9813,
+   "timing_closed": true,
+   "cell_area_um2": 553.60214,
+   "sequential_area_um2": 216.95,
+   "combinational_area_um2": 336.65214,
+   "repair_buffer_area_um2": 73.3082,
+   "area_by_class_um2": {
+    "fill_cell": 357.56,
+    "tap_cell": 8.19396,
+    "clock_buffer": 16.5775,
+    "timing_repair_buffer": 73.3082,
+    "inverter": 80.6128,
+    "clock_inverter": 0.84564,
+    "sequential_cell": 216.95,
+    "multi_input_combinational_cell": 165.308
+   },
+   "cells": 4435,
+   "sequential_cells": 744,
+   "cells_by_class": {
+    "fill_cell": 4823,
+    "tap_cell": 281,
+    "clock_buffer": 61,
+    "timing_repair_buffer": 838,
+    "inverter": 1843,
+    "clock_inverter": 7,
+    "sequential_cell": 744,
+    "multi_input_combinational_cell": 942
+   },
+   "cells_by_type": {
+    "AND2x2_ASAP7_75t_R": 14,
+    "AND3x1_ASAP7_75t_R": 10,
+    "AND4x1_ASAP7_75t_R": 6,
+    "AND5x1_ASAP7_75t_R": 4,
+    "AO21x1_ASAP7_75t_R": 11,
+    "AO21x2_ASAP7_75t_R": 4,
+    "AO221x1_ASAP7_75t_R": 1,
+    "AO22x1_ASAP7_75t_R": 2,
+    "AO32x1_ASAP7_75t_R": 4,
+    "AOI211x1_ASAP7_75t_R": 2,
+    "AOI21x1_ASAP7_75t_R": 6,
+    "BUFx10_ASAP7_75t_R": 4,
+    "BUFx16f_ASAP7_75t_R": 36,
+    "BUFx24_ASAP7_75t_R": 5,
+    "BUFx2_ASAP7_75t_R": 3,
+    "BUFx3_ASAP7_75t_R": 838,
+    "BUFx4f_ASAP7_75t_R": 8,
+    "BUFx8_ASAP7_75t_R": 5,
+    "CKINVDCx6p67_ASAP7_75t_R": 1,
+    "DFFHQNx1_ASAP7_75t_R": 744,
+    "FAx1_ASAP7_75t_R": 624,
+    "HAxp5_ASAP7_75t_R": 139,
+    "INVx1_ASAP7_75t_R": 1843,
+    "INVx3_ASAP7_75t_R": 4,
+    "INVx5_ASAP7_75t_R": 2,
+    "NAND2x1_ASAP7_75t_R": 17,
+    "NOR2x1_ASAP7_75t_R": 2,
+    "NOR3x1_ASAP7_75t_R": 1,
+    "OA211x2_ASAP7_75t_R": 5,
+    "OA21x2_ASAP7_75t_R": 24,
+    "OA221x2_ASAP7_75t_R": 2,
+    "OAI21x1_ASAP7_75t_R": 4,
+    "OR2x2_ASAP7_75t_R": 3,
+    "OR3x1_ASAP7_75t_R": 22,
+    "OR4x1_ASAP7_75t_R": 4,
+    "OR5x1_ASAP7_75t_R": 3,
+    "XNOR2x2_ASAP7_75t_R": 13,
+    "XOR2x2_ASAP7_75t_R": 15
+   },
+   "core_area_um2": 919.356,
+   "die_area_um2": 1051.7,
+   "utilization": 0.611076,
+   "pins": 747,
+   "route_drc_violations": 0,
+   "flow_equivalence_check_passed": true,
+   "route_wirelength_um": 8813,
+   "synth_cell_area_um2": 463.002,
+   "synth_cells": 3531,
+   "flow_seconds": 156.0,
+   "opensta": {
+    "setup_slack_ps": 2.973510338735118,
+    "hold_slack_ps": 47.98127886417245,
+    "min_period_ps": 737.03,
+    "fmax_mhz": 1356.8,
+    "critical_path": {
+     "from": "x_q[355]$_DFF_P_",
+     "to": "sum[39]$_DFF_P_"
+    }
+   },
+   "power_vectorless_w": {
+    "sequential": 0.001260403,
+    "combinational": 0.0008847477,
+    "clock": 0.0008652968,
+    "total": 0.003010448,
+    "internal": 0.002107114,
+    "switching": 0.0009029472,
+    "leakage": 3.873568e-07
+   },
+   "power_vcd_w": {
+    "sequential": 0.001808034,
+    "combinational": 0.00171763,
+    "clock": 0.0008652968,
+    "total": 0.004390963,
+    "internal": 0.003008424,
+    "switching": 0.001382149,
+    "leakage": 3.907789e-07
+   },
+   "port_buffer_power_w": {
+    "vectorless": 0.0001208680918,
+    "vcd": 0.0004712006367
+   },
+   "energy_vectorless": {
+    "per_group_pj": 2.2277315200000003,
+    "per_weight_fj": 17.404152500000002,
+    "per_nonzero_weight_fj": 25.903854883720932
+   },
+   "energy_vcd": {
+    "per_group_pj": 3.2493126200000004,
+    "per_weight_fj": 25.385254843750005,
+    "per_nonzero_weight_fj": 37.78270488372094
+   },
+   "energy_vcd_without_port_buffers": {
+    "per_group_pj": 2.9006241488420006,
+    "per_weight_fj": 22.66112616282813,
+    "per_nonzero_weight_fj": 33.72818777723256
+   },
+   "gate_level": {
+    "vectors": 6149,
+    "mismatches": 0,
+    "vcd_clocks": 2048,
+    "vcd_pins": {
+     "vcd": 12850,
+     "unannotated": 2
+    }
+   },
+   "measure_seconds": 21.4,
+   "relaxed_clock": {
+    "clock_period_ps": 1200.0,
+    "setup_slack_ps": 379.179,
+    "hold_slack_ps": 64.5794,
+    "timing_closed": true,
+    "cell_area_um2": 545.50982,
+    "sequential_area_um2": 216.95,
+    "combinational_area_um2": 328.55982,
+    "repair_buffer_area_um2": 65.0851,
+    "area_by_class_um2": {
+     "fill_cell": 365.652,
+     "tap_cell": 8.19396,
+     "clock_buffer": 15.5423,
+     "timing_repair_buffer": 65.0851,
+     "inverter": 80.6128,
+     "clock_inverter": 2.02662,
+     "sequential_cell": 216.95,
+     "multi_input_combinational_cell": 165.293
+    },
+    "cells": 4342,
+    "sequential_cells": 744,
+    "cells_by_class": {
+     "fill_cell": 5084,
+     "tap_cell": 281,
+     "clock_buffer": 58,
+     "timing_repair_buffer": 744,
+     "inverter": 1843,
+     "clock_inverter": 11,
+     "sequential_cell": 744,
+     "multi_input_combinational_cell": 942
+    },
+    "cells_by_type": {
+     "AND2x2_ASAP7_75t_R": 14,
+     "AND3x1_ASAP7_75t_R": 10,
+     "AND4x1_ASAP7_75t_R": 6,
+     "AND5x1_ASAP7_75t_R": 4,
+     "AO21x1_ASAP7_75t_R": 12,
+     "AO21x2_ASAP7_75t_R": 3,
+     "AO221x1_ASAP7_75t_R": 1,
+     "AO22x1_ASAP7_75t_R": 2,
+     "AO32x1_ASAP7_75t_R": 4,
+     "AOI211x1_ASAP7_75t_R": 2,
+     "AOI21x1_ASAP7_75t_R": 6,
+     "BUFx10_ASAP7_75t_R": 4,
+     "BUFx16f_ASAP7_75t_R": 36,
+     "BUFx24_ASAP7_75t_R": 3,
+     "BUFx2_ASAP7_75t_R": 4,
+     "BUFx3_ASAP7_75t_R": 744,
+     "BUFx4f_ASAP7_75t_R": 6,
+     "BUFx8_ASAP7_75t_R": 5,
+     "CKINVDCx5p33_ASAP7_75t_R": 1,
+     "CKINVDCx6p67_ASAP7_75t_R": 2,
+     "CKINVDCx8_ASAP7_75t_R": 1,
+     "DFFHQNx1_ASAP7_75t_R": 744,
+     "FAx1_ASAP7_75t_R": 624,
+     "HAxp5_ASAP7_75t_R": 139,
+     "INVx1_ASAP7_75t_R": 1843,
+     "INVx3_ASAP7_75t_R": 2,
+     "INVx5_ASAP7_75t_R": 3,
+     "INVx6_ASAP7_75t_R": 2,
+     "NAND2x1_ASAP7_75t_R": 17,
+     "NOR2x1_ASAP7_75t_R": 2,
+     "NOR3x1_ASAP7_75t_R": 1,
+     "OA211x2_ASAP7_75t_R": 5,
+     "OA21x2_ASAP7_75t_R": 24,
+     "OA221x2_ASAP7_75t_R": 2,
+     "OAI21x1_ASAP7_75t_R": 4,
+     "OR2x2_ASAP7_75t_R": 3,
+     "OR3x1_ASAP7_75t_R": 22,
+     "OR4x1_ASAP7_75t_R": 4,
+     "OR5x1_ASAP7_75t_R": 3,
+     "XNOR2x2_ASAP7_75t_R": 13,
+     "XOR2x2_ASAP7_75t_R": 15
+    },
+    "core_area_um2": 919.356,
+    "die_area_um2": 1051.7,
+    "utilization": 0.602274,
+    "pins": 747,
+    "route_drc_violations": 0,
+    "flow_equivalence_check_passed": true,
+    "route_wirelength_um": 8759,
+    "synth_cell_area_um2": 463.002,
+    "synth_cells": 3531,
+    "flow_seconds": 131.0,
+    "opensta": {
+     "setup_slack_ps": 379.179356096664,
+     "hold_slack_ps": 64.57939070439748,
+     "min_period_ps": 820.82,
+     "fmax_mhz": 1218.29,
+     "critical_path": {
+      "from": "x_q[175]$_DFF_P_",
+      "to": "sum[12]$_DFF_P_"
+     }
+    },
+    "power_vectorless_w": {
+     "sequential": 0.0007773293,
+     "combinational": 0.0005241582,
+     "clock": 0.0005244141,
+     "total": 0.001825902,
+     "internal": 0.001265525,
+     "switching": 0.0005600007,
+     "leakage": 3.765764e-07
+    },
+    "power_vcd_w": {
+     "sequential": 0.001115154,
+     "combinational": 0.001027149,
+     "clock": 0.0005244141,
+     "total": 0.00266672,
+     "internal": 0.001812386,
+     "switching": 0.0008539532,
+     "leakage": 3.7994e-07
+    },
+    "port_buffer_power_w": {
+     "vectorless": 7.427617225e-05,
+     "vcd": 0.0002907767756
+    },
+    "energy_vectorless": {
+     "per_group_pj": 2.1910824,
+     "per_weight_fj": 17.11783125,
+     "per_nonzero_weight_fj": 25.477702325581394
+    },
+    "energy_vcd": {
+     "per_group_pj": 3.2000640000000002,
+     "per_weight_fj": 25.000500000000002,
+     "per_nonzero_weight_fj": 37.21004651162791
+    },
+    "energy_vcd_without_port_buffers": {
+     "per_group_pj": 2.85113186928,
+     "per_weight_fj": 22.27446772875,
+     "per_nonzero_weight_fj": 33.15269615441861
+    },
+    "gate_level": {
+     "vectors": 6149,
+     "mismatches": 0,
+     "vcd_clocks": 2048,
+     "vcd_pins": {
+      "vcd": 12664,
+      "unannotated": 2
+     }
+    },
+    "measure_seconds": 21.7
+   }
+  },
+  "F1": {
+   "module": "ternary_lane_fixed_blk0_ffn_up_r4000_g30",
+   "search": [
+    {
+     "clock_period_ps": 1200.0,
+     "setup_slack_ps": 378.818,
+     "hold_slack_ps": 64.5604,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 821.182,
+     "cell_area_um2": 544.62086,
+     "flow_seconds": 171.0
+    },
+    {
+     "clock_period_ps": 750.0,
+     "setup_slack_ps": 12.3128,
+     "hold_slack_ps": 46.5667,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 737.6872,
+     "cell_area_um2": 553.09164,
+     "flow_seconds": 206.0
+    },
+    {
+     "clock_period_ps": 670.0,
+     "setup_slack_ps": -62.45,
+     "hold_slack_ps": 31.1894,
+     "route_drc_violations": 0,
+     "closed": false,
+     "min_period_ps": 732.45,
+     "cell_area_um2": 556.13924,
+     "flow_seconds": 202.0
+    },
+    {
+     "clock_period_ps": 740.0,
+     "setup_slack_ps": -4.65311,
+     "hold_slack_ps": 43.9801,
+     "route_drc_violations": 0,
+     "closed": false,
+     "min_period_ps": 744.65311,
+     "cell_area_um2": 553.8937,
+     "flow_seconds": 196.0
+    }
+   ],
+   "place_and_route_seconds": 775.0,
+   "weights": {
+    "tensor": "blk.0.ffn_up.weight",
+    "row": 4000,
+    "group": 30,
+    "plus": 34,
+    "minus": 52,
+    "zero": 42
+   },
+   "clock_period_ps": 750.0,
+   "setup_slack_ps": 12.3128,
+   "hold_slack_ps": 46.5667,
+   "timing_closed": true,
+   "cell_area_um2": 553.09164,
+   "sequential_area_um2": 216.95,
+   "combinational_area_um2": 336.14164,
+   "repair_buffer_area_um2": 74.3288,
+   "area_by_class_um2": {
+    "fill_cell": 354.804,
+    "tap_cell": 8.19396,
+    "clock_buffer": 16.4608,
+    "timing_repair_buffer": 74.3288,
+    "inverter": 79.8401,
+    "clock_inverter": 1.35594,
+    "sequential_cell": 216.95,
+    "multi_input_combinational_cell": 164.156
+   },
+   "cells": 4407,
+   "sequential_cells": 744,
+   "cells_by_class": {
+    "fill_cell": 4941,
+    "tap_cell": 281,
+    "clock_buffer": 60,
+    "timing_repair_buffer": 849,
+    "inverter": 1824,
+    "clock_inverter": 10,
+    "sequential_cell": 744,
+    "multi_input_combinational_cell": 920
+   },
+   "cells_by_type": {
+    "AND2x2_ASAP7_75t_R": 2,
+    "AND3x1_ASAP7_75t_R": 2,
+    "AND4x1_ASAP7_75t_R": 3,
+    "AO21x1_ASAP7_75t_R": 10,
+    "AO221x1_ASAP7_75t_R": 1,
+    "AO221x2_ASAP7_75t_R": 2,
+    "AO32x1_ASAP7_75t_R": 4,
+    "AOI21x1_ASAP7_75t_R": 3,
+    "BUFx10_ASAP7_75t_R": 3,
+    "BUFx16f_ASAP7_75t_R": 38,
+    "BUFx24_ASAP7_75t_R": 4,
+    "BUFx2_ASAP7_75t_R": 3,
+    "BUFx3_ASAP7_75t_R": 848,
+    "BUFx4f_ASAP7_75t_R": 7,
+    "BUFx6f_ASAP7_75t_R": 1,
+    "BUFx8_ASAP7_75t_R": 5,
+    "CKINVDCx5p33_ASAP7_75t_R": 2,
+    "DFFHQNx1_ASAP7_75t_R": 744,
+    "FAx1_ASAP7_75t_R": 623,
+    "HAxp5_ASAP7_75t_R": 140,
+    "INVx1_ASAP7_75t_R": 1820,
+    "INVx2_ASAP7_75t_R": 4,
+    "INVx3_ASAP7_75t_R": 5,
+    "INVx5_ASAP7_75t_R": 2,
+    "INVx8_ASAP7_75t_R": 1,
+    "NAND2x1_ASAP7_75t_R": 11,
+    "NOR2x1_ASAP7_75t_R": 5,
+    "NOR3x1_ASAP7_75t_R": 3,
+    "OA211x2_ASAP7_75t_R": 4,
+    "OA21x2_ASAP7_75t_R": 36,
+    "OA222x2_ASAP7_75t_R": 2,
+    "OA31x2_ASAP7_75t_R": 3,
+    "OAI21x1_ASAP7_75t_R": 11,
+    "OR2x2_ASAP7_75t_R": 13,
+    "OR3x1_ASAP7_75t_R": 5,
+    "OR4x1_ASAP7_75t_R": 1,
+    "XNOR2x1_ASAP7_75t_R": 2,
+    "XNOR2x2_ASAP7_75t_R": 20,
+    "XOR2x1_ASAP7_75t_R": 1,
+    "XOR2x2_ASAP7_75t_R": 13
+   },
+   "core_area_um2": 916.091,
+   "die_area_um2": 1047.43,
+   "utilization": 0.612697,
+   "pins": 747,
+   "route_drc_violations": 0,
+   "flow_equivalence_check_passed": true,
+   "route_wirelength_um": 8589,
+   "synth_cell_area_um2": 461.005,
+   "synth_cells": 3489,
+   "flow_seconds": 206.0,
+   "opensta": {
+    "setup_slack_ps": 12.312817481502426,
+    "hold_slack_ps": 46.56668125279995,
+    "min_period_ps": 737.69,
+    "fmax_mhz": 1355.59,
+    "critical_path": {
+     "from": "x_q[541]$_DFF_P_",
+     "to": "sum[53]$_DFF_P_"
+    }
+   },
+   "power_vectorless_w": {
+    "sequential": 0.001243898,
+    "combinational": 0.000887257,
+    "clock": 0.000857615,
+    "total": 0.00298877,
+    "internal": 0.002086684,
+    "switching": 0.0009016976,
+    "leakage": 3.879885e-07
+   },
+   "power_vcd_w": {
+    "sequential": 0.001784323,
+    "combinational": 0.001709987,
+    "clock": 0.000857615,
+    "total": 0.004351921,
+    "internal": 0.002977311,
+    "switching": 0.00137422,
+    "leakage": 3.89977e-07
+   },
+   "port_buffer_power_w": {
+    "vectorless": 0.0001221320164,
+    "vcd": 0.0004668928528
+   },
+   "energy_vectorless": {
+    "per_group_pj": 2.2415775,
+    "per_weight_fj": 17.51232421875,
+    "per_nonzero_weight_fj": 26.06485465116279
+   },
+   "energy_vcd": {
+    "per_group_pj": 3.2639407499999997,
+    "per_weight_fj": 25.499537109374998,
+    "per_nonzero_weight_fj": 37.95279941860465
+   },
+   "energy_vcd_without_port_buffers": {
+    "per_group_pj": 2.9137711104,
+    "per_weight_fj": 22.7638368,
+    "per_nonzero_weight_fj": 33.88105942325581
+   },
+   "gate_level": {
+    "vectors": 6149,
+    "mismatches": 0,
+    "vcd_clocks": 2048,
+    "vcd_pins": {
+     "vcd": 12730,
+     "unannotated": 2
+    }
+   },
+   "measure_seconds": 20.9,
+   "relaxed_clock": {
+    "clock_period_ps": 1200.0,
+    "setup_slack_ps": 378.818,
+    "hold_slack_ps": 64.5604,
+    "timing_closed": true,
+    "cell_area_um2": 544.62086,
+    "sequential_area_um2": 216.95,
+    "combinational_area_um2": 327.67086,
+    "repair_buffer_area_um2": 65.0851,
+    "area_by_class_um2": {
+     "fill_cell": 363.275,
+     "tap_cell": 8.19396,
+     "clock_buffer": 16.6066,
+     "timing_repair_buffer": 65.0851,
+     "inverter": 79.7818,
+     "clock_inverter": 2.07036,
+     "sequential_cell": 216.95,
+     "multi_input_combinational_cell": 164.127
+    },
+    "cells": 4306,
+    "sequential_cells": 744,
+    "cells_by_class": {
+     "fill_cell": 4874,
+     "tap_cell": 281,
+     "clock_buffer": 61,
+     "timing_repair_buffer": 744,
+     "inverter": 1824,
+     "clock_inverter": 13,
+     "sequential_cell": 744,
+     "multi_input_combinational_cell": 920
+    },
+    "cells_by_type": {
+     "AND2x2_ASAP7_75t_R": 2,
+     "AND3x1_ASAP7_75t_R": 2,
+     "AND4x1_ASAP7_75t_R": 3,
+     "AO21x1_ASAP7_75t_R": 10,
+     "AO221x1_ASAP7_75t_R": 3,
+     "AO32x1_ASAP7_75t_R": 4,
+     "AOI21x1_ASAP7_75t_R": 3,
+     "BUFx10_ASAP7_75t_R": 8,
+     "BUFx16f_ASAP7_75t_R": 36,
+     "BUFx24_ASAP7_75t_R": 4,
+     "BUFx2_ASAP7_75t_R": 3,
+     "BUFx3_ASAP7_75t_R": 744,
+     "BUFx4f_ASAP7_75t_R": 5,
+     "BUFx8_ASAP7_75t_R": 5,
+     "CKINVDCx5p33_ASAP7_75t_R": 2,
+     "CKINVDCx6p67_ASAP7_75t_R": 1,
+     "DFFHQNx1_ASAP7_75t_R": 744,
+     "FAx1_ASAP7_75t_R": 623,
+     "HAxp5_ASAP7_75t_R": 140,
+     "INVx1_ASAP7_75t_R": 1824,
+     "INVx3_ASAP7_75t_R": 2,
+     "INVx5_ASAP7_75t_R": 4,
+     "INVx6_ASAP7_75t_R": 2,
+     "INVx8_ASAP7_75t_R": 2,
+     "NAND2x1_ASAP7_75t_R": 11,
+     "NOR2x1_ASAP7_75t_R": 5,
+     "NOR3x1_ASAP7_75t_R": 3,
+     "OA211x2_ASAP7_75t_R": 4,
+     "OA21x2_ASAP7_75t_R": 36,
+     "OA222x2_ASAP7_75t_R": 2,
+     "OA31x2_ASAP7_75t_R": 3,
+     "OAI21x1_ASAP7_75t_R": 11,
+     "OR2x2_ASAP7_75t_R": 13,
+     "OR3x1_ASAP7_75t_R": 5,
+     "OR4x1_ASAP7_75t_R": 1,
+     "XNOR2x1_ASAP7_75t_R": 2,
+     "XNOR2x2_ASAP7_75t_R": 20,
+     "XOR2x1_ASAP7_75t_R": 1,
+     "XOR2x2_ASAP7_75t_R": 13
+    },
+    "core_area_um2": 916.091,
+    "die_area_um2": 1047.43,
+    "utilization": 0.60345,
+    "pins": 747,
+    "route_drc_violations": 0,
+    "flow_equivalence_check_passed": true,
+    "route_wirelength_um": 8540,
+    "synth_cell_area_um2": 461.005,
+    "synth_cells": 3489,
+    "flow_seconds": 171.0,
+    "opensta": {
+     "setup_slack_ps": 378.8181450341589,
+     "hold_slack_ps": 64.56040589060053,
+     "min_period_ps": 821.18,
+     "fmax_mhz": 1217.76,
+     "critical_path": {
+      "from": "x_q[157]$_DFF_P_",
+      "to": "sum[10]$_DFF_P_"
+     }
+    },
+    "power_vectorless_w": {
+     "sequential": 0.0007773085,
+     "combinational": 0.0005297802,
+     "clock": 0.0005499607,
+     "total": 0.001857049,
+     "internal": 0.001288316,
+     "switching": 0.0005683558,
+     "leakage": 3.773467e-07
+    },
+    "power_vcd_w": {
+     "sequential": 0.00111496,
+     "combinational": 0.001033011,
+     "clock": 0.0005499607,
+     "total": 0.002697932,
+     "internal": 0.00183609,
+     "switching": 0.0008614622,
+     "leakage": 3.793731e-07
+    },
+    "port_buffer_power_w": {
+     "vectorless": 7.662957862e-05,
+     "vcd": 0.0002924325947
+    },
+    "energy_vectorless": {
+     "per_group_pj": 2.2284588,
+     "per_weight_fj": 17.409834375,
+     "per_nonzero_weight_fj": 25.912311627906977
+    },
+    "energy_vcd": {
+     "per_group_pj": 3.2375184,
+     "per_weight_fj": 25.2931125,
+     "per_nonzero_weight_fj": 37.645562790697674
+    },
+    "energy_vcd_without_port_buffers": {
+     "per_group_pj": 2.8865992863600005,
+     "per_weight_fj": 22.551556924687503,
+     "per_nonzero_weight_fj": 33.565107980930236
+    },
+    "gate_level": {
+     "vectors": 6149,
+     "mismatches": 0,
+     "vcd_clocks": 2048,
+     "vcd_pins": {
+      "vcd": 12528,
+      "unannotated": 2
+     }
+    },
+    "measure_seconds": 20.5
+   }
+  },
+  "F2": {
+   "module": "ternary_lane_fixed_blk31_attn_q_r1000_g3",
+   "search": [
+    {
+     "clock_period_ps": 1200.0,
+     "setup_slack_ps": 393.437,
+     "hold_slack_ps": 65.5448,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 806.563,
+     "cell_area_um2": 574.01486,
+     "flow_seconds": 184.0
+    },
+    {
+     "clock_period_ps": 740.0,
+     "setup_slack_ps": -8.66995,
+     "hold_slack_ps": 40.9688,
+     "route_drc_violations": 0,
+     "closed": false,
+     "min_period_ps": 748.66995,
+     "cell_area_um2": 582.8943,
+     "flow_seconds": 210.0
+    },
+    {
+     "clock_period_ps": 760.0,
+     "setup_slack_ps": 18.4769,
+     "hold_slack_ps": 44.1662,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 741.5231,
+     "cell_area_um2": 580.10974,
+     "flow_seconds": 224.0
+    }
+   ],
+   "place_and_route_seconds": 618.0,
+   "weights": {
+    "tensor": "blk.31.attn_q.weight",
+    "row": 1000,
+    "group": 3,
+    "plus": 56,
+    "minus": 34,
+    "zero": 38
+   },
+   "clock_period_ps": 760.0,
+   "setup_slack_ps": 18.4769,
+   "hold_slack_ps": 44.1662,
+   "timing_closed": true,
+   "cell_area_um2": 580.10974,
+   "sequential_area_um2": 226.282,
+   "combinational_area_um2": 353.82773999999995,
+   "repair_buffer_area_um2": 75.3786,
+   "area_by_class_um2": {
+    "fill_cell": 377.272,
+    "tap_cell": 8.39808,
+    "clock_buffer": 16.8107,
+    "timing_repair_buffer": 75.3786,
+    "inverter": 87.7862,
+    "clock_inverter": 1.86624,
+    "sequential_cell": 226.282,
+    "multi_input_combinational_cell": 171.986
+   },
+   "cells": 4691,
+   "sequential_cells": 776,
+   "cells_by_class": {
+    "fill_cell": 5323,
+    "tap_cell": 288,
+    "clock_buffer": 61,
+    "timing_repair_buffer": 861,
+    "inverter": 2006,
+    "clock_inverter": 16,
+    "sequential_cell": 776,
+    "multi_input_combinational_cell": 971
+   },
+   "cells_by_type": {
+    "AND2x2_ASAP7_75t_R": 8,
+    "AND3x1_ASAP7_75t_R": 10,
+    "AND4x1_ASAP7_75t_R": 9,
+    "AND5x1_ASAP7_75t_R": 2,
+    "AO21x1_ASAP7_75t_R": 14,
+    "AO21x2_ASAP7_75t_R": 2,
+    "AO221x1_ASAP7_75t_R": 3,
+    "AO22x1_ASAP7_75t_R": 1,
+    "AO32x1_ASAP7_75t_R": 2,
+    "AOI211x1_ASAP7_75t_R": 2,
+    "AOI21x1_ASAP7_75t_R": 1,
+    "BUFx10_ASAP7_75t_R": 2,
+    "BUFx16f_ASAP7_75t_R": 38,
+    "BUFx24_ASAP7_75t_R": 5,
+    "BUFx2_ASAP7_75t_R": 3,
+    "BUFx3_ASAP7_75t_R": 860,
+    "BUFx4f_ASAP7_75t_R": 8,
+    "BUFx6f_ASAP7_75t_R": 1,
+    "BUFx8_ASAP7_75t_R": 5,
+    "CKINVDCx8_ASAP7_75t_R": 1,
+    "DFFHQNx1_ASAP7_75t_R": 776,
+    "FAx1_ASAP7_75t_R": 653,
+    "HAxp5_ASAP7_75t_R": 145,
+    "INVx1_ASAP7_75t_R": 2003,
+    "INVx2_ASAP7_75t_R": 3,
+    "INVx3_ASAP7_75t_R": 5,
+    "INVx5_ASAP7_75t_R": 5,
+    "INVx6_ASAP7_75t_R": 2,
+    "INVx8_ASAP7_75t_R": 3,
+    "NAND2x1_ASAP7_75t_R": 14,
+    "NOR2x1_ASAP7_75t_R": 5,
+    "NOR3x1_ASAP7_75t_R": 2,
+    "OA211x2_ASAP7_75t_R": 5,
+    "OA21x2_ASAP7_75t_R": 30,
+    "OA221x2_ASAP7_75t_R": 1,
+    "OA22x2_ASAP7_75t_R": 1,
+    "OA31x2_ASAP7_75t_R": 2,
+    "OAI21x1_ASAP7_75t_R": 7,
+    "OR2x2_ASAP7_75t_R": 6,
+    "OR3x1_ASAP7_75t_R": 7,
+    "OR4x1_ASAP7_75t_R": 5,
+    "OR5x1_ASAP7_75t_R": 3,
+    "XNOR2x1_ASAP7_75t_R": 1,
+    "XNOR2x2_ASAP7_75t_R": 13,
+    "XOR2x2_ASAP7_75t_R": 17
+   },
+   "core_area_um2": 965.779,
+   "die_area_um2": 1100.98,
+   "utilization": 0.60936,
+   "pins": 779,
+   "route_drc_violations": 0,
+   "flow_equivalence_check_passed": true,
+   "route_wirelength_um": 9444,
+   "synth_cell_area_um2": 486.141,
+   "synth_cells": 3755,
+   "flow_seconds": 224.0,
+   "opensta": {
+    "setup_slack_ps": 18.476942272305617,
+    "hold_slack_ps": 44.16618477493915,
+    "min_period_ps": 741.52,
+    "fmax_mhz": 1348.58,
+    "critical_path": {
+     "from": "x_q[459]$_DFF_P_",
+     "to": "sum[41]$_DFF_P_"
+    }
+   },
+   "power_vectorless_w": {
+    "sequential": 0.001277549,
+    "combinational": 0.0009056522,
+    "clock": 0.0008936993,
+    "total": 0.003076899,
+    "internal": 0.002132386,
+    "switching": 0.0009441074,
+    "leakage": 4.053111e-07
+   },
+   "power_vcd_w": {
+    "sequential": 0.001833816,
+    "combinational": 0.001765065,
+    "clock": 0.0008936993,
+    "total": 0.004492583,
+    "internal": 0.003051953,
+    "switching": 0.001440222,
+    "leakage": 4.080583e-07
+   },
+   "port_buffer_power_w": {
+    "vectorless": 0.0001239542534,
+    "vcd": 0.0004818653991
+   },
+   "energy_vectorless": {
+    "per_group_pj": 2.33844324,
+    "per_weight_fj": 18.2690878125,
+    "per_nonzero_weight_fj": 25.98270266666667
+   },
+   "energy_vcd": {
+    "per_group_pj": 3.4143630799999998,
+    "per_weight_fj": 26.674711562499997,
+    "per_nonzero_weight_fj": 37.937367555555554
+   },
+   "energy_vcd_without_port_buffers": {
+    "per_group_pj": 3.0481453766839994,
+    "per_weight_fj": 23.813635755343746,
+    "per_nonzero_weight_fj": 33.86828196315555
+   },
+   "gate_level": {
+    "vectors": 6149,
+    "mismatches": 0,
+    "vcd_clocks": 2048,
+    "vcd_pins": {
+     "vcd": 13513,
+     "unannotated": 2
+    }
+   },
+   "measure_seconds": 22.8,
+   "relaxed_clock": {
+    "clock_period_ps": 1200.0,
+    "setup_slack_ps": 393.437,
+    "hold_slack_ps": 65.5448,
+    "timing_closed": true,
+    "cell_area_um2": 574.01486,
+    "sequential_area_um2": 226.282,
+    "combinational_area_um2": 347.73285999999996,
+    "repair_buffer_area_um2": 67.8845,
+    "area_by_class_um2": {
+     "fill_cell": 383.367,
+     "tap_cell": 8.39808,
+     "clock_buffer": 17.9188,
+     "timing_repair_buffer": 67.8845,
+     "inverter": 87.7424,
+     "clock_inverter": 2.21616,
+     "sequential_cell": 226.282,
+     "multi_input_combinational_cell": 171.971
+    },
+    "cells": 4607,
+    "sequential_cells": 776,
+    "cells_by_class": {
+     "fill_cell": 5222,
+     "tap_cell": 288,
+     "clock_buffer": 62,
+     "timing_repair_buffer": 776,
+     "inverter": 2006,
+     "clock_inverter": 16,
+     "sequential_cell": 776,
+     "multi_input_combinational_cell": 971
+    },
+    "cells_by_type": {
+     "AND2x2_ASAP7_75t_R": 8,
+     "AND3x1_ASAP7_75t_R": 10,
+     "AND4x1_ASAP7_75t_R": 9,
+     "AND5x1_ASAP7_75t_R": 2,
+     "AO21x1_ASAP7_75t_R": 15,
+     "AO21x2_ASAP7_75t_R": 1,
+     "AO221x1_ASAP7_75t_R": 3,
+     "AO22x1_ASAP7_75t_R": 1,
+     "AO32x1_ASAP7_75t_R": 2,
+     "AOI211x1_ASAP7_75t_R": 2,
+     "AOI21x1_ASAP7_75t_R": 1,
+     "BUFx10_ASAP7_75t_R": 6,
+     "BUFx16f_ASAP7_75t_R": 38,
+     "BUFx24_ASAP7_75t_R": 7,
+     "BUFx2_ASAP7_75t_R": 3,
+     "BUFx3_ASAP7_75t_R": 776,
+     "BUFx4f_ASAP7_75t_R": 3,
+     "BUFx8_ASAP7_75t_R": 5,
+     "CKINVDCx5p33_ASAP7_75t_R": 1,
+     "CKINVDCx9p33_ASAP7_75t_R": 1,
+     "DFFHQNx1_ASAP7_75t_R": 776,
+     "FAx1_ASAP7_75t_R": 653,
+     "HAxp5_ASAP7_75t_R": 145,
+     "INVx1_ASAP7_75t_R": 2006,
+     "INVx3_ASAP7_75t_R": 5,
+     "INVx5_ASAP7_75t_R": 3,
+     "INVx6_ASAP7_75t_R": 2,
+     "INVx8_ASAP7_75t_R": 4,
+     "NAND2x1_ASAP7_75t_R": 14,
+     "NOR2x1_ASAP7_75t_R": 5,
+     "NOR3x1_ASAP7_75t_R": 2,
+     "OA211x2_ASAP7_75t_R": 5,
+     "OA21x2_ASAP7_75t_R": 30,
+     "OA221x2_ASAP7_75t_R": 1,
+     "OA22x2_ASAP7_75t_R": 1,
+     "OA31x2_ASAP7_75t_R": 2,
+     "OAI21x1_ASAP7_75t_R": 7,
+     "OR2x2_ASAP7_75t_R": 6,
+     "OR3x1_ASAP7_75t_R": 7,
+     "OR4x1_ASAP7_75t_R": 5,
+     "OR5x1_ASAP7_75t_R": 3,
+     "XNOR2x1_ASAP7_75t_R": 1,
+     "XNOR2x2_ASAP7_75t_R": 13,
+     "XOR2x2_ASAP7_75t_R": 17
+    },
+    "core_area_um2": 965.779,
+    "die_area_um2": 1100.98,
+    "utilization": 0.60305,
+    "pins": 779,
+    "route_drc_violations": 0,
+    "flow_equivalence_check_passed": true,
+    "route_wirelength_um": 9369,
+    "synth_cell_area_um2": 486.141,
+    "synth_cells": 3755,
+    "flow_seconds": 184.0,
+    "opensta": {
+     "setup_slack_ps": 393.4371177916276,
+     "hold_slack_ps": 65.5448475893632,
+     "min_period_ps": 806.56,
+     "fmax_mhz": 1239.83,
+     "critical_path": {
+      "from": "x_q[206]$_DFF_P_",
+      "to": "sum[11]$_DFF_P_"
+     }
+    },
+    "power_vectorless_w": {
+     "sequential": 0.0008084097,
+     "combinational": 0.0005532538,
+     "clock": 0.0005924801,
+     "total": 0.001954145,
+     "internal": 0.001356294,
+     "switching": 0.0005974534,
+     "leakage": 3.98137e-07
+    },
+    "power_vcd_w": {
+     "sequential": 0.001160216,
+     "combinational": 0.001087922,
+     "clock": 0.0005924801,
+     "total": 0.002840618,
+     "internal": 0.001930963,
+     "switching": 0.0009092546,
+     "leakage": 4.007842e-07
+    },
+    "port_buffer_power_w": {
+     "vectorless": 7.827877985e-05,
+     "vcd": 0.0003049812008
+    },
+    "energy_vectorless": {
+     "per_group_pj": 2.344974,
+     "per_weight_fj": 18.320109375,
+     "per_nonzero_weight_fj": 26.055266666666668
+    },
+    "energy_vcd": {
+     "per_group_pj": 3.4087416,
+     "per_weight_fj": 26.63079375,
+     "per_nonzero_weight_fj": 37.87490666666667
+    },
+    "energy_vcd_without_port_buffers": {
+     "per_group_pj": 3.04276415904,
+     "per_weight_fj": 23.7715949925,
+     "per_nonzero_weight_fj": 33.808490656
+    },
+    "gate_level": {
+     "vectors": 6149,
+     "mismatches": 0,
+     "vcd_clocks": 2048,
+     "vcd_pins": {
+      "vcd": 13345,
+      "unannotated": 2
+     }
+    },
+    "measure_seconds": 22.3
+   }
+  },
+  "F3": {
+   "module": "ternary_lane_fixed_blk31_attn_q_r4000_g30",
+   "search": [
+    {
+     "clock_period_ps": 1200.0,
+     "setup_slack_ps": 393.521,
+     "hold_slack_ps": 78.163,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 806.479,
+     "cell_area_um2": 546.77832,
+     "flow_seconds": 232.0
+    },
+    {
+     "clock_period_ps": 740.0,
+     "setup_slack_ps": 17.8879,
+     "hold_slack_ps": 45.8271,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 722.1121,
+     "cell_area_um2": 550.84612,
+     "flow_seconds": 186.0
+    },
+    {
+     "clock_period_ps": 660.0,
+     "setup_slack_ps": -48.932,
+     "hold_slack_ps": 28.6532,
+     "route_drc_violations": 0,
+     "closed": false,
+     "min_period_ps": 708.932,
+     "cell_area_um2": 556.83838,
+     "flow_seconds": 197.0
+    },
+    {
+     "clock_period_ps": 720.0,
+     "setup_slack_ps": 11.9084,
+     "hold_slack_ps": 39.549,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 708.0916,
+     "cell_area_um2": 554.54946,
+     "flow_seconds": 209.0
+    }
+   ],
+   "place_and_route_seconds": 824.0,
+   "weights": {
+    "tensor": "blk.31.attn_q.weight",
+    "row": 4000,
+    "group": 30,
+    "plus": 43,
+    "minus": 43,
+    "zero": 42
+   },
+   "clock_period_ps": 720.0,
+   "setup_slack_ps": 11.9084,
+   "hold_slack_ps": 39.549,
+   "timing_closed": true,
+   "cell_area_um2": 554.54946,
+   "sequential_area_um2": 216.95,
+   "combinational_area_um2": 337.59945999999997,
+   "repair_buffer_area_um2": 74.9995,
+   "area_by_class_um2": {
+    "fill_cell": 354.979,
+    "tap_cell": 8.19396,
+    "clock_buffer": 16.942,
+    "timing_repair_buffer": 74.9995,
+    "inverter": 81.5314,
+    "clock_inverter": 1.19556,
+    "sequential_cell": 216.95,
+    "multi_input_combinational_cell": 162.931
+   },
+   "cells": 4460,
+   "sequential_cells": 744,
+   "cells_by_class": {
+    "fill_cell": 4960,
+    "tap_cell": 281,
+    "clock_buffer": 63,
+    "timing_repair_buffer": 856,
+    "inverter": 1864,
+    "clock_inverter": 8,
+    "sequential_cell": 744,
+    "multi_input_combinational_cell": 925
+   },
+   "cells_by_type": {
+    "AND2x2_ASAP7_75t_R": 4,
+    "AND3x1_ASAP7_75t_R": 5,
+    "AND4x1_ASAP7_75t_R": 4,
+    "AND5x1_ASAP7_75t_R": 2,
+    "AO21x1_ASAP7_75t_R": 13,
+    "AO221x1_ASAP7_75t_R": 2,
+    "AO32x1_ASAP7_75t_R": 1,
+    "AOI211x1_ASAP7_75t_R": 2,
+    "AOI21x1_ASAP7_75t_R": 5,
+    "AOI22x1_ASAP7_75t_R": 1,
+    "BUFx10_ASAP7_75t_R": 6,
+    "BUFx16f_ASAP7_75t_R": 38,
+    "BUFx24_ASAP7_75t_R": 4,
+    "BUFx2_ASAP7_75t_R": 6,
+    "BUFx3_ASAP7_75t_R": 854,
+    "BUFx4f_ASAP7_75t_R": 4,
+    "BUFx6f_ASAP7_75t_R": 2,
+    "BUFx8_ASAP7_75t_R": 5,
+    "CKINVDCx5p33_ASAP7_75t_R": 1,
+    "DFFHQNx1_ASAP7_75t_R": 744,
+    "FAx1_ASAP7_75t_R": 614,
+    "HAxp5_ASAP7_75t_R": 144,
+    "INVx1_ASAP7_75t_R": 1864,
+    "INVx5_ASAP7_75t_R": 2,
+    "INVx6_ASAP7_75t_R": 2,
+    "INVx8_ASAP7_75t_R": 3,
+    "NAND2x1_ASAP7_75t_R": 12,
+    "NOR2x1_ASAP7_75t_R": 2,
+    "NOR3x1_ASAP7_75t_R": 2,
+    "OA211x2_ASAP7_75t_R": 9,
+    "OA21x2_ASAP7_75t_R": 31,
+    "OA221x2_ASAP7_75t_R": 1,
+    "OA22x2_ASAP7_75t_R": 1,
+    "OAI21x1_ASAP7_75t_R": 5,
+    "OAI22x1_ASAP7_75t_R": 1,
+    "OR2x2_ASAP7_75t_R": 10,
+    "OR3x1_ASAP7_75t_R": 17,
+    "OR4x1_ASAP7_75t_R": 8,
+    "OR5x1_ASAP7_75t_R": 1,
+    "XNOR2x2_ASAP7_75t_R": 17,
+    "XOR2x2_ASAP7_75t_R": 11
+   },
+   "core_area_um2": 917.724,
+   "die_area_um2": 1048.92,
+   "utilization": 0.613196,
+   "pins": 747,
+   "route_drc_violations": 0,
+   "flow_equivalence_check_passed": true,
+   "route_wirelength_um": 8557,
+   "synth_cell_area_um2": 461.705,
+   "synth_cells": 3536,
+   "flow_seconds": 209.0,
+   "opensta": {
+    "setup_slack_ps": 11.908418743166816,
+    "hold_slack_ps": 39.54904475283009,
+    "min_period_ps": 708.09,
+    "fmax_mhz": 1412.25,
+    "critical_path": {
+     "from": "x_q[62]$_DFF_P_",
+     "to": "sum[12]$_DFF_P_"
+    }
+   },
+   "power_vectorless_w": {
+    "sequential": 0.001295424,
+    "combinational": 0.0009123894,
+    "clock": 0.0009133923,
+    "total": 0.003121207,
+    "internal": 0.002185287,
+    "switching": 0.0009355287,
+    "leakage": 3.909968e-07
+   },
+   "power_vcd_w": {
+    "sequential": 0.001859311,
+    "combinational": 0.001756739,
+    "clock": 0.0009133923,
+    "total": 0.004529445,
+    "internal": 0.003111312,
+    "switching": 0.00141774,
+    "leakage": 3.941473e-07
+   },
+   "port_buffer_power_w": {
+    "vectorless": 0.0001241723479,
+    "vcd": 0.0004818051987
+   },
+   "energy_vectorless": {
+    "per_group_pj": 2.24726904,
+    "per_weight_fj": 17.556789375,
+    "per_nonzero_weight_fj": 26.131035348837212
+   },
+   "energy_vcd": {
+    "per_group_pj": 3.2612004,
+    "per_weight_fj": 25.478128124999998,
+    "per_nonzero_weight_fj": 37.920934883720925
+   },
+   "energy_vcd_without_port_buffers": {
+    "per_group_pj": 2.9143006569359997,
+    "per_weight_fj": 22.767973882312496,
+    "per_nonzero_weight_fj": 33.88721694111627
+   },
+   "gate_level": {
+    "vectors": 6149,
+    "mismatches": 0,
+    "vcd_clocks": 2048,
+    "vcd_pins": {
+     "vcd": 12857,
+     "unannotated": 2
+    }
+   },
+   "measure_seconds": 20.3,
+   "relaxed_clock": {
+    "clock_period_ps": 1200.0,
+    "setup_slack_ps": 393.521,
+    "hold_slack_ps": 78.163,
+    "timing_closed": true,
+    "cell_area_um2": 546.77832,
+    "sequential_area_um2": 216.95,
+    "combinational_area_um2": 329.82832,
+    "repair_buffer_area_um2": 65.0851,
+    "area_by_class_um2": {
+     "fill_cell": 362.75,
+     "tap_cell": 8.19396,
+     "clock_buffer": 18.4729,
+     "timing_repair_buffer": 65.0851,
+     "inverter": 81.5314,
+     "clock_inverter": 1.80792,
+     "sequential_cell": 216.95,
+     "multi_input_combinational_cell": 162.931
+    },
+    "cells": 4355,
+    "sequential_cells": 744,
+    "cells_by_class": {
+     "fill_cell": 4956,
+     "tap_cell": 281,
+     "clock_buffer": 64,
+     "timing_repair_buffer": 744,
+     "inverter": 1864,
+     "clock_inverter": 14,
+     "sequential_cell": 744,
+     "multi_input_combinational_cell": 925
+    },
+    "cells_by_type": {
+     "AND2x2_ASAP7_75t_R": 4,
+     "AND3x1_ASAP7_75t_R": 5,
+     "AND4x1_ASAP7_75t_R": 4,
+     "AND5x1_ASAP7_75t_R": 2,
+     "AO21x1_ASAP7_75t_R": 13,
+     "AO221x1_ASAP7_75t_R": 2,
+     "AO32x1_ASAP7_75t_R": 1,
+     "AOI211x1_ASAP7_75t_R": 2,
+     "AOI21x1_ASAP7_75t_R": 5,
+     "AOI22x1_ASAP7_75t_R": 1,
+     "BUFx10_ASAP7_75t_R": 5,
+     "BUFx16f_ASAP7_75t_R": 40,
+     "BUFx24_ASAP7_75t_R": 7,
+     "BUFx2_ASAP7_75t_R": 3,
+     "BUFx3_ASAP7_75t_R": 744,
+     "BUFx4f_ASAP7_75t_R": 4,
+     "BUFx8_ASAP7_75t_R": 5,
+     "CKINVDCx5p33_ASAP7_75t_R": 1,
+     "CKINVDCx6p67_ASAP7_75t_R": 1,
+     "DFFHQNx1_ASAP7_75t_R": 744,
+     "FAx1_ASAP7_75t_R": 614,
+     "HAxp5_ASAP7_75t_R": 144,
+     "INVx1_ASAP7_75t_R": 1864,
+     "INVx3_ASAP7_75t_R": 5,
+     "INVx5_ASAP7_75t_R": 3,
+     "INVx6_ASAP7_75t_R": 4,
+     "NAND2x1_ASAP7_75t_R": 12,
+     "NOR2x1_ASAP7_75t_R": 2,
+     "NOR3x1_ASAP7_75t_R": 2,
+     "OA211x2_ASAP7_75t_R": 9,
+     "OA21x2_ASAP7_75t_R": 31,
+     "OA221x2_ASAP7_75t_R": 1,
+     "OA22x2_ASAP7_75t_R": 1,
+     "OAI21x1_ASAP7_75t_R": 5,
+     "OAI22x1_ASAP7_75t_R": 1,
+     "OR2x2_ASAP7_75t_R": 10,
+     "OR3x1_ASAP7_75t_R": 17,
+     "OR4x1_ASAP7_75t_R": 8,
+     "OR5x1_ASAP7_75t_R": 1,
+     "XNOR2x2_ASAP7_75t_R": 17,
+     "XOR2x2_ASAP7_75t_R": 11
+    },
+    "core_area_um2": 917.724,
+    "die_area_um2": 1048.92,
+    "utilization": 0.604728,
+    "pins": 747,
+    "route_drc_violations": 0,
+    "flow_equivalence_check_passed": true,
+    "route_wirelength_um": 8489,
+    "synth_cell_area_um2": 461.705,
+    "synth_cells": 3536,
+    "flow_seconds": 232.0,
+    "opensta": {
+     "setup_slack_ps": 393.52082860801886,
+     "hold_slack_ps": 78.1629764038575,
+     "min_period_ps": 806.48,
+     "fmax_mhz": 1239.96,
+     "critical_path": {
+      "from": "x_q[486]$_DFF_P_",
+      "to": "sum[37]$_DFF_P_"
+     }
+    },
+    "power_vectorless_w": {
+     "sequential": 0.0007773684,
+     "combinational": 0.0005197892,
+     "clock": 0.0005875596,
+     "total": 0.001884718,
+     "internal": 0.001319864,
+     "switching": 0.000564472,
+     "leakage": 3.818327e-07
+    },
+    "power_vcd_w": {
+     "sequential": 0.001115455,
+     "combinational": 0.001016369,
+     "clock": 0.0005875596,
+     "total": 0.002719382,
+     "internal": 0.001867116,
+     "switching": 0.000851881,
+     "leakage": 3.848064e-07
+    },
+    "port_buffer_power_w": {
+     "vectorless": 7.46027866e-05,
+     "vcd": 0.0002902957264
+    },
+    "energy_vectorless": {
+     "per_group_pj": 2.2616616,
+     "per_weight_fj": 17.66923125,
+     "per_nonzero_weight_fj": 26.298390697674417
+    },
+    "energy_vcd": {
+     "per_group_pj": 3.2632584,
+     "per_weight_fj": 25.494206249999998,
+     "per_nonzero_weight_fj": 37.94486511627907
+    },
+    "energy_vcd_without_port_buffers": {
+     "per_group_pj": 2.91490352832,
+     "per_weight_fj": 22.772683815,
+     "per_nonzero_weight_fj": 33.89422707348837
+    },
+    "gate_level": {
+     "vectors": 6149,
+     "mismatches": 0,
+     "vcd_clocks": 2048,
+     "vcd_pins": {
+      "vcd": 12647,
+      "unannotated": 2
+     }
+    },
+    "measure_seconds": 19.9
+   }
+  },
+  "F4": {
+   "module": "ternary_lane_fixed_blk40_ssm_out_r1000_g3",
+   "search": [
+    {
+     "clock_period_ps": 1200.0,
+     "setup_slack_ps": 401.438,
+     "hold_slack_ps": 79.8244,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 798.562,
+     "cell_area_um2": 547.02672,
+     "flow_seconds": 209.0
+    },
+    {
+     "clock_period_ps": 730.0,
+     "setup_slack_ps": 6.7954,
+     "hold_slack_ps": 42.1296,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 723.2046,
+     "cell_area_um2": 557.82998,
+     "flow_seconds": 223.0
+    },
+    {
+     "clock_period_ps": 660.0,
+     "setup_slack_ps": -62.6773,
+     "hold_slack_ps": 28.3805,
+     "route_drc_violations": 0,
+     "closed": false,
+     "min_period_ps": 722.6773000000001,
+     "cell_area_um2": 562.05862,
+     "flow_seconds": 222.0
+    },
+    {
+     "clock_period_ps": 720.0,
+     "setup_slack_ps": 11.4612,
+     "hold_slack_ps": 41.6539,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 708.5388,
+     "cell_area_um2": 557.94668,
+     "flow_seconds": 217.0
+    }
+   ],
+   "place_and_route_seconds": 871.0,
+   "weights": {
+    "tensor": "blk.40.ssm_out.weight",
+    "row": 1000,
+    "group": 3,
+    "plus": 40,
+    "minus": 46,
+    "zero": 42
+   },
+   "clock_period_ps": 720.0,
+   "setup_slack_ps": 11.4612,
+   "hold_slack_ps": 41.6539,
+   "timing_closed": true,
+   "cell_area_um2": 557.94668,
+   "sequential_area_um2": 216.95,
+   "combinational_area_um2": 340.99668,
+   "repair_buffer_area_um2": 76.72,
+   "area_by_class_um2": {
+    "fill_cell": 353.215,
+    "tap_cell": 8.19396,
+    "clock_buffer": 16.4317,
+    "timing_repair_buffer": 76.72,
+    "inverter": 80.2483,
+    "clock_inverter": 0.67068,
+    "sequential_cell": 216.95,
+    "multi_input_combinational_cell": 166.926
+   },
+   "cells": 4483,
+   "sequential_cells": 744,
+   "cells_by_class": {
+    "fill_cell": 4941,
+    "tap_cell": 281,
+    "clock_buffer": 63,
+    "timing_repair_buffer": 875,
+    "inverter": 1833,
+    "clock_inverter": 7,
+    "sequential_cell": 744,
+    "multi_input_combinational_cell": 961
+   },
+   "cells_by_type": {
+    "AND2x2_ASAP7_75t_R": 5,
+    "AND3x1_ASAP7_75t_R": 10,
+    "AND4x1_ASAP7_75t_R": 3,
+    "AND4x2_ASAP7_75t_R": 1,
+    "AND5x1_ASAP7_75t_R": 4,
+    "AO21x1_ASAP7_75t_R": 14,
+    "AO21x2_ASAP7_75t_R": 1,
+    "AO221x1_ASAP7_75t_R": 1,
+    "AO22x1_ASAP7_75t_R": 2,
+    "AO32x1_ASAP7_75t_R": 2,
+    "AOI211x1_ASAP7_75t_R": 1,
+    "AOI21x1_ASAP7_75t_R": 5,
+    "BUFx10_ASAP7_75t_R": 8,
+    "BUFx16f_ASAP7_75t_R": 36,
+    "BUFx24_ASAP7_75t_R": 3,
+    "BUFx2_ASAP7_75t_R": 5,
+    "BUFx3_ASAP7_75t_R": 872,
+    "BUFx4f_ASAP7_75t_R": 6,
+    "BUFx6f_ASAP7_75t_R": 3,
+    "BUFx8_ASAP7_75t_R": 5,
+    "DFFHQNx1_ASAP7_75t_R": 744,
+    "FAx1_ASAP7_75t_R": 623,
+    "HAxp5_ASAP7_75t_R": 133,
+    "INVx1_ASAP7_75t_R": 1828,
+    "INVx2_ASAP7_75t_R": 5,
+    "INVx3_ASAP7_75t_R": 2,
+    "INVx5_ASAP7_75t_R": 4,
+    "INVx6_ASAP7_75t_R": 1,
+    "NAND2x1_ASAP7_75t_R": 17,
+    "NAND3x1_ASAP7_75t_R": 1,
+    "NOR2x1_ASAP7_75t_R": 4,
+    "NOR3x1_ASAP7_75t_R": 1,
+    "OA211x2_ASAP7_75t_R": 14,
+    "OA21x2_ASAP7_75t_R": 37,
+    "OA221x2_ASAP7_75t_R": 2,
+    "OAI21x1_ASAP7_75t_R": 3,
+    "OR2x2_ASAP7_75t_R": 10,
+    "OR3x1_ASAP7_75t_R": 25,
+    "OR4x1_ASAP7_75t_R": 10,
+    "OR4x2_ASAP7_75t_R": 1,
+    "OR5x1_ASAP7_75t_R": 4,
+    "XNOR2x2_ASAP7_75t_R": 11,
+    "XOR2x2_ASAP7_75t_R": 16
+   },
+   "core_area_um2": 919.356,
+   "die_area_um2": 1054.82,
+   "utilization": 0.615802,
+   "pins": 747,
+   "route_drc_violations": 0,
+   "flow_equivalence_check_passed": true,
+   "route_wirelength_um": 8861,
+   "synth_cell_area_um2": 464.475,
+   "synth_cells": 3543,
+   "flow_seconds": 217.0,
+   "opensta": {
+    "setup_slack_ps": 11.461165395909436,
+    "hold_slack_ps": 41.653861082476126,
+    "min_period_ps": 708.54,
+    "fmax_mhz": 1411.36,
+    "critical_path": {
+     "from": "x_q[196]$_DFF_P_",
+     "to": "sum[23]$_DFF_P_"
+    }
+   },
+   "power_vectorless_w": {
+    "sequential": 0.001295848,
+    "combinational": 0.0009399572,
+    "clock": 0.0008815392,
+    "total": 0.003117345,
+    "internal": 0.002178395,
+    "switching": 0.0009385564,
+    "leakage": 3.932632e-07
+   },
+   "power_vcd_w": {
+    "sequential": 0.001861502,
+    "combinational": 0.001797957,
+    "clock": 0.0008815392,
+    "total": 0.004541003,
+    "internal": 0.003110039,
+    "switching": 0.001430568,
+    "leakage": 3.966093e-07
+   },
+   "port_buffer_power_w": {
+    "vectorless": 0.0001243378967,
+    "vcd": 0.0004828635888
+   },
+   "energy_vectorless": {
+    "per_group_pj": 2.2444884000000003,
+    "per_weight_fj": 17.535065625,
+    "per_nonzero_weight_fj": 26.098702325581396
+   },
+   "energy_vcd": {
+    "per_group_pj": 3.26952216,
+    "per_weight_fj": 25.543141875,
+    "per_nonzero_weight_fj": 38.01769953488372
+   },
+   "energy_vcd_without_port_buffers": {
+    "per_group_pj": 2.921860376064,
+    "per_weight_fj": 22.827034188,
+    "per_nonzero_weight_fj": 33.97512065190698
+   },
+   "gate_level": {
+    "vectors": 6149,
+    "mismatches": 0,
+    "vcd_clocks": 2048,
+    "vcd_pins": {
+     "vcd": 12995,
+     "unannotated": 2
+    }
+   },
+   "measure_seconds": 22.4,
+   "relaxed_clock": {
+    "clock_period_ps": 1200.0,
+    "setup_slack_ps": 401.438,
+    "hold_slack_ps": 79.8244,
+    "timing_closed": true,
+    "cell_area_um2": 547.02672,
+    "sequential_area_um2": 216.95,
+    "combinational_area_um2": 330.07671999999997,
+    "repair_buffer_area_um2": 65.0851,
+    "area_by_class_um2": {
+     "fill_cell": 364.135,
+     "tap_cell": 8.19396,
+     "clock_buffer": 16.6066,
+     "timing_repair_buffer": 65.0851,
+     "inverter": 80.1754,
+     "clock_inverter": 1.29762,
+     "sequential_cell": 216.95,
+     "multi_input_combinational_cell": 166.912
+    },
+    "cells": 4358,
+    "sequential_cells": 744,
+    "cells_by_class": {
+     "fill_cell": 4944,
+     "tap_cell": 281,
+     "clock_buffer": 63,
+     "timing_repair_buffer": 744,
+     "inverter": 1833,
+     "clock_inverter": 13,
+     "sequential_cell": 744,
+     "multi_input_combinational_cell": 961
+    },
+    "cells_by_type": {
+     "AND2x2_ASAP7_75t_R": 5,
+     "AND3x1_ASAP7_75t_R": 10,
+     "AND4x1_ASAP7_75t_R": 3,
+     "AND4x2_ASAP7_75t_R": 1,
+     "AND5x1_ASAP7_75t_R": 4,
+     "AO21x1_ASAP7_75t_R": 15,
+     "AO221x1_ASAP7_75t_R": 1,
+     "AO22x1_ASAP7_75t_R": 2,
+     "AO32x1_ASAP7_75t_R": 2,
+     "AOI211x1_ASAP7_75t_R": 1,
+     "AOI21x1_ASAP7_75t_R": 5,
+     "BUFx10_ASAP7_75t_R": 8,
+     "BUFx16f_ASAP7_75t_R": 38,
+     "BUFx24_ASAP7_75t_R": 2,
+     "BUFx2_ASAP7_75t_R": 3,
+     "BUFx3_ASAP7_75t_R": 744,
+     "BUFx4f_ASAP7_75t_R": 7,
+     "BUFx8_ASAP7_75t_R": 5,
+     "DFFHQNx1_ASAP7_75t_R": 744,
+     "FAx1_ASAP7_75t_R": 623,
+     "HAxp5_ASAP7_75t_R": 133,
+     "INVx1_ASAP7_75t_R": 1833,
+     "INVx3_ASAP7_75t_R": 6,
+     "INVx5_ASAP7_75t_R": 3,
+     "INVx6_ASAP7_75t_R": 1,
+     "INVx8_ASAP7_75t_R": 3,
+     "NAND2x1_ASAP7_75t_R": 17,
+     "NAND3x1_ASAP7_75t_R": 1,
+     "NOR2x1_ASAP7_75t_R": 4,
+     "NOR3x1_ASAP7_75t_R": 1,
+     "OA211x2_ASAP7_75t_R": 14,
+     "OA21x2_ASAP7_75t_R": 37,
+     "OA221x2_ASAP7_75t_R": 2,
+     "OAI21x1_ASAP7_75t_R": 3,
+     "OR2x2_ASAP7_75t_R": 10,
+     "OR3x1_ASAP7_75t_R": 25,
+     "OR4x1_ASAP7_75t_R": 10,
+     "OR4x2_ASAP7_75t_R": 1,
+     "OR5x1_ASAP7_75t_R": 4,
+     "XNOR2x2_ASAP7_75t_R": 11,
+     "XOR2x2_ASAP7_75t_R": 16
+    },
+    "core_area_um2": 919.356,
+    "die_area_um2": 1054.82,
+    "utilization": 0.603923,
+    "pins": 747,
+    "route_drc_violations": 0,
+    "flow_equivalence_check_passed": true,
+    "route_wirelength_um": 9002,
+    "synth_cell_area_um2": 464.475,
+    "synth_cells": 3543,
+    "flow_seconds": 209.0,
+    "opensta": {
+     "setup_slack_ps": 401.4380510728614,
+     "hold_slack_ps": 79.82438353348428,
+     "min_period_ps": 798.56,
+     "fmax_mhz": 1252.25,
+     "critical_path": {
+      "from": "x_q[238]$_DFF_P_",
+      "to": "sum[23]$_DFF_P_"
+     }
+    },
+    "power_vectorless_w": {
+     "sequential": 0.0007775994,
+     "combinational": 0.0005347779,
+     "clock": 0.0005439252,
+     "total": 0.001856304,
+     "internal": 0.001285992,
+     "switching": 0.0005699323,
+     "leakage": 3.797498e-07
+    },
+    "power_vcd_w": {
+     "sequential": 0.001116705,
+     "combinational": 0.001040462,
+     "clock": 0.0005439252,
+     "total": 0.002701093,
+     "internal": 0.00183533,
+     "switching": 0.0008653798,
+     "leakage": 3.826892e-07
+    },
+    "port_buffer_power_w": {
+     "vectorless": 7.513165596e-05,
+     "vcd": 0.000292457083
+    },
+    "energy_vectorless": {
+     "per_group_pj": 2.2275648,
+     "per_weight_fj": 17.40285,
+     "per_nonzero_weight_fj": 25.90191627906977
+    },
+    "energy_vcd": {
+     "per_group_pj": 3.2413116,
+     "per_weight_fj": 25.322746875,
+     "per_nonzero_weight_fj": 37.68966976744186
+    },
+    "energy_vcd_without_port_buffers": {
+     "per_group_pj": 2.8903631004,
+     "per_weight_fj": 22.580961721875,
+     "per_nonzero_weight_fj": 33.60887326046512
+    },
+    "gate_level": {
+     "vectors": 6149,
+     "mismatches": 0,
+     "vcd_clocks": 2048,
+     "vcd_pins": {
+      "vcd": 12745,
+      "unannotated": 2
+     }
+    },
+    "measure_seconds": 21.0
+   }
+  },
+  "F5": {
+   "module": "ternary_lane_fixed_blk40_ssm_out_r4000_g30",
+   "search": [
+    {
+     "clock_period_ps": 1200.0,
+     "setup_slack_ps": 373.367,
+     "hold_slack_ps": 64.5778,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 826.633,
+     "cell_area_um2": 550.14656,
+     "flow_seconds": 195.0
+    },
+    {
+     "clock_period_ps": 760.0,
+     "setup_slack_ps": 19.0442,
+     "hold_slack_ps": 49.223,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 740.9558,
+     "cell_area_um2": 556.40144,
+     "flow_seconds": 182.0
+    },
+    {
+     "clock_period_ps": 680.0,
+     "setup_slack_ps": -38.0919,
+     "hold_slack_ps": 34.6281,
+     "route_drc_violations": 0,
+     "closed": false,
+     "min_period_ps": 718.0919,
+     "cell_area_um2": 561.5917,
+     "flow_seconds": 295.0
+    },
+    {
+     "clock_period_ps": 730.0,
+     "setup_slack_ps": 12.5996,
+     "hold_slack_ps": 42.0142,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 717.4004,
+     "cell_area_um2": 559.25954,
+     "flow_seconds": 293.0
+    }
+   ],
+   "place_and_route_seconds": 965.0,
+   "weights": {
+    "tensor": "blk.40.ssm_out.weight",
+    "row": 4000,
+    "group": 30,
+    "plus": 48,
+    "minus": 38,
+    "zero": 42
+   },
+   "clock_period_ps": 730.0,
+   "setup_slack_ps": 12.5996,
+   "hold_slack_ps": 42.0142,
+   "timing_closed": true,
+   "cell_area_um2": 559.25954,
+   "sequential_area_um2": 216.95,
+   "combinational_area_um2": 342.30954,
+   "repair_buffer_area_um2": 74.7662,
+   "area_by_class_um2": {
+    "fill_cell": 355.169,
+    "tap_cell": 8.19396,
+    "clock_buffer": 17.1169,
+    "timing_repair_buffer": 74.7662,
+    "inverter": 81.8375,
+    "clock_inverter": 1.35594,
+    "sequential_cell": 216.95,
+    "multi_input_combinational_cell": 167.233
+   },
+   "cells": 4505,
+   "sequential_cells": 744,
+   "cells_by_class": {
+    "fill_cell": 4880,
+    "tap_cell": 281,
+    "clock_buffer": 64,
+    "timing_repair_buffer": 854,
+    "inverter": 1870,
+    "clock_inverter": 9,
+    "sequential_cell": 744,
+    "multi_input_combinational_cell": 964
+   },
+   "cells_by_type": {
+    "AND2x2_ASAP7_75t_R": 4,
+    "AND2x4_ASAP7_75t_R": 1,
+    "AND3x1_ASAP7_75t_R": 6,
+    "AND4x1_ASAP7_75t_R": 7,
+    "AND5x1_ASAP7_75t_R": 5,
+    "AO21x1_ASAP7_75t_R": 13,
+    "AO21x2_ASAP7_75t_R": 2,
+    "AO32x1_ASAP7_75t_R": 1,
+    "AOI211x1_ASAP7_75t_R": 2,
+    "AOI21x1_ASAP7_75t_R": 5,
+    "BUFx10_ASAP7_75t_R": 3,
+    "BUFx16f_ASAP7_75t_R": 38,
+    "BUFx24_ASAP7_75t_R": 5,
+    "BUFx2_ASAP7_75t_R": 6,
+    "BUFx3_ASAP7_75t_R": 853,
+    "BUFx4f_ASAP7_75t_R": 7,
+    "BUFx6f_ASAP7_75t_R": 1,
+    "BUFx8_ASAP7_75t_R": 5,
+    "CKINVDCx5p33_ASAP7_75t_R": 1,
+    "CKINVDCx6p67_ASAP7_75t_R": 1,
+    "DFFHQNx1_ASAP7_75t_R": 744,
+    "FAx1_ASAP7_75t_R": 621,
+    "HAxp5_ASAP7_75t_R": 138,
+    "INVx1_ASAP7_75t_R": 1867,
+    "INVx2_ASAP7_75t_R": 3,
+    "INVx3_ASAP7_75t_R": 3,
+    "INVx5_ASAP7_75t_R": 2,
+    "INVx6_ASAP7_75t_R": 1,
+    "INVx8_ASAP7_75t_R": 1,
+    "NAND2x1_ASAP7_75t_R": 17,
+    "NAND3x1_ASAP7_75t_R": 1,
+    "NOR2x1_ASAP7_75t_R": 4,
+    "OA211x2_ASAP7_75t_R": 9,
+    "OA21x2_ASAP7_75t_R": 41,
+    "OA221x2_ASAP7_75t_R": 3,
+    "OA22x2_ASAP7_75t_R": 1,
+    "OR2x2_ASAP7_75t_R": 12,
+    "OR3x1_ASAP7_75t_R": 26,
+    "OR4x1_ASAP7_75t_R": 16,
+    "OR5x1_ASAP7_75t_R": 1,
+    "XNOR2x1_ASAP7_75t_R": 1,
+    "XNOR2x2_ASAP7_75t_R": 13,
+    "XOR2x2_ASAP7_75t_R": 14
+   },
+   "core_area_um2": 922.622,
+   "die_area_um2": 1058.92,
+   "utilization": 0.615044,
+   "pins": 747,
+   "route_drc_violations": 0,
+   "flow_equivalence_check_passed": true,
+   "route_wirelength_um": 8920,
+   "synth_cell_area_um2": 466.385,
+   "synth_cells": 3583,
+   "flow_seconds": 293.0,
+   "opensta": {
+    "setup_slack_ps": 12.599588089908984,
+    "hold_slack_ps": 42.014170088770136,
+    "min_period_ps": 717.4,
+    "fmax_mhz": 1393.92,
+    "critical_path": {
+     "from": "x_q[245]$_DFF_P_",
+     "to": "sum[23]$_DFF_P_"
+    }
+   },
+   "power_vectorless_w": {
+    "sequential": 0.001277508,
+    "combinational": 0.0009226584,
+    "clock": 0.0009008501,
+    "total": 0.003101017,
+    "internal": 0.00216683,
+    "switching": 0.0009337928,
+    "leakage": 3.935806e-07
+   },
+   "power_vcd_w": {
+    "sequential": 0.001831925,
+    "combinational": 0.001767864,
+    "clock": 0.0009008501,
+    "total": 0.004500635,
+    "internal": 0.003080418,
+    "switching": 0.001419821,
+    "leakage": 3.972925e-07
+   },
+   "port_buffer_power_w": {
+    "vectorless": 0.0001245780805,
+    "vcd": 0.0004808995724
+   },
+   "energy_vectorless": {
+    "per_group_pj": 2.2637424100000003,
+    "per_weight_fj": 17.685487578125002,
+    "per_nonzero_weight_fj": 26.3225861627907
+   },
+   "energy_vcd": {
+    "per_group_pj": 3.2854635500000002,
+    "per_weight_fj": 25.667683984375003,
+    "per_nonzero_weight_fj": 38.20306453488372
+   },
+   "energy_vcd_without_port_buffers": {
+    "per_group_pj": 2.934406862148,
+    "per_weight_fj": 22.92505361053125,
+    "per_nonzero_weight_fj": 34.12101002497675
+   },
+   "gate_level": {
+    "vectors": 6149,
+    "mismatches": 0,
+    "vcd_clocks": 2048,
+    "vcd_pins": {
+     "vcd": 13037,
+     "unannotated": 2
+    }
+   },
+   "measure_seconds": 22.3,
+   "relaxed_clock": {
+    "clock_period_ps": 1200.0,
+    "setup_slack_ps": 373.367,
+    "hold_slack_ps": 64.5778,
+    "timing_closed": true,
+    "cell_area_um2": 550.14656,
+    "sequential_area_um2": 216.95,
+    "combinational_area_um2": 333.19656000000003,
+    "repair_buffer_area_um2": 65.0851,
+    "area_by_class_um2": {
+     "fill_cell": 364.281,
+     "tap_cell": 8.19396,
+     "clock_buffer": 17.1752,
+     "timing_repair_buffer": 65.0851,
+     "inverter": 81.7938,
+     "clock_inverter": 1.99746,
+     "sequential_cell": 216.95,
+     "multi_input_combinational_cell": 167.145
+    },
+    "cells": 4397,
+    "sequential_cells": 744,
+    "cells_by_class": {
+     "fill_cell": 4993,
+     "tap_cell": 281,
+     "clock_buffer": 63,
+     "timing_repair_buffer": 744,
+     "inverter": 1870,
+     "clock_inverter": 12,
+     "sequential_cell": 744,
+     "multi_input_combinational_cell": 964
+    },
+    "cells_by_type": {
+     "AND2x2_ASAP7_75t_R": 5,
+     "AND3x1_ASAP7_75t_R": 6,
+     "AND4x1_ASAP7_75t_R": 7,
+     "AND5x1_ASAP7_75t_R": 5,
+     "AO21x1_ASAP7_75t_R": 15,
+     "AO32x1_ASAP7_75t_R": 1,
+     "AOI211x1_ASAP7_75t_R": 2,
+     "AOI21x1_ASAP7_75t_R": 5,
+     "BUFx10_ASAP7_75t_R": 14,
+     "BUFx16f_ASAP7_75t_R": 36,
+     "BUFx24_ASAP7_75t_R": 3,
+     "BUFx3_ASAP7_75t_R": 744,
+     "BUFx4f_ASAP7_75t_R": 5,
+     "BUFx8_ASAP7_75t_R": 5,
+     "CKINVDCx11_ASAP7_75t_R": 2,
+     "CKINVDCx5p33_ASAP7_75t_R": 1,
+     "DFFHQNx1_ASAP7_75t_R": 744,
+     "FAx1_ASAP7_75t_R": 621,
+     "HAxp5_ASAP7_75t_R": 138,
+     "INVx1_ASAP7_75t_R": 1870,
+     "INVx3_ASAP7_75t_R": 4,
+     "INVx5_ASAP7_75t_R": 1,
+     "INVx6_ASAP7_75t_R": 2,
+     "INVx8_ASAP7_75t_R": 2,
+     "NAND2x1_ASAP7_75t_R": 17,
+     "NAND3x1_ASAP7_75t_R": 1,
+     "NOR2x1_ASAP7_75t_R": 4,
+     "OA211x2_ASAP7_75t_R": 9,
+     "OA21x2_ASAP7_75t_R": 41,
+     "OA221x2_ASAP7_75t_R": 3,
+     "OA22x2_ASAP7_75t_R": 1,
+     "OR2x2_ASAP7_75t_R": 12,
+     "OR3x1_ASAP7_75t_R": 26,
+     "OR4x1_ASAP7_75t_R": 16,
+     "OR5x1_ASAP7_75t_R": 1,
+     "XNOR2x1_ASAP7_75t_R": 1,
+     "XNOR2x2_ASAP7_75t_R": 13,
+     "XOR2x2_ASAP7_75t_R": 14
+    },
+    "core_area_um2": 922.622,
+    "die_area_um2": 1058.92,
+    "utilization": 0.605168,
+    "pins": 747,
+    "route_drc_violations": 0,
+    "flow_equivalence_check_passed": true,
+    "route_wirelength_um": 9164,
+    "synth_cell_area_um2": 466.385,
+    "synth_cells": 3583,
+    "flow_seconds": 195.0,
+    "opensta": {
+     "setup_slack_ps": 373.36694996146747,
+     "hold_slack_ps": 64.57780169768714,
+     "min_period_ps": 826.63,
+     "fmax_mhz": 1209.73,
+     "critical_path": {
+      "from": "x_q[326]$_DFF_P_",
+      "to": "sum[23]$_DFF_P_"
+     }
+    },
+    "power_vectorless_w": {
+     "sequential": 0.0007772445,
+     "combinational": 0.0005365229,
+     "clock": 0.0005612719,
+     "total": 0.00187504,
+     "internal": 0.001300186,
+     "switching": 0.0005744707,
+     "leakage": 3.825284e-07
+    },
+    "power_vcd_w": {
+     "sequential": 0.001114411,
+     "combinational": 0.001038691,
+     "clock": 0.0005612719,
+     "total": 0.002714373,
+     "internal": 0.00184807,
+     "switching": 0.0008659167,
+     "leakage": 3.857767e-07
+    },
+    "port_buffer_power_w": {
+     "vectorless": 7.557105057e-05,
+     "vcd": 0.0002897278038
+    },
+    "energy_vectorless": {
+     "per_group_pj": 2.250048,
+     "per_weight_fj": 17.578500000000002,
+     "per_nonzero_weight_fj": 26.163348837209305
+    },
+    "energy_vcd": {
+     "per_group_pj": 3.2572476,
+     "per_weight_fj": 25.447246874999998,
+     "per_nonzero_weight_fj": 37.87497209302325
+    },
+    "energy_vcd_without_port_buffers": {
+     "per_group_pj": 2.9095742354399996,
+     "per_weight_fj": 22.731048714374996,
+     "per_nonzero_weight_fj": 33.8322585516279
+    },
+    "gate_level": {
+     "vectors": 6149,
+     "mismatches": 0,
+     "vcd_clocks": 2048,
+     "vcd_pins": {
+      "vcd": 12821,
+      "unannotated": 2
+     }
+    },
+    "measure_seconds": 21.8
+   }
+  },
+  "F6": {
+   "module": "ternary_lane_fixed_output_r1000_g3",
+   "search": [
+    {
+     "clock_period_ps": 1200.0,
+     "setup_slack_ps": 316.344,
+     "hold_slack_ps": 78.2764,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 883.656,
+     "cell_area_um2": 548.33872,
+     "flow_seconds": 181.0
+    },
+    {
+     "clock_period_ps": 810.0,
+     "setup_slack_ps": 11.7834,
+     "hold_slack_ps": 58.8364,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 798.2166,
+     "cell_area_um2": 554.24406,
+     "flow_seconds": 214.0
+    },
+    {
+     "clock_period_ps": 730.0,
+     "setup_slack_ps": -70.1322,
+     "hold_slack_ps": 40.4464,
+     "route_drc_violations": 0,
+     "closed": false,
+     "min_period_ps": 800.1322,
+     "cell_area_um2": 562.875,
+     "flow_seconds": 271.0
+    },
+    {
+     "clock_period_ps": 800.0,
+     "setup_slack_ps": 4.9023,
+     "hold_slack_ps": 58.5294,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 795.0977,
+     "cell_area_um2": 555.3951,
+     "flow_seconds": 224.0
+    }
+   ],
+   "place_and_route_seconds": 890.0,
+   "weights": {
+    "tensor": "output.weight",
+    "row": 1000,
+    "group": 3,
+    "plus": 42,
+    "minus": 44,
+    "zero": 42
+   },
+   "clock_period_ps": 800.0,
+   "setup_slack_ps": 4.9023,
+   "hold_slack_ps": 58.5294,
+   "timing_closed": true,
+   "cell_area_um2": 555.3951,
+   "sequential_area_um2": 216.95,
+   "combinational_area_um2": 338.44509999999997,
+   "repair_buffer_area_um2": 70.3922,
+   "area_by_class_um2": {
+    "fill_cell": 359.033,
+    "tap_cell": 8.19396,
+    "clock_buffer": 16.5629,
+    "timing_repair_buffer": 70.3922,
+    "inverter": 81.094,
+    "clock_inverter": 1.458,
+    "sequential_cell": 216.95,
+    "multi_input_combinational_cell": 168.938
+   },
+   "cells": 4447,
+   "sequential_cells": 744,
+   "cells_by_class": {
+    "fill_cell": 4967,
+    "tap_cell": 281,
+    "clock_buffer": 62,
+    "timing_repair_buffer": 804,
+    "inverter": 1854,
+    "clock_inverter": 13,
+    "sequential_cell": 744,
+    "multi_input_combinational_cell": 970
+   },
+   "cells_by_type": {
+    "AND2x2_ASAP7_75t_R": 7,
+    "AND3x1_ASAP7_75t_R": 14,
+    "AND4x1_ASAP7_75t_R": 10,
+    "AND5x1_ASAP7_75t_R": 1,
+    "AO211x2_ASAP7_75t_R": 1,
+    "AO21x1_ASAP7_75t_R": 13,
+    "AO21x2_ASAP7_75t_R": 1,
+    "AO22x1_ASAP7_75t_R": 2,
+    "AO32x1_ASAP7_75t_R": 4,
+    "AOI211x1_ASAP7_75t_R": 1,
+    "AOI21x1_ASAP7_75t_R": 1,
+    "BUFx10_ASAP7_75t_R": 3,
+    "BUFx16f_ASAP7_75t_R": 38,
+    "BUFx24_ASAP7_75t_R": 4,
+    "BUFx2_ASAP7_75t_R": 6,
+    "BUFx3_ASAP7_75t_R": 803,
+    "BUFx4f_ASAP7_75t_R": 6,
+    "BUFx6f_ASAP7_75t_R": 1,
+    "BUFx8_ASAP7_75t_R": 5,
+    "CKINVDCx6p67_ASAP7_75t_R": 1,
+    "DFFHQNx1_ASAP7_75t_R": 744,
+    "FAx1_ASAP7_75t_R": 625,
+    "HAxp5_ASAP7_75t_R": 148,
+    "INVx1_ASAP7_75t_R": 1854,
+    "INVx3_ASAP7_75t_R": 7,
+    "INVx5_ASAP7_75t_R": 1,
+    "INVx6_ASAP7_75t_R": 3,
+    "INVx8_ASAP7_75t_R": 1,
+    "NAND2x1_ASAP7_75t_R": 14,
+    "NOR2x1_ASAP7_75t_R": 4,
+    "NOR2x2_ASAP7_75t_R": 1,
+    "OA211x2_ASAP7_75t_R": 9,
+    "OA21x2_ASAP7_75t_R": 39,
+    "OA221x2_ASAP7_75t_R": 1,
+    "OA22x2_ASAP7_75t_R": 1,
+    "OA31x2_ASAP7_75t_R": 3,
+    "OAI21x1_ASAP7_75t_R": 1,
+    "OR2x2_ASAP7_75t_R": 12,
+    "OR3x1_ASAP7_75t_R": 18,
+    "OR4x1_ASAP7_75t_R": 3,
+    "OR5x1_ASAP7_75t_R": 3,
+    "XNOR2x2_ASAP7_75t_R": 8,
+    "XOR2x2_ASAP7_75t_R": 25
+   },
+   "core_area_um2": 922.622,
+   "die_area_um2": 1060.22,
+   "utilization": 0.610857,
+   "pins": 747,
+   "route_drc_violations": 0,
+   "flow_equivalence_check_passed": true,
+   "route_wirelength_um": 8736,
+   "synth_cell_area_um2": 466.997,
+   "synth_cells": 3569,
+   "flow_seconds": 224.0,
+   "opensta": {
+    "setup_slack_ps": 4.902300807123469,
+    "hold_slack_ps": 58.52937602430001,
+    "min_period_ps": 795.1,
+    "fmax_mhz": 1257.71,
+    "critical_path": {
+     "from": "x_q[558]$_DFF_P_",
+     "to": "sum[53]$_DFF_P_"
+    }
+   },
+   "power_vectorless_w": {
+    "sequential": 0.001165559,
+    "combinational": 0.0008224408,
+    "clock": 0.000813371,
+    "total": 0.002801372,
+    "internal": 0.001950777,
+    "switching": 0.0008502061,
+    "leakage": 3.880286e-07
+   },
+   "power_vcd_w": {
+    "sequential": 0.001672028,
+    "combinational": 0.001593693,
+    "clock": 0.000813371,
+    "total": 0.004079094,
+    "internal": 0.002782061,
+    "switching": 0.001296642,
+    "leakage": 3.910302e-07
+   },
+   "port_buffer_power_w": {
+    "vectorless": 0.0001140056592,
+    "vcd": 0.0004364791713
+   },
+   "energy_vectorless": {
+    "per_group_pj": 2.2410976,
+    "per_weight_fj": 17.508574999999997,
+    "per_nonzero_weight_fj": 26.059274418604648
+   },
+   "energy_vcd": {
+    "per_group_pj": 3.2632752000000003,
+    "per_weight_fj": 25.4943375,
+    "per_nonzero_weight_fj": 37.94506046511628
+   },
+   "energy_vcd_without_port_buffers": {
+    "per_group_pj": 2.9140918629600003,
+    "per_weight_fj": 22.766342679375004,
+    "per_nonzero_weight_fj": 33.884789104186055
+   },
+   "gate_level": {
+    "vectors": 6149,
+    "mismatches": 0,
+    "vcd_clocks": 2048,
+    "vcd_pins": {
+     "vcd": 12925,
+     "unannotated": 2
+    }
+   },
+   "measure_seconds": 21.7,
+   "relaxed_clock": {
+    "clock_period_ps": 1200.0,
+    "setup_slack_ps": 316.344,
+    "hold_slack_ps": 78.2764,
+    "timing_closed": true,
+    "cell_area_um2": 548.33872,
+    "sequential_area_um2": 216.95,
+    "combinational_area_um2": 331.38872,
+    "repair_buffer_area_um2": 65.0851,
+    "area_by_class_um2": {
+     "fill_cell": 366.089,
+     "tap_cell": 8.19396,
+     "clock_buffer": 15.3965,
+     "timing_repair_buffer": 65.0851,
+     "inverter": 81.094,
+     "clock_inverter": 0.93312,
+     "sequential_cell": 216.95,
+     "multi_input_combinational_cell": 168.88
+    },
+    "cells": 4380,
+    "sequential_cells": 744,
+    "cells_by_class": {
+     "fill_cell": 5067,
+     "tap_cell": 281,
+     "clock_buffer": 60,
+     "timing_repair_buffer": 744,
+     "inverter": 1854,
+     "clock_inverter": 8,
+     "sequential_cell": 744,
+     "multi_input_combinational_cell": 970
+    },
+    "cells_by_type": {
+     "AND2x2_ASAP7_75t_R": 7,
+     "AND3x1_ASAP7_75t_R": 14,
+     "AND4x1_ASAP7_75t_R": 10,
+     "AND5x1_ASAP7_75t_R": 1,
+     "AO211x2_ASAP7_75t_R": 1,
+     "AO21x1_ASAP7_75t_R": 13,
+     "AO21x2_ASAP7_75t_R": 1,
+     "AO22x1_ASAP7_75t_R": 2,
+     "AO32x1_ASAP7_75t_R": 4,
+     "AOI211x1_ASAP7_75t_R": 1,
+     "AOI21x1_ASAP7_75t_R": 1,
+     "BUFx10_ASAP7_75t_R": 6,
+     "BUFx16f_ASAP7_75t_R": 36,
+     "BUFx24_ASAP7_75t_R": 1,
+     "BUFx2_ASAP7_75t_R": 2,
+     "BUFx3_ASAP7_75t_R": 744,
+     "BUFx4f_ASAP7_75t_R": 10,
+     "BUFx8_ASAP7_75t_R": 5,
+     "CKINVDCx6p67_ASAP7_75t_R": 1,
+     "DFFHQNx1_ASAP7_75t_R": 744,
+     "FAx1_ASAP7_75t_R": 625,
+     "HAxp5_ASAP7_75t_R": 148,
+     "INVx1_ASAP7_75t_R": 1854,
+     "INVx3_ASAP7_75t_R": 5,
+     "INVx5_ASAP7_75t_R": 1,
+     "INVx6_ASAP7_75t_R": 1,
+     "NAND2x1_ASAP7_75t_R": 14,
+     "NOR2x1_ASAP7_75t_R": 5,
+     "OA211x2_ASAP7_75t_R": 9,
+     "OA21x2_ASAP7_75t_R": 39,
+     "OA221x2_ASAP7_75t_R": 1,
+     "OA22x2_ASAP7_75t_R": 1,
+     "OA31x2_ASAP7_75t_R": 3,
+     "OAI21x1_ASAP7_75t_R": 1,
+     "OR2x2_ASAP7_75t_R": 12,
+     "OR3x1_ASAP7_75t_R": 18,
+     "OR4x1_ASAP7_75t_R": 3,
+     "OR5x1_ASAP7_75t_R": 3,
+     "XNOR2x2_ASAP7_75t_R": 8,
+     "XOR2x2_ASAP7_75t_R": 25
+    },
+    "core_area_um2": 922.622,
+    "die_area_um2": 1060.22,
+    "utilization": 0.603208,
+    "pins": 747,
+    "route_drc_violations": 0,
+    "flow_equivalence_check_passed": true,
+    "route_wirelength_um": 8642,
+    "synth_cell_area_um2": 466.997,
+    "synth_cells": 3569,
+    "flow_seconds": 181.0,
+    "opensta": {
+     "setup_slack_ps": 316.34406332087656,
+     "hold_slack_ps": 78.27641344185186,
+     "min_period_ps": 883.66,
+     "fmax_mhz": 1131.66,
+     "critical_path": {
+      "from": "x_q[663]$_DFF_P_",
+      "to": "sum[55]$_DFF_P_"
+     }
+    },
+    "power_vectorless_w": {
+     "sequential": 0.0007770694,
+     "combinational": 0.0005333946,
+     "clock": 0.0005058635,
+     "total": 0.001816328,
+     "internal": 0.001262853,
+     "switching": 0.0005530959,
+     "leakage": 3.787462e-07
+    },
+    "power_vcd_w": {
+     "sequential": 0.001114527,
+     "combinational": 0.001041603,
+     "clock": 0.0005058635,
+     "total": 0.002661994,
+     "internal": 0.001811923,
+     "switching": 0.0008496896,
+     "leakage": 3.817128e-07
+    },
+    "port_buffer_power_w": {
+     "vectorless": 7.563579977e-05,
+     "vcd": 0.0002913460863
+    },
+    "energy_vectorless": {
+     "per_group_pj": 2.1795936,
+     "per_weight_fj": 17.028075,
+     "per_nonzero_weight_fj": 25.34411162790698
+    },
+    "energy_vcd": {
+     "per_group_pj": 3.1943928,
+     "per_weight_fj": 24.95619375,
+     "per_nonzero_weight_fj": 37.14410232558139
+    },
+    "energy_vcd_without_port_buffers": {
+     "per_group_pj": 2.84477749644,
+     "per_weight_fj": 22.2248241909375,
+     "per_nonzero_weight_fj": 33.07880809813953
+    },
+    "gate_level": {
+     "vectors": 6149,
+     "mismatches": 0,
+     "vcd_clocks": 2048,
+     "vcd_pins": {
+      "vcd": 12791,
+      "unannotated": 2
+     }
+    },
+    "measure_seconds": 21.6
+   }
+  },
+  "F7": {
+   "module": "ternary_lane_fixed_output_r4000_g30",
+   "search": [
+    {
+     "clock_period_ps": 1200.0,
+     "setup_slack_ps": 385.927,
+     "hold_slack_ps": 64.3452,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 814.073,
+     "cell_area_um2": 544.06704,
+     "flow_seconds": 182.0
+    },
+    {
+     "clock_period_ps": 740.0,
+     "setup_slack_ps": 4.51722,
+     "hold_slack_ps": 48.4015,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 735.48278,
+     "cell_area_um2": 555.39592,
+     "flow_seconds": 184.0
+    },
+    {
+     "clock_period_ps": 670.0,
+     "setup_slack_ps": -64.2604,
+     "hold_slack_ps": 30.285,
+     "route_drc_violations": 0,
+     "closed": false,
+     "min_period_ps": 734.2604,
+     "cell_area_um2": 560.4544,
+     "flow_seconds": 203.0
+    },
+    {
+     "clock_period_ps": 730.0,
+     "setup_slack_ps": 2.41906,
+     "hold_slack_ps": 43.6525,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 727.58094,
+     "cell_area_um2": 555.483,
+     "flow_seconds": 196.0
+    }
+   ],
+   "place_and_route_seconds": 765.0,
+   "weights": {
+    "tensor": "output.weight",
+    "row": 4000,
+    "group": 30,
+    "plus": 49,
+    "minus": 37,
+    "zero": 42
+   },
+   "clock_period_ps": 730.0,
+   "setup_slack_ps": 2.41906,
+   "hold_slack_ps": 43.6525,
+   "timing_closed": true,
+   "cell_area_um2": 555.483,
+   "sequential_area_um2": 216.95,
+   "combinational_area_um2": 338.53299999999996,
+   "repair_buffer_area_um2": 76.3117,
+   "area_by_class_um2": {
+    "fill_cell": 354.046,
+    "tap_cell": 8.19396,
+    "clock_buffer": 15.4548,
+    "timing_repair_buffer": 76.3117,
+    "inverter": 81.6188,
+    "clock_inverter": 0.9477,
+    "sequential_cell": 216.95,
+    "multi_input_combinational_cell": 164.2
+   },
+   "cells": 4477,
+   "sequential_cells": 744,
+   "cells_by_class": {
+    "fill_cell": 4986,
+    "tap_cell": 281,
+    "clock_buffer": 58,
+    "timing_repair_buffer": 871,
+    "inverter": 1864,
+    "clock_inverter": 8,
+    "sequential_cell": 744,
+    "multi_input_combinational_cell": 932
+   },
+   "cells_by_type": {
+    "AND2x2_ASAP7_75t_R": 7,
+    "AND3x1_ASAP7_75t_R": 9,
+    "AND4x1_ASAP7_75t_R": 6,
+    "AND4x2_ASAP7_75t_R": 1,
+    "AND5x1_ASAP7_75t_R": 3,
+    "AO21x1_ASAP7_75t_R": 11,
+    "AO21x2_ASAP7_75t_R": 3,
+    "AO221x1_ASAP7_75t_R": 3,
+    "AO32x1_ASAP7_75t_R": 1,
+    "AOI211x1_ASAP7_75t_R": 1,
+    "AOI21x1_ASAP7_75t_R": 1,
+    "BUFx10_ASAP7_75t_R": 3,
+    "BUFx16f_ASAP7_75t_R": 36,
+    "BUFx24_ASAP7_75t_R": 3,
+    "BUFx2_ASAP7_75t_R": 4,
+    "BUFx3_ASAP7_75t_R": 869,
+    "BUFx4f_ASAP7_75t_R": 7,
+    "BUFx6f_ASAP7_75t_R": 2,
+    "BUFx8_ASAP7_75t_R": 5,
+    "CKINVDCx5p33_ASAP7_75t_R": 1,
+    "DFFHQNx1_ASAP7_75t_R": 744,
+    "FAx1_ASAP7_75t_R": 617,
+    "HAxp5_ASAP7_75t_R": 142,
+    "INVx1_ASAP7_75t_R": 1858,
+    "INVx2_ASAP7_75t_R": 6,
+    "INVx3_ASAP7_75t_R": 3,
+    "INVx5_ASAP7_75t_R": 4,
+    "NAND2x1_ASAP7_75t_R": 13,
+    "NAND3x1_ASAP7_75t_R": 1,
+    "NOR2x1_ASAP7_75t_R": 4,
+    "NOR2x2_ASAP7_75t_R": 1,
+    "NOR3x1_ASAP7_75t_R": 2,
+    "OA211x2_ASAP7_75t_R": 6,
+    "OA21x2_ASAP7_75t_R": 37,
+    "OA22x2_ASAP7_75t_R": 1,
+    "OA31x2_ASAP7_75t_R": 2,
+    "OAI21x1_ASAP7_75t_R": 5,
+    "OR2x2_ASAP7_75t_R": 6,
+    "OR2x4_ASAP7_75t_R": 1,
+    "OR3x1_ASAP7_75t_R": 9,
+    "OR4x1_ASAP7_75t_R": 5,
+    "OR5x1_ASAP7_75t_R": 3,
+    "XNOR2x1_ASAP7_75t_R": 1,
+    "XNOR2x2_ASAP7_75t_R": 11,
+    "XOR2x2_ASAP7_75t_R": 19
+   },
+   "core_area_um2": 917.724,
+   "die_area_um2": 1050.8,
+   "utilization": 0.614213,
+   "pins": 747,
+   "route_drc_violations": 0,
+   "flow_equivalence_check_passed": true,
+   "route_wirelength_um": 8711,
+   "synth_cell_area_um2": 462.58,
+   "synth_cells": 3540,
+   "flow_seconds": 196.0,
+   "opensta": {
+    "setup_slack_ps": 2.41906495802186,
+    "hold_slack_ps": 43.652484579392436,
+    "min_period_ps": 727.58,
+    "fmax_mhz": 1374.42,
+    "critical_path": {
+     "from": "x_q[612]$_DFF_P_",
+     "to": "sum[51]$_DFF_P_"
+    }
+   },
+   "power_vectorless_w": {
+    "sequential": 0.001277359,
+    "combinational": 0.0009178061,
+    "clock": 0.0008383224,
+    "total": 0.003033488,
+    "internal": 0.002120507,
+    "switching": 0.0009125908,
+    "leakage": 3.902962e-07
+   },
+   "power_vcd_w": {
+    "sequential": 0.001833523,
+    "combinational": 0.001763194,
+    "clock": 0.0008383224,
+    "total": 0.00443504,
+    "internal": 0.00303622,
+    "switching": 0.001398427,
+    "leakage": 3.933533e-07
+   },
+   "port_buffer_power_w": {
+    "vectorless": 0.0001232529129,
+    "vcd": 0.000479403041
+   },
+   "energy_vectorless": {
+    "per_group_pj": 2.21444624,
+    "per_weight_fj": 17.30036125,
+    "per_nonzero_weight_fj": 25.749374883720932
+   },
+   "energy_vcd": {
+    "per_group_pj": 3.2375792000000003,
+    "per_weight_fj": 25.2935875,
+    "per_nonzero_weight_fj": 37.646269767441865
+   },
+   "energy_vcd_without_port_buffers": {
+    "per_group_pj": 2.8876149800700004,
+    "per_weight_fj": 22.55949203179688,
+    "per_nonzero_weight_fj": 33.57691837290698
+   },
+   "gate_level": {
+    "vectors": 6149,
+    "mismatches": 0,
+    "vcd_clocks": 2048,
+    "vcd_pins": {
+     "vcd": 12903,
+     "unannotated": 2
+    }
+   },
+   "measure_seconds": 21.4,
+   "relaxed_clock": {
+    "clock_period_ps": 1200.0,
+    "setup_slack_ps": 385.927,
+    "hold_slack_ps": 64.3452,
+    "timing_closed": true,
+    "cell_area_um2": 544.06704,
+    "sequential_area_um2": 216.95,
+    "combinational_area_um2": 327.11704000000003,
+    "repair_buffer_area_um2": 65.0851,
+    "area_by_class_um2": {
+     "fill_cell": 365.462,
+     "tap_cell": 8.19396,
+     "clock_buffer": 15.5569,
+     "timing_repair_buffer": 65.0851,
+     "inverter": 81.5314,
+     "clock_inverter": 0.84564,
+     "sequential_cell": 216.95,
+     "multi_input_combinational_cell": 164.098
+    },
+    "cells": 4352,
+    "sequential_cells": 744,
+    "cells_by_class": {
+     "fill_cell": 4972,
+     "tap_cell": 281,
+     "clock_buffer": 62,
+     "timing_repair_buffer": 744,
+     "inverter": 1864,
+     "clock_inverter": 6,
+     "sequential_cell": 744,
+     "multi_input_combinational_cell": 932
+    },
+    "cells_by_type": {
+     "AND2x2_ASAP7_75t_R": 7,
+     "AND3x1_ASAP7_75t_R": 9,
+     "AND4x1_ASAP7_75t_R": 6,
+     "AND4x2_ASAP7_75t_R": 1,
+     "AND5x1_ASAP7_75t_R": 3,
+     "AO21x1_ASAP7_75t_R": 14,
+     "AO221x1_ASAP7_75t_R": 3,
+     "AO32x1_ASAP7_75t_R": 1,
+     "AOI211x1_ASAP7_75t_R": 1,
+     "AOI21x1_ASAP7_75t_R": 1,
+     "BUFx10_ASAP7_75t_R": 4,
+     "BUFx16f_ASAP7_75t_R": 36,
+     "BUFx24_ASAP7_75t_R": 2,
+     "BUFx2_ASAP7_75t_R": 7,
+     "BUFx3_ASAP7_75t_R": 744,
+     "BUFx4f_ASAP7_75t_R": 8,
+     "BUFx8_ASAP7_75t_R": 5,
+     "CKINVDCx6p67_ASAP7_75t_R": 1,
+     "DFFHQNx1_ASAP7_75t_R": 744,
+     "FAx1_ASAP7_75t_R": 617,
+     "HAxp5_ASAP7_75t_R": 142,
+     "INVx1_ASAP7_75t_R": 1864,
+     "INVx3_ASAP7_75t_R": 2,
+     "INVx5_ASAP7_75t_R": 2,
+     "INVx8_ASAP7_75t_R": 1,
+     "NAND2x1_ASAP7_75t_R": 13,
+     "NAND3x1_ASAP7_75t_R": 1,
+     "NOR2x1_ASAP7_75t_R": 5,
+     "NOR3x1_ASAP7_75t_R": 2,
+     "OA211x2_ASAP7_75t_R": 6,
+     "OA21x2_ASAP7_75t_R": 37,
+     "OA22x2_ASAP7_75t_R": 1,
+     "OA31x2_ASAP7_75t_R": 2,
+     "OAI21x1_ASAP7_75t_R": 5,
+     "OR2x2_ASAP7_75t_R": 6,
+     "OR2x4_ASAP7_75t_R": 1,
+     "OR3x1_ASAP7_75t_R": 9,
+     "OR4x1_ASAP7_75t_R": 5,
+     "OR5x1_ASAP7_75t_R": 3,
+     "XNOR2x1_ASAP7_75t_R": 1,
+     "XNOR2x2_ASAP7_75t_R": 11,
+     "XOR2x2_ASAP7_75t_R": 19
+    },
+    "core_area_um2": 917.724,
+    "die_area_um2": 1050.8,
+    "utilization": 0.601773,
+    "pins": 747,
+    "route_drc_violations": 0,
+    "flow_equivalence_check_passed": true,
+    "route_wirelength_um": 8613,
+    "synth_cell_area_um2": 462.58,
+    "synth_cells": 3540,
+    "flow_seconds": 182.0,
+    "opensta": {
+     "setup_slack_ps": 385.9270696226933,
+     "hold_slack_ps": 64.34517527862911,
+     "min_period_ps": 814.07,
+     "fmax_mhz": 1228.39,
+     "critical_path": {
+      "from": "x_q[614]$_DFF_P_",
+      "to": "sum[53]$_DFF_P_"
+     }
+    },
+    "power_vectorless_w": {
+     "sequential": 0.00077771,
+     "combinational": 0.0005253276,
+     "clock": 0.0005093506,
+     "total": 0.001812388,
+     "internal": 0.001261872,
+     "switching": 0.0005501403,
+     "leakage": 3.759763e-07
+    },
+    "power_vcd_w": {
+     "sequential": 0.001116431,
+     "combinational": 0.001027135,
+     "clock": 0.0005093506,
+     "total": 0.002652917,
+     "internal": 0.001810035,
+     "switching": 0.0008425041,
+     "leakage": 3.788071e-07
+    },
+    "port_buffer_power_w": {
+     "vectorless": 7.512222041e-05,
+     "vcd": 0.0002916339205
+    },
+    "energy_vectorless": {
+     "per_group_pj": 2.1748656,
+     "per_weight_fj": 16.9911375,
+     "per_nonzero_weight_fj": 25.28913488372093
+    },
+    "energy_vcd": {
+     "per_group_pj": 3.1835004,
+     "per_weight_fj": 24.871096875,
+     "per_nonzero_weight_fj": 37.0174465116279
+    },
+    "energy_vcd_without_port_buffers": {
+     "per_group_pj": 2.8335396954,
+     "per_weight_fj": 22.1370288703125,
+     "per_nonzero_weight_fj": 32.94813599302325
+    },
+    "gate_level": {
+     "vectors": 6149,
+     "mismatches": 0,
+     "vcd_clocks": 2048,
+     "vcd_pins": {
+      "vcd": 12653,
+      "unannotated": 2
+     }
+    },
+    "measure_seconds": 21.0
+   }
+  }
+ },
+ "place_and_route_seconds_total": 9755.0,
+ "measure_seconds_total": 1042.3,
+ "this_call_seconds": 4703.5
+}
