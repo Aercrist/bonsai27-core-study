@@ -88,6 +88,9 @@ def run_flow(tag: str, top: str, sources: list, period_ps: float, cores: int = 2
     same = all(path.exists() and path.read_bytes() == data for path, data in inputs.items())
     if done.exists() and same:      # a finished run of exactly these sources and constraints
         return work
+    if same and (work / "flow_stopped.txt").exists():   # stopped by its time limit before: not started again
+        raise RuntimeError(f"ORFS flow for {tag} was stopped by its time limit in an earlier call: "
+                           f"{(work / 'flow_stopped.txt').read_text().strip()}; see {work}/flow.log")
     if not docker_ok():
         raise RuntimeError(f"Docker daemon or image {IMAGE} not available (tools/bootstrap.sh)")
     if work.exists():

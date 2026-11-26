@@ -1,0 +1,1196 @@
+{
+ "block": "folded constant-geometry integer Walsh-Hadamard unit (rtl/fwht/fwht.sv): N registers of 16 + log2(N) bits, N/2 add/subtract pairs, one pass per clock, log2(N) passes; 16-bit inputs; natural output order; not normalized",
+ "not_in_this_unit": "The model's runtime does this transform in floating point, with a sign flip of the input, a permutation of the input for some tensors and a 1/sqrt(N) factor (a normalized rotation; struct llama_hadamard_transform in src/llama-model.h of PrismML's llama.cpp, commit 03ec600). None of these is in this unit: it takes 16-bit integers and computes H_N x exactly, unscaled. The model's block is N = 1024.",
+ "evidence": "post-route, open predictive kit; no silicon. Placed and routed cells with extracted parasitics",
+ "compare_with": "results/lane.json and results/mult.json: same flow, SDC, corner, clock search and power method",
+ "flow": {
+  "what": "OpenROAD-flow-scripts in Docker: Yosys synthesis (flattened), floorplan, placement, clock tree, global and detailed routing, parasitic extraction, OpenSTA",
+  "config_mk_template": "export PLATFORM = {platform}\nexport DESIGN_NAME = {top}\nexport DESIGN_NICKNAME = {tag}\nexport VERILOG_FILES = {files}\nexport SDC_FILE = /work/constraint.sdc\nexport CORNER = {corner}\nexport CORE_UTILIZATION = {util}\nexport CORE_ASPECT_RATIO = 1\nexport CORE_MARGIN = 1\nexport PLACE_DENSITY = {density}\n",
+  "constraint_sdc": "current_design {top}\nset clk_period {period}\ncreate_clock -name clk -period $clk_period [get_ports clk]\nset_input_delay  [expr {{0.2 * $clk_period}}] -clock clk [all_inputs -no_clocks]\nset_output_delay [expr {{0.2 * $clk_period}}] -clock clk [all_outputs]\n",
+  "floorplan_change": "per size in designs.<name>.floorplan: CORE_UTILIZATION and, where the pins need it, pins on M6 and M7 as well as M4 and M5; the floorplans tried before and why each failed are in tried_before",
+  "memory": "N = 256 at CORE_UTILIZATION 12 (a die of 256 um a side, enough edge for the pins on M4 and M5) was stopped in detailed routing by the kernel's out-of-memory killer twice: at 1000 ps with NUM_CORES = 2 beside an N = 64 run (openroad anon-rss 13,744,432 kB) and again alone with NUM_CORES = 1 (anon-rss 15,742,900 kB). The machine has 15 GB and no swap. One thread used as much memory as two, and a larger die only adds routing area, so the die was made smaller instead: pins on M6 and M7 as well as M4 and M5 (IO_PLACER_H/V), CORE_UTILIZATION 30.",
+  "search": {
+   "start_period_ps": {
+    "64": 800,
+    "256": 1000,
+    "1024": 1200
+   },
+   "max_runs": {
+    "64": 5,
+    "256": 3,
+    "1024": 1
+   },
+   "time_limit_per_run_s": {
+    "64": 7200,
+    "256": 10800,
+    "1024": 3600
+   },
+   "cores": {
+    "64": 2,
+    "256": 2,
+    "1024": 4
+   },
+   "step_ps": 10,
+   "shrink": 0.92,
+   "stop_gap": 0.03,
+   "closed_means": "setup and hold slack not negative and no routing violation",
+   "rule": "A run is one design at one clock period, in the work directory <name>_p<period> (flow/orfs.py). `tighten` starts at a relaxed period and walks down. After a run that closes (setup and hold slack not negative, no routing violation) the next period is SHRINK times the minimum period that run reached (its period minus its slack). After a run that does not close, the next period is just above the minimum period that run reached. The search stops when the next period is already known, when the gap between the best closing period and the nearest failing one is under GAP, or after `max_runs`. Finished runs are reused, so a search can be repeated or extended. "
+  },
+  "libraries": [
+   "library(asap7sc7p5t_AO_RVT_TT_nldm_211120){nom_temperature:25;nom_voltage:0.7;",
+   "library(asap7sc7p5t_INVBUF_RVT_TT_nldm_211120){nom_temperature:25;nom_voltage:0.7;",
+   "library(asap7sc7p5t_OA_RVT_TT_nldm_211120){nom_temperature:25;nom_voltage:0.7;",
+   "library(asap7sc7p5t_SEQ_RVT_TT_nldm_220123){nom_temperature:25;nom_voltage:0.7;",
+   "library(asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120){nom_temperature:25;nom_voltage:0.7;"
+  ]
+ },
+ "tools": {
+  "orfs_image": "openroad/orfs:latest",
+  "orfs_image_digest": "openroad/orfs@sha256:19b2e6f2bbea0593b13fde65829e76d2ca28cc246d7a92d1a42365f8a3d891cc",
+  "orfs_image_created": "2026-11-24T19:59:42.260034884Z",
+  "yosys": "Yosys 0.68+post (git sha1 UNKNOWN, Release, GNU /usr/local/bin/wrapped-cc/g++ 15.2.0)",
+  "openroad_version_reported": "unknown",
+  "opensta": "3.2.0",
+  "platform": "asap7",
+  "corner": "TC",
+  "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "icarus": "Icarus Verilog version 12.0 (stable) ()"
+ },
+ "stimulus": {
+  "seed": 20261128,
+  "vcd_runs": {
+   "fwht_n64": "256 transforms back to back, 1792 clocks; the x pins hold the inputs of a transform for all its clocks",
+   "fwht_n256": "256 transforms back to back, 2304 clocks; the x pins hold the inputs of a transform for all its clocks",
+   "fwht_n1024": "64 transforms back to back, 704 clocks; the x pins hold the inputs of a transform for all its clocks"
+  },
+  "uniform": "MADE UP: inputs uniform random over the 16-bit range",
+  "gaussian": "SYNTHETIC, not from the model: Gaussian inputs with standard deviation 2000, rounded to integers (verify.gaussian)",
+  "gate_level_checks": "no VCD: the directed inputs of rtl/fwht/verify.py (impulses on 8 inputs, constants, alternating signs, extreme values) and 8 random transforms with cut-off transforms, idle clocks and x pins that change after the load",
+  "gate_level_simulation": "Icarus, routed netlist, ASAP7 cell models without delays: functional transitions only, no glitches",
+  "energy": "power x clock period x (log2(N) + 1) clocks per transform back to back (the load clock and the passes). Per input value: / N. Per add/subtract pair: / (N/2 x log2 N). Per add or subtract: / (N x log2 N), the count results/workload.json uses (addsub)"
+ },
+ "designs": {
+  "fwht_n64": {
+   "module": "fwht_n64",
+   "inputs": 64,
+   "input_bits": 16,
+   "output_bits": 22,
+   "passes": 6,
+   "signal_pins": 2435,
+   "add_subtract_pairs_in_hardware": 32,
+   "add_subtract_pairs_per_transform": 192,
+   "clocks_per_transform_back_to_back": 7,
+   "floorplan": {
+    "core_utilization_percent": 50,
+    "extra_config_lines": "",
+    "change_from_lane_config": "none",
+    "tried_before": []
+   },
+   "search": [
+    {
+     "clock_period_ps": 800.0,
+     "setup_slack_ps": 216.041,
+     "hold_slack_ps": 50.6787,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 583.9590000000001,
+     "cell_area_um2": 2167.0066,
+     "utilization": 0.565681,
+     "flow_seconds": 871.0
+    },
+    {
+     "clock_period_ps": 530.0,
+     "setup_slack_ps": 3.23552,
+     "hold_slack_ps": 5.27274,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 526.76448,
+     "cell_area_um2": 2241.75904,
+     "utilization": 0.585015,
+     "flow_seconds": 936.0
+    },
+    {
+     "clock_period_ps": 480.0,
+     "setup_slack_ps": -0.544342,
+     "hold_slack_ps": 6.37222,
+     "route_drc_violations": 0,
+     "closed": false,
+     "min_period_ps": 480.544342,
+     "cell_area_um2": 2312.7776400000002,
+     "utilization": 0.603382,
+     "flow_seconds": 915.0
+    },
+    {
+     "clock_period_ps": 490.0,
+     "setup_slack_ps": -13.7105,
+     "hold_slack_ps": 5.40469,
+     "route_drc_violations": 0,
+     "closed": false,
+     "min_period_ps": 503.7105,
+     "cell_area_um2": 2300.12236,
+     "utilization": 0.600109,
+     "flow_seconds": 912.0
+    },
+    {
+     "clock_period_ps": 510.0,
+     "setup_slack_ps": -0.0881517,
+     "hold_slack_ps": 5.05214,
+     "route_drc_violations": 0,
+     "closed": false,
+     "min_period_ps": 510.0881517,
+     "cell_area_um2": 2268.29482,
+     "utilization": 0.591878,
+     "flow_seconds": 915.0
+    }
+   ],
+   "config_mk": "export PLATFORM = asap7\nexport DESIGN_NAME = fwht_n64\nexport DESIGN_NICKNAME = fwht_n64_lanecfg_p800\nexport VERILOG_FILES = /work/rtl/fwht_n64.sv /work/rtl/fwht.sv\nexport SDC_FILE = /work/constraint.sdc\nexport CORNER = TC\nexport CORE_UTILIZATION = 50\nexport CORE_ASPECT_RATIO = 1\nexport CORE_MARGIN = 1\nexport PLACE_DENSITY = 0.6\n",
+   "place_and_route_seconds": 4549.0,
+   "clock_period_ps": 530.0,
+   "setup_slack_ps": 3.23552,
+   "hold_slack_ps": 5.27274,
+   "timing_closed": true,
+   "cell_area_um2": 2241.75904,
+   "sequential_area_um2": 411.739,
+   "combinational_area_um2": 1830.0200399999999,
+   "repair_buffer_area_um2": 308.688,
+   "area_by_class_um2": {
+    "fill_cell": 1604.53,
+    "tap_cell": 20.1787,
+    "clock_buffer": 51.7153,
+    "timing_repair_buffer": 308.688,
+    "inverter": 116.436,
+    "clock_inverter": 2.23074,
+    "sequential_cell": 411.739,
+    "multi_input_combinational_cell": 1350.95
+   },
+   "cells": 20018,
+   "sequential_cells": 1412,
+   "cells_by_class": {
+    "fill_cell": 21944,
+    "tap_cell": 692,
+    "clock_buffer": 145,
+    "timing_repair_buffer": 3582,
+    "inverter": 2662,
+    "clock_inverter": 21,
+    "sequential_cell": 1412,
+    "multi_input_combinational_cell": 12196
+   },
+   "cells_by_type": {
+    "AND2x2_ASAP7_75t_R": 435,
+    "AND3x1_ASAP7_75t_R": 741,
+    "AND4x1_ASAP7_75t_R": 152,
+    "AND5x1_ASAP7_75t_R": 29,
+    "AO211x2_ASAP7_75t_R": 13,
+    "AO21x1_ASAP7_75t_R": 1893,
+    "AO221x1_ASAP7_75t_R": 286,
+    "AO221x2_ASAP7_75t_R": 2,
+    "AO222x2_ASAP7_75t_R": 11,
+    "AO22x1_ASAP7_75t_R": 35,
+    "AO31x2_ASAP7_75t_R": 22,
+    "AO32x1_ASAP7_75t_R": 26,
+    "AOI211x1_ASAP7_75t_R": 29,
+    "AOI21x1_ASAP7_75t_R": 342,
+    "AOI221x1_ASAP7_75t_R": 8,
+    "AOI22x1_ASAP7_75t_R": 17,
+    "BUFx10_ASAP7_75t_R": 14,
+    "BUFx16f_ASAP7_75t_R": 9,
+    "BUFx24_ASAP7_75t_R": 101,
+    "BUFx2_ASAP7_75t_R": 649,
+    "BUFx3_ASAP7_75t_R": 2863,
+    "BUFx4f_ASAP7_75t_R": 19,
+    "BUFx6f_ASAP7_75t_R": 72,
+    "CKINVDCx6p67_ASAP7_75t_R": 1,
+    "DFFHQNx1_ASAP7_75t_R": 1412,
+    "FAx1_ASAP7_75t_R": 64,
+    "HAxp5_ASAP7_75t_R": 1663,
+    "INVx1_ASAP7_75t_R": 2662,
+    "INVx3_ASAP7_75t_R": 8,
+    "INVx5_ASAP7_75t_R": 7,
+    "INVx6_ASAP7_75t_R": 5,
+    "NAND2x1_ASAP7_75t_R": 438,
+    "NAND3x1_ASAP7_75t_R": 15,
+    "NOR2x1_ASAP7_75t_R": 141,
+    "NOR3x1_ASAP7_75t_R": 17,
+    "OA211x2_ASAP7_75t_R": 882,
+    "OA21x2_ASAP7_75t_R": 1977,
+    "OA221x2_ASAP7_75t_R": 2,
+    "OA222x2_ASAP7_75t_R": 42,
+    "OA22x2_ASAP7_75t_R": 18,
+    "OA31x2_ASAP7_75t_R": 91,
+    "OAI21x1_ASAP7_75t_R": 216,
+    "OAI22x1_ASAP7_75t_R": 9,
+    "OR2x2_ASAP7_75t_R": 368,
+    "OR3x1_ASAP7_75t_R": 967,
+    "OR4x1_ASAP7_75t_R": 144,
+    "OR5x1_ASAP7_75t_R": 43,
+    "XNOR2x1_ASAP7_75t_R": 2,
+    "XNOR2x2_ASAP7_75t_R": 784,
+    "XOR2x2_ASAP7_75t_R": 272
+   },
+   "core_area_um2": 3866.47,
+   "die_area_um2": 4134.36,
+   "utilization": 0.585015,
+   "pins": 2437,
+   "route_drc_violations": 0,
+   "flow_equivalence_check_passed": true,
+   "route_wirelength_um": 97852,
+   "synth_cell_area_um2": 1940.58,
+   "synth_cells": 17109,
+   "flow_seconds": 936.0,
+   "opensta": {
+    "setup_slack_ps": 3.2355229735936053,
+    "hold_slack_ps": 5.2727405985576645,
+    "min_period_ps": 526.76,
+    "fmax_mhz": 1898.38,
+    "critical_path": {
+     "from": "u_fwht.y[180]$_DFFE_PP_",
+     "to": "u_fwht.y[812]$_DFFE_PP_"
+    }
+   },
+   "power_vectorless_w": {
+    "sequential": 0.003997927,
+    "combinational": 0.008416004,
+    "clock": 0.003482869,
+    "total": 0.0158968,
+    "internal": 0.009798481,
+    "switching": 0.006096487,
+    "leakage": 1.83042e-06
+   },
+   "energy_vectorless": {
+    "per_transform_pj": 58.97712799999999,
+    "per_input_value_fj": 921.517625,
+    "per_add_subtract_pair_fj": 307.17254166666663,
+    "per_add_or_subtract_fj": 153.58627083333332
+   },
+   "stimuli": {
+    "uniform": {
+     "power_vcd_w": {
+      "sequential": 0.005208003,
+      "combinational": 0.01373487,
+      "clock": 0.003482869,
+      "total": 0.02242578,
+      "internal": 0.01289295,
+      "switching": 0.009531016,
+      "leakage": 1.808178e-06
+     },
+     "port_buffer_power_w": 0.00180804026294,
+     "energy_vcd": {
+      "per_transform_pj": 83.1996438,
+      "per_input_value_fj": 1299.994434375,
+      "per_add_subtract_pair_fj": 433.33147812500005,
+      "per_add_or_subtract_fj": 216.66573906250002
+     },
+     "energy_vcd_without_port_buffers": {
+      "per_transform_pj": 76.4918144244926,
+      "per_input_value_fj": 1195.184600382697,
+      "per_add_subtract_pair_fj": 398.3948667942323,
+      "per_add_or_subtract_fj": 199.19743339711616
+     },
+     "gate_level": {
+      "transforms": 256,
+      "clocks": 1792,
+      "mismatches": 0,
+      "vcd_pins": {
+       "vcd": 68262,
+       "unannotated": 2
+      }
+     }
+    },
+    "gaussian": {
+     "power_vcd_w": {
+      "sequential": 0.005194674,
+      "combinational": 0.01371826,
+      "clock": 0.003482869,
+      "total": 0.02239579,
+      "internal": 0.01287335,
+      "switching": 0.009520628,
+      "leakage": 1.807845e-06
+     },
+     "port_buffer_power_w": 0.00179683190948,
+     "energy_vcd": {
+      "per_transform_pj": 83.0883809,
+      "per_input_value_fj": 1298.2559515625,
+      "per_add_subtract_pair_fj": 432.75198385416667,
+      "per_add_or_subtract_fj": 216.37599192708333
+     },
+     "energy_vcd_without_port_buffers": {
+      "per_transform_pj": 76.42213451582919,
+      "per_input_value_fj": 1194.095851809831,
+      "per_add_subtract_pair_fj": 398.031950603277,
+      "per_add_or_subtract_fj": 199.0159753016385
+     },
+     "gate_level": {
+      "transforms": 256,
+      "clocks": 1792,
+      "mismatches": 0,
+      "vcd_pins": {
+       "vcd": 68262,
+       "unannotated": 2
+      }
+     }
+    }
+   },
+   "gate_level_checks": {
+    "transforms": 42,
+    "mismatches": 0,
+    "sections": [
+     {
+      "name": "an impulse of +1 at each input",
+      "transforms": 8,
+      "clocks": 56,
+      "mismatches": 0
+     },
+     {
+      "name": "an impulse of -32768 at each input",
+      "transforms": 8,
+      "clocks": 56,
+      "mismatches": 0
+     },
+     {
+      "name": "an impulse of +32767 at each input",
+      "transforms": 8,
+      "clocks": 56,
+      "mismatches": 0
+     },
+     {
+      "name": "constants, alternating signs and extreme values: all 0; all +1; all -1; +1 and -1 alternating; -1 and +1 alternating; all most negative (-32768); all most positive (+32767); -32768 and +32767 alternating; +32767 and -32768 alternating; -32768 where row N-1 of H is +1, +32767 elsewhere",
+      "transforms": 10,
+      "clocks": 70,
+      "mismatches": 0
+     },
+     {
+      "name": "uniform random, transforms cut off after 1, 2 and 6 clocks, idle clocks, x pins changing",
+      "transforms": 8,
+      "clocks": 45,
+      "mismatches": 0
+     }
+    ]
+   },
+   "gate_level": {
+    "transforms": 554,
+    "mismatches": 0
+   },
+   "measure_seconds": 158.4,
+   "relaxed_clock": {
+    "clock_period_ps": 800.0,
+    "setup_slack_ps": 216.041,
+    "hold_slack_ps": 50.6787,
+    "timing_closed": true,
+    "cell_area_um2": 2167.0066,
+    "sequential_area_um2": 411.739,
+    "combinational_area_um2": 1755.2676000000001,
+    "repair_buffer_area_um2": 233.367,
+    "area_by_class_um2": {
+     "fill_cell": 1679.28,
+     "tap_cell": 20.1787,
+     "clock_buffer": 51.1612,
+     "timing_repair_buffer": 233.367,
+     "inverter": 116.436,
+     "clock_inverter": 3.3534,
+     "sequential_cell": 411.739,
+     "multi_input_combinational_cell": 1350.95
+    },
+    "cells": 19083,
+    "sequential_cells": 1412,
+    "cells_by_class": {
+     "fill_cell": 22155,
+     "tap_cell": 692,
+     "clock_buffer": 139,
+     "timing_repair_buffer": 2643,
+     "inverter": 2662,
+     "clock_inverter": 31,
+     "sequential_cell": 1412,
+     "multi_input_combinational_cell": 12196
+    },
+    "cells_by_type": {
+     "AND2x2_ASAP7_75t_R": 435,
+     "AND3x1_ASAP7_75t_R": 741,
+     "AND4x1_ASAP7_75t_R": 152,
+     "AND5x1_ASAP7_75t_R": 29,
+     "AO211x2_ASAP7_75t_R": 13,
+     "AO21x1_ASAP7_75t_R": 1893,
+     "AO221x1_ASAP7_75t_R": 286,
+     "AO221x2_ASAP7_75t_R": 2,
+     "AO222x2_ASAP7_75t_R": 11,
+     "AO22x1_ASAP7_75t_R": 35,
+     "AO31x2_ASAP7_75t_R": 22,
+     "AO32x1_ASAP7_75t_R": 26,
+     "AOI211x1_ASAP7_75t_R": 29,
+     "AOI21x1_ASAP7_75t_R": 342,
+     "AOI221x1_ASAP7_75t_R": 8,
+     "AOI22x1_ASAP7_75t_R": 17,
+     "BUFx10_ASAP7_75t_R": 12,
+     "BUFx16f_ASAP7_75t_R": 9,
+     "BUFx24_ASAP7_75t_R": 102,
+     "BUFx2_ASAP7_75t_R": 9,
+     "BUFx3_ASAP7_75t_R": 2609,
+     "BUFx4f_ASAP7_75t_R": 10,
+     "BUFx6f_ASAP7_75t_R": 31,
+     "CKINVDCx5p33_ASAP7_75t_R": 2,
+     "DFFHQNx1_ASAP7_75t_R": 1412,
+     "FAx1_ASAP7_75t_R": 64,
+     "HAxp5_ASAP7_75t_R": 1663,
+     "INVx1_ASAP7_75t_R": 2662,
+     "INVx3_ASAP7_75t_R": 11,
+     "INVx5_ASAP7_75t_R": 15,
+     "INVx6_ASAP7_75t_R": 2,
+     "INVx8_ASAP7_75t_R": 1,
+     "NAND2x1_ASAP7_75t_R": 438,
+     "NAND3x1_ASAP7_75t_R": 15,
+     "NOR2x1_ASAP7_75t_R": 141,
+     "NOR3x1_ASAP7_75t_R": 17,
+     "OA211x2_ASAP7_75t_R": 882,
+     "OA21x2_ASAP7_75t_R": 1977,
+     "OA221x2_ASAP7_75t_R": 2,
+     "OA222x2_ASAP7_75t_R": 42,
+     "OA22x2_ASAP7_75t_R": 18,
+     "OA31x2_ASAP7_75t_R": 91,
+     "OAI21x1_ASAP7_75t_R": 216,
+     "OAI22x1_ASAP7_75t_R": 9,
+     "OR2x2_ASAP7_75t_R": 368,
+     "OR3x1_ASAP7_75t_R": 967,
+     "OR4x1_ASAP7_75t_R": 144,
+     "OR5x1_ASAP7_75t_R": 43,
+     "XNOR2x1_ASAP7_75t_R": 2,
+     "XNOR2x2_ASAP7_75t_R": 784,
+     "XOR2x2_ASAP7_75t_R": 272
+    },
+    "core_area_um2": 3866.47,
+    "die_area_um2": 4134.36,
+    "utilization": 0.565681,
+    "pins": 2437,
+    "route_drc_violations": 0,
+    "flow_equivalence_check_passed": true,
+    "route_wirelength_um": 96133,
+    "synth_cell_area_um2": 1940.58,
+    "synth_cells": 17109,
+    "flow_seconds": 871.0,
+    "opensta": {
+     "setup_slack_ps": 216.04101927147684,
+     "hold_slack_ps": 50.67865591889821,
+     "min_period_ps": 583.96,
+     "fmax_mhz": 1712.45,
+     "critical_path": {
+      "from": "u_fwht.y[271]$_DFFE_PP_",
+      "to": "u_fwht.y[857]$_DFFE_PP_"
+     }
+    },
+    "power_vectorless_w": {
+     "sequential": 0.002651799,
+     "combinational": 0.005401365,
+     "clock": 0.002320023,
+     "total": 0.01037321,
+     "internal": 0.006372332,
+     "switching": 0.003999128,
+     "leakage": 1.749147e-06
+    },
+    "energy_vectorless": {
+     "per_transform_pj": 58.08997600000001,
+     "per_input_value_fj": 907.6558750000002,
+     "per_add_subtract_pair_fj": 302.5519583333334,
+     "per_add_or_subtract_fj": 151.2759791666667
+    },
+    "stimuli": {
+     "uniform": {
+      "power_vcd_w": {
+       "sequential": 0.003458086,
+       "combinational": 0.008849059,
+       "clock": 0.002320023,
+       "total": 0.01462718,
+       "internal": 0.008378256,
+       "switching": 0.006247195,
+       "leakage": 1.726174e-06
+      },
+      "port_buffer_power_w": 0.00119525838485,
+      "energy_vcd": {
+       "per_transform_pj": 81.91220799999999,
+       "per_input_value_fj": 1279.87825,
+       "per_add_subtract_pair_fj": 426.6260833333333,
+       "per_add_or_subtract_fj": 213.31304166666666
+      },
+      "energy_vcd_without_port_buffers": {
+       "per_transform_pj": 75.21876104484,
+       "per_input_value_fj": 1175.293141325625,
+       "per_add_subtract_pair_fj": 391.76438044187495,
+       "per_add_or_subtract_fj": 195.88219022093747
+      },
+      "gate_level": {
+       "transforms": 256,
+       "clocks": 1792,
+       "mismatches": 0,
+       "vcd_pins": {
+        "vcd": 66392,
+        "unannotated": 2
+       }
+      }
+     },
+     "gaussian": {
+      "power_vcd_w": {
+       "sequential": 0.003449134,
+       "combinational": 0.008837065,
+       "clock": 0.002320023,
+       "total": 0.01460622,
+       "internal": 0.0083651,
+       "switching": 0.006239391,
+       "leakage": 1.725877e-06
+      },
+      "port_buffer_power_w": 0.00118779206246,
+      "energy_vcd": {
+       "per_transform_pj": 81.79483199999999,
+       "per_input_value_fj": 1278.0442499999997,
+       "per_add_subtract_pair_fj": 426.0147499999999,
+       "per_add_or_subtract_fj": 213.00737499999994
+      },
+      "energy_vcd_without_port_buffers": {
+       "per_transform_pj": 75.143196450224,
+       "per_input_value_fj": 1174.11244453475,
+       "per_add_subtract_pair_fj": 391.37081484491665,
+       "per_add_or_subtract_fj": 195.68540742245833
+      },
+      "gate_level": {
+       "transforms": 256,
+       "clocks": 1792,
+       "mismatches": 0,
+       "vcd_pins": {
+        "vcd": 66392,
+        "unannotated": 2
+       }
+      }
+     }
+    },
+    "gate_level_checks": {
+     "transforms": 42,
+     "mismatches": 0,
+     "sections": [
+      {
+       "name": "an impulse of +1 at each input",
+       "transforms": 8,
+       "clocks": 56,
+       "mismatches": 0
+      },
+      {
+       "name": "an impulse of -32768 at each input",
+       "transforms": 8,
+       "clocks": 56,
+       "mismatches": 0
+      },
+      {
+       "name": "an impulse of +32767 at each input",
+       "transforms": 8,
+       "clocks": 56,
+       "mismatches": 0
+      },
+      {
+       "name": "constants, alternating signs and extreme values: all 0; all +1; all -1; +1 and -1 alternating; -1 and +1 alternating; all most negative (-32768); all most positive (+32767); -32768 and +32767 alternating; +32767 and -32768 alternating; -32768 where row N-1 of H is +1, +32767 elsewhere",
+       "transforms": 10,
+       "clocks": 70,
+       "mismatches": 0
+      },
+      {
+       "name": "uniform random, transforms cut off after 1, 2 and 6 clocks, idle clocks, x pins changing",
+       "transforms": 8,
+       "clocks": 45,
+       "mismatches": 0
+      }
+     ]
+    },
+    "gate_level": {
+     "transforms": 554,
+     "mismatches": 0
+    },
+    "measure_seconds": 154.3
+   }
+  },
+  "fwht_n256": {
+   "module": "fwht_n256",
+   "inputs": 256,
+   "input_bits": 16,
+   "output_bits": 24,
+   "passes": 8,
+   "signal_pins": 10243,
+   "add_subtract_pairs_in_hardware": 128,
+   "add_subtract_pairs_per_transform": 1024,
+   "clocks_per_transform_back_to_back": 9,
+   "floorplan": {
+    "core_utilization_percent": 30,
+    "extra_config_lines": "export IO_PLACER_H = M4 M6\nexport IO_PLACER_V = M5 M7\n",
+    "change_from_lane_config": "CORE_UTILIZATION = 30 instead of 50; added lines: export IO_PLACER_H = M4 M6; export IO_PLACER_V = M5 M7; every other line of config.mk and the SDC are the lane's",
+    "tried_before": [
+     {
+      "tag": "fwht_n256_lanecfg_p1000",
+      "core_utilization_percent": 50,
+      "extra_config_lines": "",
+      "clock_period_ps": 1000.0,
+      "cores": 2,
+      "result": "[ERROR PPL-0024] Number of IO pins (10243) exceeds maximum number of available positions (5208). Increase the die perimeter from 505.97um to 983.33um.",
+      "config_mk": "export PLATFORM = asap7\nexport DESIGN_NAME = fwht_n256\nexport DESIGN_NICKNAME = fwht_n256_lanecfg_p1000\nexport VERILOG_FILES = /work/rtl/fwht_n256.sv /work/rtl/fwht.sv\nexport SDC_FILE = /work/constraint.sdc\nexport CORNER = TC\nexport CORE_UTILIZATION = 50\nexport CORE_ASPECT_RATIO = 1\nexport CORE_MARGIN = 1\nexport PLACE_DENSITY = 0.6\n"
+     },
+     {
+      "tag": "fwht_n256_u12_p1000",
+      "core_utilization_percent": 12,
+      "extra_config_lines": "",
+      "clock_period_ps": 1000.0,
+      "cores": 1,
+      "result": "no ERROR line, the process ended: make[1]: *** [Makefile:636: do-5_2_route] Error 247; Elapsed time: 26:10.76[h:]min:sec. CPU time: user 1509.48 sys 15.82 (97%). Peak memory: 15743324KB.; last stage log: 5_2_route",
+      "note": "killed by the kernel's out-of-memory killer in detailed routing, twice (dmesg): first with NUM_CORES = 2 beside an N = 64 run (anon-rss 13,744,432 kB), then alone with NUM_CORES = 1 (anon-rss 15,742,900 kB); the result line is from the second run. See MEMORY_NOTE.",
+      "config_mk": "export PLATFORM = asap7\nexport DESIGN_NAME = fwht_n256\nexport DESIGN_NICKNAME = fwht_n256_u12_p1000\nexport VERILOG_FILES = /work/rtl/fwht_n256.sv /work/rtl/fwht.sv\nexport SDC_FILE = /work/constraint.sdc\nexport CORNER = TC\nexport CORE_UTILIZATION = 12\nexport CORE_ASPECT_RATIO = 1\nexport CORE_MARGIN = 1\nexport PLACE_DENSITY = 0.6\n"
+     }
+    ]
+   },
+   "search": [
+    {
+     "clock_period_ps": 1000.0,
+     "setup_slack_ps": 216.441,
+     "hold_slack_ps": 22.7035,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 783.559,
+     "cell_area_um2": 8856.5725,
+     "utilization": 0.347111,
+     "flow_seconds": 4410.0
+    },
+    {
+     "clock_period_ps": 720.0,
+     "setup_slack_ps": -4.77135,
+     "hold_slack_ps": 17.6304,
+     "route_drc_violations": 0,
+     "closed": false,
+     "min_period_ps": 724.77135,
+     "cell_area_um2": 9723.8564,
+     "utilization": 0.380773,
+     "flow_seconds": 4552.0
+    },
+    {
+     "clock_period_ps": 740.0,
+     "setup_slack_ps": 43.963,
+     "hold_slack_ps": 23.6929,
+     "route_drc_violations": 0,
+     "closed": true,
+     "min_period_ps": 696.037,
+     "cell_area_um2": 9667.7369,
+     "utilization": 0.378595,
+     "flow_seconds": 4957.0
+    }
+   ],
+   "config_mk": "export PLATFORM = asap7\nexport DESIGN_NAME = fwht_n256\nexport DESIGN_NICKNAME = fwht_n256_u30_pin4_p1000\nexport VERILOG_FILES = /work/rtl/fwht_n256.sv /work/rtl/fwht.sv\nexport SDC_FILE = /work/constraint.sdc\nexport CORNER = TC\nexport CORE_UTILIZATION = 30\nexport CORE_ASPECT_RATIO = 1\nexport CORE_MARGIN = 1\nexport PLACE_DENSITY = 0.6\nexport IO_PLACER_H = M4 M6\nexport IO_PLACER_V = M5 M7\n",
+   "place_and_route_seconds": 13919.0,
+   "clock_period_ps": 740.0,
+   "setup_slack_ps": 43.963,
+   "hold_slack_ps": 23.6929,
+   "timing_closed": true,
+   "cell_area_um2": 9667.7369,
+   "sequential_area_um2": 1793.05,
+   "combinational_area_um2": 7874.6869,
+   "repair_buffer_area_um2": 1858.99,
+   "area_by_class_um2": {
+    "fill_cell": 16010.5,
+    "tap_cell": 86.7802,
+    "clock_buffer": 222.753,
+    "timing_repair_buffer": 1858.99,
+    "inverter": 435.825,
+    "clock_inverter": 28.3289,
+    "sequential_cell": 1793.05,
+    "multi_input_combinational_cell": 5328.79
+   },
+   "cells": 86315,
+   "sequential_cells": 6149,
+   "cells_by_class": {
+    "fill_cell": 118928,
+    "tap_cell": 2976,
+    "clock_buffer": 586,
+    "timing_repair_buffer": 23037,
+    "inverter": 9964,
+    "clock_inverter": 176,
+    "sequential_cell": 6149,
+    "multi_input_combinational_cell": 46403
+   },
+   "cells_by_type": {
+    "AND2x2_ASAP7_75t_R": 2228,
+    "AND3x1_ASAP7_75t_R": 2105,
+    "AND4x1_ASAP7_75t_R": 239,
+    "AND5x1_ASAP7_75t_R": 111,
+    "AO211x2_ASAP7_75t_R": 50,
+    "AO21x1_ASAP7_75t_R": 6641,
+    "AO221x1_ASAP7_75t_R": 2465,
+    "AO221x2_ASAP7_75t_R": 1,
+    "AO222x2_ASAP7_75t_R": 24,
+    "AO22x1_ASAP7_75t_R": 229,
+    "AO22x2_ASAP7_75t_R": 1,
+    "AO31x2_ASAP7_75t_R": 66,
+    "AO32x1_ASAP7_75t_R": 166,
+    "AOI211x1_ASAP7_75t_R": 82,
+    "AOI21x1_ASAP7_75t_R": 2312,
+    "AOI221x1_ASAP7_75t_R": 59,
+    "AOI22x1_ASAP7_75t_R": 109,
+    "BUFx10_ASAP7_75t_R": 66,
+    "BUFx24_ASAP7_75t_R": 472,
+    "BUFx2_ASAP7_75t_R": 11705,
+    "BUFx3_ASAP7_75t_R": 11140,
+    "BUFx4f_ASAP7_75t_R": 35,
+    "BUFx6f_ASAP7_75t_R": 204,
+    "BUFx8_ASAP7_75t_R": 1,
+    "CKINVDCx10_ASAP7_75t_R": 3,
+    "CKINVDCx11_ASAP7_75t_R": 2,
+    "CKINVDCx12_ASAP7_75t_R": 4,
+    "CKINVDCx16_ASAP7_75t_R": 4,
+    "CKINVDCx5p33_ASAP7_75t_R": 15,
+    "CKINVDCx6p67_ASAP7_75t_R": 13,
+    "CKINVDCx8_ASAP7_75t_R": 2,
+    "CKINVDCx9p33_ASAP7_75t_R": 2,
+    "DFFHQNx1_ASAP7_75t_R": 6149,
+    "FAx1_ASAP7_75t_R": 256,
+    "HAxp5_ASAP7_75t_R": 7555,
+    "INVx13_ASAP7_75t_R": 1,
+    "INVx1_ASAP7_75t_R": 9964,
+    "INVx3_ASAP7_75t_R": 60,
+    "INVx5_ASAP7_75t_R": 38,
+    "INVx6_ASAP7_75t_R": 24,
+    "INVx8_ASAP7_75t_R": 8,
+    "NAND2x1_ASAP7_75t_R": 3853,
+    "NAND3x1_ASAP7_75t_R": 19,
+    "NOR2x1_ASAP7_75t_R": 287,
+    "NOR3x1_ASAP7_75t_R": 4,
+    "OA211x2_ASAP7_75t_R": 3560,
+    "OA21x2_ASAP7_75t_R": 5341,
+    "OA222x2_ASAP7_75t_R": 77,
+    "OA22x2_ASAP7_75t_R": 175,
+    "OA31x2_ASAP7_75t_R": 164,
+    "OA33x2_ASAP7_75t_R": 8,
+    "OAI21x1_ASAP7_75t_R": 770,
+    "OAI22x1_ASAP7_75t_R": 3,
+    "OR2x2_ASAP7_75t_R": 888,
+    "OR3x1_ASAP7_75t_R": 1051,
+    "OR4x1_ASAP7_75t_R": 140,
+    "OR5x1_ASAP7_75t_R": 31,
+    "XNOR2x1_ASAP7_75t_R": 12,
+    "XNOR2x2_ASAP7_75t_R": 4167,
+    "XOR2x1_ASAP7_75t_R": 1,
+    "XOR2x2_ASAP7_75t_R": 1153
+   },
+   "core_area_um2": 25765,
+   "die_area_um2": 26477.5,
+   "utilization": 0.378595,
+   "pins": 10245,
+   "route_drc_violations": 0,
+   "flow_equivalence_check_passed": true,
+   "route_wirelength_um": 706343,
+   "synth_cell_area_um2": 7749.26,
+   "synth_cells": 65142,
+   "flow_seconds": 4957.0,
+   "opensta": {
+    "setup_slack_ps": 43.96300008283305,
+    "hold_slack_ps": 23.692908840714654,
+    "min_period_ps": 680.1,
+    "fmax_mhz": 1470.38,
+    "critical_path": {
+     "from": "u_fwht.y[717]$_DFFE_PP_",
+     "to": "y[717]"
+    }
+   },
+   "power_vectorless_w": {
+    "sequential": 0.01306306,
+    "combinational": 0.03081744,
+    "clock": 0.01137803,
+    "total": 0.05525811,
+    "internal": 0.03099134,
+    "switching": 0.02425906,
+    "leakage": 7.706443e-06
+   },
+   "energy_vectorless": {
+    "per_transform_pj": 368.0190126,
+    "per_input_value_fj": 1437.57426796875,
+    "per_add_subtract_pair_fj": 359.3935669921875,
+    "per_add_or_subtract_fj": 179.69678349609376
+   },
+   "stimuli": {
+    "uniform": {
+     "power_vcd_w": {
+      "sequential": 0.0168495,
+      "combinational": 0.04705089,
+      "clock": 0.01137803,
+      "total": 0.07527837,
+      "internal": 0.03930623,
+      "switching": 0.03596433,
+      "leakage": 7.805578e-06
+     },
+     "port_buffer_power_w": 0.00906726754128,
+     "energy_vcd": {
+      "per_transform_pj": 501.35394419999994,
+      "per_input_value_fj": 1958.4138445312499,
+      "per_add_subtract_pair_fj": 489.60346113281247,
+      "per_add_or_subtract_fj": 244.80173056640623
+     },
+     "energy_vcd_without_port_buffers": {
+      "per_transform_pj": 440.9659423750752,
+      "per_input_value_fj": 1722.5232124026375,
+      "per_add_subtract_pair_fj": 430.63080310065936,
+      "per_add_or_subtract_fj": 215.31540155032968
+     },
+     "gate_level": {
+      "transforms": 256,
+      "clocks": 2304,
+      "mismatches": 0,
+      "vcd_pins": {
+       "vcd": 280306,
+       "unannotated": 2
+      }
+     }
+    },
+    "gaussian": {
+     "power_vcd_w": {
+      "sequential": 0.01686878,
+      "combinational": 0.04719207,
+      "clock": 0.01137803,
+      "total": 0.07543869,
+      "internal": 0.03937506,
+      "switching": 0.03605583,
+      "leakage": 7.801449e-06
+     },
+     "port_buffer_power_w": 0.00909202350447,
+     "energy_vcd": {
+      "per_transform_pj": 502.42167539999997,
+      "per_input_value_fj": 1962.5846695312498,
+      "per_add_subtract_pair_fj": 490.64616738281245,
+      "per_add_or_subtract_fj": 245.32308369140623
+     },
+     "energy_vcd_without_port_buffers": {
+      "per_transform_pj": 441.8687988602298,
+      "per_input_value_fj": 1726.0499955477726,
+      "per_add_subtract_pair_fj": 431.51249888694315,
+      "per_add_or_subtract_fj": 215.75624944347157
+     },
+     "gate_level": {
+      "transforms": 256,
+      "clocks": 2304,
+      "mismatches": 0,
+      "vcd_pins": {
+       "vcd": 280306,
+       "unannotated": 2
+      }
+     }
+    }
+   },
+   "gate_level_checks": {
+    "transforms": 42,
+    "mismatches": 0,
+    "sections": [
+     {
+      "name": "an impulse of +1 at each input",
+      "transforms": 8,
+      "clocks": 72,
+      "mismatches": 0
+     },
+     {
+      "name": "an impulse of -32768 at each input",
+      "transforms": 8,
+      "clocks": 72,
+      "mismatches": 0
+     },
+     {
+      "name": "an impulse of +32767 at each input",
+      "transforms": 8,
+      "clocks": 72,
+      "mismatches": 0
+     },
+     {
+      "name": "constants, alternating signs and extreme values: all 0; all +1; all -1; +1 and -1 alternating; -1 and +1 alternating; all most negative (-32768); all most positive (+32767); -32768 and +32767 alternating; +32767 and -32768 alternating; -32768 where row N-1 of H is +1, +32767 elsewhere",
+      "transforms": 10,
+      "clocks": 90,
+      "mismatches": 0
+     },
+     {
+      "name": "uniform random, transforms cut off after 1, 2 and 8 clocks, idle clocks, x pins changing",
+      "transforms": 8,
+      "clocks": 57,
+      "mismatches": 0
+     }
+    ]
+   },
+   "gate_level": {
+    "transforms": 554,
+    "mismatches": 0
+   },
+   "measure_seconds": 2149.7,
+   "relaxed_clock": {
+    "clock_period_ps": 1000.0,
+    "setup_slack_ps": 216.441,
+    "hold_slack_ps": 22.7035,
+    "timing_closed": true,
+    "cell_area_um2": 8856.5725,
+    "sequential_area_um2": 1793.05,
+    "combinational_area_um2": 7063.5225,
+    "repair_buffer_area_um2": 1051.31,
+    "area_by_class_um2": {
+     "fill_cell": 16821.7,
+     "tap_cell": 86.7802,
+     "clock_buffer": 220.435,
+     "timing_repair_buffer": 1051.31,
+     "inverter": 435.825,
+     "clock_inverter": 27.1625,
+     "sequential_cell": 1793.05,
+     "multi_input_combinational_cell": 5328.79
+    },
+    "cells": 75320,
+    "sequential_cells": 6149,
+    "cells_by_class": {
+     "fill_cell": 118978,
+     "tap_cell": 2976,
+     "clock_buffer": 586,
+     "timing_repair_buffer": 12050,
+     "inverter": 9964,
+     "clock_inverter": 168,
+     "sequential_cell": 6149,
+     "multi_input_combinational_cell": 46403
+    },
+    "cells_by_type": {
+     "AND2x2_ASAP7_75t_R": 2228,
+     "AND3x1_ASAP7_75t_R": 2105,
+     "AND4x1_ASAP7_75t_R": 239,
+     "AND5x1_ASAP7_75t_R": 111,
+     "AO211x2_ASAP7_75t_R": 50,
+     "AO21x1_ASAP7_75t_R": 6641,
+     "AO221x1_ASAP7_75t_R": 2465,
+     "AO221x2_ASAP7_75t_R": 1,
+     "AO222x2_ASAP7_75t_R": 24,
+     "AO22x1_ASAP7_75t_R": 229,
+     "AO22x2_ASAP7_75t_R": 1,
+     "AO31x2_ASAP7_75t_R": 66,
+     "AO32x1_ASAP7_75t_R": 166,
+     "AOI211x1_ASAP7_75t_R": 82,
+     "AOI21x1_ASAP7_75t_R": 2312,
+     "AOI221x1_ASAP7_75t_R": 59,
+     "AOI22x1_ASAP7_75t_R": 109,
+     "BUFx10_ASAP7_75t_R": 54,
+     "BUFx16f_ASAP7_75t_R": 1,
+     "BUFx24_ASAP7_75t_R": 468,
+     "BUFx2_ASAP7_75t_R": 939,
+     "BUFx3_ASAP7_75t_R": 10986,
+     "BUFx4f_ASAP7_75t_R": 43,
+     "BUFx6f_ASAP7_75t_R": 144,
+     "BUFx8_ASAP7_75t_R": 1,
+     "CKINVDCx10_ASAP7_75t_R": 1,
+     "CKINVDCx11_ASAP7_75t_R": 1,
+     "CKINVDCx12_ASAP7_75t_R": 4,
+     "CKINVDCx16_ASAP7_75t_R": 2,
+     "CKINVDCx20_ASAP7_75t_R": 2,
+     "CKINVDCx5p33_ASAP7_75t_R": 20,
+     "CKINVDCx6p67_ASAP7_75t_R": 8,
+     "CKINVDCx8_ASAP7_75t_R": 4,
+     "CKINVDCx9p33_ASAP7_75t_R": 2,
+     "DFFHQNx1_ASAP7_75t_R": 6149,
+     "FAx1_ASAP7_75t_R": 256,
+     "HAxp5_ASAP7_75t_R": 7555,
+     "INVx13_ASAP7_75t_R": 2,
+     "INVx1_ASAP7_75t_R": 9964,
+     "INVx3_ASAP7_75t_R": 60,
+     "INVx5_ASAP7_75t_R": 39,
+     "INVx6_ASAP7_75t_R": 18,
+     "INVx8_ASAP7_75t_R": 5,
+     "NAND2x1_ASAP7_75t_R": 3853,
+     "NAND3x1_ASAP7_75t_R": 19,
+     "NOR2x1_ASAP7_75t_R": 287,
+     "NOR3x1_ASAP7_75t_R": 4,
+     "OA211x2_ASAP7_75t_R": 3560,
+     "OA21x2_ASAP7_75t_R": 5341,
+     "OA222x2_ASAP7_75t_R": 77,
+     "OA22x2_ASAP7_75t_R": 175,
+     "OA31x2_ASAP7_75t_R": 164,
+     "OA33x2_ASAP7_75t_R": 8,
+     "OAI21x1_ASAP7_75t_R": 770,
+     "OAI22x1_ASAP7_75t_R": 3,
+     "OR2x2_ASAP7_75t_R": 888,
+     "OR3x1_ASAP7_75t_R": 1051,
+     "OR4x1_ASAP7_75t_R": 140,
+     "OR5x1_ASAP7_75t_R": 31,
+     "XNOR2x1_ASAP7_75t_R": 12,
+     "XNOR2x2_ASAP7_75t_R": 4167,
+     "XOR2x1_ASAP7_75t_R": 1,
+     "XOR2x2_ASAP7_75t_R": 1153
+    },
+    "core_area_um2": 25765,
+    "die_area_um2": 26477.5,
+    "utilization": 0.347111,
+    "pins": 10245,
+    "route_drc_violations": 0,
+    "flow_equivalence_check_passed": true,
+    "route_wirelength_um": 694175,
+    "synth_cell_area_um2": 7749.26,
+    "synth_cells": 65142,
+    "flow_seconds": 4410.0,
+    "opensta": {
+     "setup_slack_ps": 216.4409771176962,
+     "hold_slack_ps": 22.70345032163942,
+     "min_period_ps": 783.56,
+     "fmax_mhz": 1276.23,
+     "critical_path": {
+      "from": "u_fwht.left[1]$_SDFFE_PP0P_",
+      "to": "u_fwht.y[2002]$_DFFE_PP_"
+     }
+    },
+    "power_vectorless_w": {
+     "sequential": 0.009674699,
+     "combinational": 0.02172374,
+     "clock": 0.008309808,
+     "total": 0.03970797,
+     "internal": 0.02214428,
+     "switching": 0.0175568,
+     "leakage": 6.899371e-06
+    },
+    "energy_vectorless": {
+     "per_transform_pj": 357.37173,
+     "per_input_value_fj": 1395.9833203125002,
+     "per_add_subtract_pair_fj": 348.99583007812504,
+     "per_add_or_subtract_fj": 174.49791503906252
+    },
+    "stimuli": {
+     "uniform": {
+      "power_vcd_w": {
+       "sequential": 0.01248005,
+       "combinational": 0.03348505,
+       "clock": 0.008309808,
+       "total": 0.0542749,
+       "internal": 0.02813172,
+       "switching": 0.02613626,
+       "leakage": 6.923216e-06
+      },
+      "port_buffer_power_w": 0.00660768025187,
+      "energy_vcd": {
+       "per_transform_pj": 488.4741,
+       "per_input_value_fj": 1908.1019531250001,
+       "per_add_subtract_pair_fj": 477.02548828125003,
+       "per_add_or_subtract_fj": 238.51274414062502
+      },
+      "energy_vcd_without_port_buffers": {
+       "per_transform_pj": 429.00497773317,
+       "per_input_value_fj": 1675.8006942701952,
+       "per_add_subtract_pair_fj": 418.9501735675488,
+       "per_add_or_subtract_fj": 209.4750867837744
+      },
+      "gate_level": {
+       "transforms": 256,
+       "clocks": 2304,
+       "mismatches": 0,
+       "vcd_pins": {
+        "vcd": 258316,
+        "unannotated": 2
+       }
+      }
+     },
+     "gaussian": {
+      "power_vcd_w": {
+       "sequential": 0.0124943,
+       "combinational": 0.03359151,
+       "clock": 0.008309808,
+       "total": 0.0543956,
+       "internal": 0.02818286,
+       "switching": 0.02620582,
+       "leakage": 6.918978e-06
+      },
+      "port_buffer_power_w": 0.00662520889673,
+      "energy_vcd": {
+       "per_transform_pj": 489.5604,
+       "per_input_value_fj": 1912.3453125,
+       "per_add_subtract_pair_fj": 478.086328125,
+       "per_add_or_subtract_fj": 239.0431640625
+      },
+      "energy_vcd_without_port_buffers": {
+       "per_transform_pj": 429.93351992943,
+       "per_input_value_fj": 1679.427812224336,
+       "per_add_subtract_pair_fj": 419.856953056084,
+       "per_add_or_subtract_fj": 209.928476528042
+      },
+      "gate_level": {
+       "transforms": 256,
+       "clocks": 2304,
+       "mismatches": 0,
+       "vcd_pins": {
+        "vcd": 258316,
+        "unannotated": 2
+       }
+      }
+     }
+    },
+    "gate_level_checks": {
+     "transforms": 42,
+     "mismatches": 0,
+     "sections": [
+      {
+       "name": "an impulse of +1 at each input",
+       "transforms": 8,
+       "clocks": 72,
+       "mismatches": 0
+      },
+      {
+       "name": "an impulse of -32768 at each input",
+       "transforms": 8,
+       "clocks": 72,
+       "mismatches": 0
+      },
+      {
+       "name": "an impulse of +32767 at each input",
+       "transforms": 8,
+       "clocks": 72,
+       "mismatches": 0
+      },
+      {
+       "name": "constants, alternating signs and extreme values: all 0; all +1; all -1; +1 and -1 alternating; -1 and +1 alternating; all most negative (-32768); all most positive (+32767); -32768 and +32767 alternating; +32767 and -32768 alternating; -32768 where row N-1 of H is +1, +32767 elsewhere",
+       "transforms": 10,
+       "clocks": 90,
+       "mismatches": 0
+      },
+      {
+       "name": "uniform random, transforms cut off after 1, 2 and 8 clocks, idle clocks, x pins changing",
+       "transforms": 8,
+       "clocks": 57,
+       "mismatches": 0
+      }
+     ]
+    },
+    "gate_level": {
+     "transforms": 554,
+     "mismatches": 0
+    },
+    "measure_seconds": 1964.3
+   }
+  },
+  "fwht_n1024": {
+   "module": "fwht_n1024",
+   "inputs": 1024,
+   "input_bits": 16,
+   "output_bits": 26,
+   "passes": 10,
+   "signal_pins": 43011,
+   "add_subtract_pairs_in_hardware": 512,
+   "add_subtract_pairs_per_transform": 5120,
+   "clocks_per_transform_back_to_back": 11,
+   "floorplan": {
+    "core_utilization_percent": 8,
+    "extra_config_lines": "export IO_PLACER_H = M4 M6\nexport IO_PLACER_V = M5 M7\n",
+    "change_from_lane_config": "CORE_UTILIZATION = 8 instead of 50; added lines: export IO_PLACER_H = M4 M6; export IO_PLACER_V = M5 M7; every other line of config.mk and the SDC are the lane's",
+    "tried_before": [
+     {
+      "tag": "fwht_n1024_lanecfg_p1200",
+      "core_utilization_percent": 50,
+      "extra_config_lines": "",
+      "clock_period_ps": 1200.0,
+      "cores": 2,
+      "result": "[ERROR PPL-0024] Number of IO pins (43011) exceeds maximum number of available positions (10892). Increase the die perimeter from 1051.79um to 4129.06um.",
+      "config_mk": "export PLATFORM = asap7\nexport DESIGN_NAME = fwht_n1024\nexport DESIGN_NICKNAME = fwht_n1024_lanecfg_p1200\nexport VERILOG_FILES = /work/rtl/fwht_n1024.sv /work/rtl/fwht.sv\nexport SDC_FILE = /work/constraint.sdc\nexport CORNER = TC\nexport CORE_UTILIZATION = 50\nexport CORE_ASPECT_RATIO = 1\nexport CORE_MARGIN = 1\nexport PLACE_DENSITY = 0.6\n"
+     }
+    ]
+   },
+   "search": [
+    {
+     "clock_period_ps": 1200.0,
+     "failed": "stopped by the time limit: stopped after 3601 s (limit 3600 s); last stage log: 3_4_place_resized.tmp; last log line: Report metrics stage 3, resizer...",
+     "last_stage_log": "3_4_place_resized.tmp"
+    }
+   ],
+   "config_mk": "export PLATFORM = asap7\nexport DESIGN_NAME = fwht_n1024\nexport DESIGN_NICKNAME = fwht_n1024_u8_pin4_p1200\nexport VERILOG_FILES = /work/rtl/fwht_n1024.sv /work/rtl/fwht.sv\nexport SDC_FILE = /work/constraint.sdc\nexport CORNER = TC\nexport CORE_UTILIZATION = 8\nexport CORE_ASPECT_RATIO = 1\nexport CORE_MARGIN = 1\nexport PLACE_DENSITY = 0.6\nexport IO_PLACER_H = M4 M6\nexport IO_PLACER_V = M5 M7\n",
+   "place_and_route_seconds": 0,
+   "failed": "not routed: stopped by the time limit: stopped after 3601 s (limit 3600 s); last stage log: 3_4_place_resized.tmp; last log line: Report metrics stage 3, resizer..."
+  }
+ },
+ "place_and_route_seconds_total": 18468.0,
+ "this_call_seconds": 1.5
+}

@@ -57,3 +57,32 @@ def test_committed_verification_has_no_mismatch():
         var = v["variants"][D.name(n)]
         assert var["random_vectors"] >= least and var["verilator_mismatches"] == 0 and var["icarus_mismatches"] == 0, n
         assert var["output_range_reached"][0] == var["output_range_of_the_port"][0] == -n * 32768, n
+
+
+def test_committed_layout_is_closed_and_bit_exact():
+    f = json.loads((ROOT / "results" / "fwht.json").read_text())
+    assert "post-route, open predictive kit; no silicon" in f["evidence"]
+    assert "SYNTHETIC" in f["stimulus"]["gaussian"]
+    for word in ("floating point", "sign flip", "permutation", "1/sqrt(N)"):
+        assert word in f["not_in_this_unit"], word
+    assert set(f["designs"]) == {D.name(n) for n in D.SIZES}
+    for n in (64, 256):                                 # these two must be routed and measured
+        assert "failed" not in f["designs"][D.name(n)], n
+    for n in D.SIZES:
+        d = f["designs"][D.name(n)]
+        assert d["signal_pins"] == n * 16 + n * ref.width(n) + 3 and d["add_subtract_pairs_per_transform"] == D.pairs(n), n
+        tried = d["floorplan"]["tried_before"]           # a changed floorplan comes after a failed lane-config attempt
+        assert d["floorplan"]["change_from_lane_config"] == "none" or (tried and tried[0]["core_utilization_percent"] == 50
+                                                                       and tried[0]["extra_config_lines"] == ""), n
+        if "failed" in d:                               # a size that did not finish says why, run by run
+            assert d["search"] and all("failed" in r or not r["closed"] for r in d["search"]), n
+            continue
+        assert d["timing_closed"] and d["setup_slack_ps"] >= 0 and d["hold_slack_ps"] >= 0 and d["route_drc_violations"] == 0, n
+        assert d["clock_period_ps"] == min(r["clock_period_ps"] for r in d["search"] if r.get("closed")), n
+        assert d["gate_level"]["transforms"] > 0 and d["gate_level"]["mismatches"] == 0, n
+        assert set(d["stimuli"]) == {"uniform", "gaussian"}, n
+        for kind, s in d["stimuli"].items():
+            e = s["energy_vcd"]
+            assert s["gate_level"]["mismatches"] == 0 and s["gate_level"]["clocks"] == s["gate_level"]["transforms"] * D.clocks(n)
+            assert abs(e["per_transform_pj"] - s["power_vcd_w"]["total"] * d["clock_period_ps"] * D.clocks(n)) < 1e-9
+            assert abs(e["per_add_subtract_pair_fj"] * D.pairs(n) - e["per_transform_pj"] * 1e3) < 1e-6, (n, kind)
