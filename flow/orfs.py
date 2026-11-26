@@ -52,12 +52,18 @@ def docker_ok() -> bool:
         return False
 
 
-def in_container(work: pathlib.Path, script: str, timeout: int = 14400) -> subprocess.CompletedProcess:
-    """Run a shell script in the ORFS image with `work` mounted at /work."""
-    return subprocess.run(
-        ["docker", "run", "--rm", "-v", f"{work}:/work", IMAGE, "bash", "-lc",
-         "cd /OpenROAD-flow-scripts && source ./env.sh >/dev/null 2>&1; " + script],
-        capture_output=True, text=True, timeout=timeout)
+def in_container(work: pathlib.Path, script: str, timeout: int = 14400, name: str | None = None) -> subprocess.CompletedProcess:
+    """Run a shell script in the ORFS image with `work` mounted at /work. A container with a `name`
+    is killed when the timeout passes; without a name only the wait for it ends."""
+    try:
+        return subprocess.run(
+            ["docker", "run", "--rm", *(["--name", name] if name else []), "-v", f"{work}:/work", IMAGE, "bash", "-lc",
+             "cd /OpenROAD-flow-scripts && source ./env.sh >/dev/null 2>&1; " + script],
+            capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        if name:
+            subprocess.run(["docker", "kill", name], capture_output=True)
+        raise
 
 
 def stage_dir(tag: str, kind: str) -> pathlib.Path:
@@ -66,16 +72,18 @@ def stage_dir(tag: str, kind: str) -> pathlib.Path:
 
 
 def run_flow(tag: str, top: str, sources: list, period_ps: float, cores: int = 2, util: int = 50,
-             density: float = 0.60) -> pathlib.Path:
+             density: float = 0.60, extra: str = "", timeout: int | None = None) -> pathlib.Path:
     """Synthesis, floorplan, placement, clock tree, routing and the final report of one design.
-    Returns the work directory; raises if the flow did not finish."""
+    Returns the work directory; raises if the flow did not finish. `extra` is appended to config.mk
+    (nothing by default). With a `timeout` in seconds the flow is stopped when it runs longer; the
+    work directory then holds the logs up to that point and flow_stopped.txt."""
     work = WORK / tag
     done = stage_dir(tag, "results") / "6_final.v"
     sources = [pathlib.Path(f) for f in sources]
     inputs = {work / "rtl" / f.name: f.read_bytes() for f in sources}
     inputs[work / "config.mk"] = CONFIG.format(
         platform=PLATFORM, top=top, tag=tag, files=" ".join(f"/work/rtl/{f.name}" for f in sources), corner=CORNER,
-        util=util, density=density).encode()
+        util=util, density=density).encode() + extra.encode()
     inputs[work / "constraint.sdc"] = SDC.format(top=top, period=float(period_ps)).encode()
     same = all(path.exists() and path.read_bytes() == data for path, data in inputs.items())
     if done.exists() and same:      # a finished run of exactly these sources and constraints
@@ -88,8 +96,17 @@ def run_flow(tag: str, top: str, sources: list, period_ps: float, cores: int = 2
     for path, data in inputs.items():
         path.write_bytes(data)
     t0 = time.time()
-    r = in_container(work, f"cd flow && make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/out NUM_CORES={cores} "
-                           f"> /work/flow.log 2>&1; echo exit=$? >> /work/flow.log; chmod -R a+rwX /work")
+    script = (f"cd flow && make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/out NUM_CORES={cores} "
+              f"> /work/flow.log 2>&1; echo exit=$? >> /work/flow.log; chmod -R a+rwX /work")
+    if timeout is None:
+        r = in_container(work, script)
+    else:
+        try:
+            r = in_container(work, script, timeout=timeout, name=f"flow_{tag}")
+        except subprocess.TimeoutExpired:
+            in_container(work, "chmod -R a+rwX /work")
+            (work / "flow_stopped.txt").write_text(f"stopped after {time.time() - t0:.0f} s (limit {timeout} s)\n")
+            raise RuntimeError(f"ORFS flow for {tag} stopped after {timeout} s: see {work}/flow.log") from None
     (work / "flow_seconds.txt").write_text(f"{time.time() - t0:.0f}\n")
     if not done.exists():
         raise RuntimeError(f"ORFS flow failed for {tag}: see {work}/flow.log\n{r.stderr[-2000:]}")

@@ -28,10 +28,11 @@ def tag_of(name: str, period: float) -> str:
     return f"{name}_p{int(period)}"
 
 
-def run_one(name: str, top: str, sources: list, period: float, cores: int = 2) -> dict:
-    """One place-and-route run and its metrics; {'failed': reason} if the flow did not finish."""
+def run_one(name: str, top: str, sources: list, period: float, cores: int = 2, **flow) -> dict:
+    """One place-and-route run and its metrics; {'failed': reason} if the flow did not finish.
+    `flow` goes to orfs.run_flow (util, density, extra, timeout); by default nothing is passed."""
     try:
-        orfs.run_flow(tag_of(name, period), top, sources, period, cores)
+        orfs.run_flow(tag_of(name, period), top, sources, period, cores, **flow)
         m = power.collect(tag_of(name, period))
     except Exception as e:  # noqa: BLE001
         return {"tag": tag_of(name, period), "clock_period_ps": float(period), "failed": str(e)[:400]}
@@ -39,11 +40,11 @@ def run_one(name: str, top: str, sources: list, period: float, cores: int = 2) -
     return m
 
 
-def tighten(name: str, top: str, sources: list, start_ps: float, max_runs: int = 5) -> dict:
+def tighten(name: str, top: str, sources: list, start_ps: float, max_runs: int = 5, **flow) -> dict:
     """Search for the smallest clock period that closes. Returns {'best': period or None, 'runs': [...]}."""
     runs, period, best, fail = [], float(start_ps), None, 0.0
     while len(runs) < max_runs:
-        m = run_one(name, top, sources, period)
+        m = run_one(name, top, sources, period, **flow)
         runs.append(m)
         if "failed" in m:
             break

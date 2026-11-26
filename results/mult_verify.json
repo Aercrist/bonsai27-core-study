@@ -1,0 +1,200 @@
+{
+ "block": "signed multipliers (16x16, 16x4) and multiply-accumulate units (16x16 into 40 bits, 16x4 into 28 bits), registered operands and result, one operation per clock",
+ "reference": "rtl/mult/ref.py: NumPy int64, exact",
+ "vector": "one clock: one pair of operands (and clear); a mismatch is a vector with a wrong or unknown result",
+ "simulators": {
+  "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "icarus": "Icarus Verilog version 12.0 (stable) ()"
+ },
+ "simulators_run": [
+  "verilator",
+  "icarus"
+ ],
+ "stimulus": {
+  "seed": 20261126,
+  "label": "MADE UP: corner values and random numbers; nothing here is from the model",
+  "corners_16_bit": [
+   -32768,
+   -32767,
+   -1,
+   0,
+   1,
+   32767,
+   21845,
+   -21846
+  ],
+  "corners_4_bit": [
+   -8,
+   -7,
+   -1,
+   0,
+   1,
+   7,
+   5,
+   -6
+  ],
+  "corner_note": "most negative, most negative + 1, -1, 0, +1, most positive, 0101..01, 1010..10; every corner of a against every corner of b",
+  "gaussian": "SYNTHETIC: standard normal numbers; per 32 values the largest magnitude maps to full scale (ref.quantize_full_scale)",
+  "accumulator_rows": "a row starts with clear = 1; rows have 1 to 256 terms. A row of up to 511 terms cannot wrap the accumulator, so no wrap occurs in these tests; what a wrap does is not tested",
+  "largest_accumulator_value": "256 terms of (most negative x most negative): 2**38 of the 2**39 - 1 the 40-bit port holds, 2**26 of the 2**27 - 1 of the 28-bit port"
+ },
+ "variants": {
+  "mult_s16x16": {
+   "module": "mult_s16x16",
+   "sections": [
+    {
+     "name": "corner values of a against corner values of b",
+     "vectors": 64,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "uniform random operands",
+     "vectors": 200000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    }
+   ],
+   "result_range_reached": [
+    -1073709056,
+    1073741824
+   ],
+   "result_range_of_the_port": [
+    -2147483648,
+    2147483647
+   ],
+   "verilator_mismatches": 0,
+   "icarus_mismatches": 0,
+   "vectors": 200064,
+   "random_vectors": 200000
+  },
+  "mult_s16x4": {
+   "module": "mult_s16x4",
+   "sections": [
+    {
+     "name": "corner values of a against corner values of b",
+     "vectors": 64,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "uniform random operands",
+     "vectors": 200000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    }
+   ],
+   "result_range_reached": [
+    -262136,
+    262144
+   ],
+   "result_range_of_the_port": [
+    -524288,
+    524287
+   ],
+   "verilator_mismatches": 0,
+   "icarus_mismatches": 0,
+   "vectors": 200064,
+   "random_vectors": 200000
+  },
+  "mac_s16x16": {
+   "module": "mac_s16x16",
+   "sections": [
+    {
+     "name": "corner pairs, each a row of one term",
+     "vectors": 64,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "corner pairs, each repeated as a row of 256 equal terms",
+     "vectors": 16384,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "uniform random operands in rows of 1 to 256 terms",
+     "vectors": 200026,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "SYNTHETIC Gaussian operands in rows of 256 terms",
+     "vectors": 16384,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    }
+   ],
+   "result_range_reached": [
+    -274869518336,
+    274877906944
+   ],
+   "result_range_of_the_port": [
+    -549755813888,
+    549755813887
+   ],
+   "rows": 1740,
+   "longest_row_terms": 256,
+   "verilator_mismatches": 0,
+   "icarus_mismatches": 0,
+   "vectors": 232858,
+   "random_vectors": 200026
+  },
+  "mac_s16x4": {
+   "module": "mac_s16x4",
+   "sections": [
+    {
+     "name": "corner pairs, each a row of one term",
+     "vectors": 64,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "corner pairs, each repeated as a row of 256 equal terms",
+     "vectors": 16384,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "uniform random operands in rows of 1 to 256 terms",
+     "vectors": 200009,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "SYNTHETIC Gaussian operands in rows of 256 terms",
+     "vectors": 16384,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    }
+   ],
+   "result_range_reached": [
+    -67106816,
+    67108864
+   ],
+   "result_range_of_the_port": [
+    -134217728,
+    134217727
+   ],
+   "rows": 1757,
+   "longest_row_terms": 256,
+   "verilator_mismatches": 0,
+   "icarus_mismatches": 0,
+   "vectors": 232841,
+   "random_vectors": 200009
+  }
+ },
+ "lint_verilator_wall": {
+  "clean": true,
+  "files": {
+   "rtl/mult/mac_s.sv": "",
+   "rtl/mult/mac_s16x16.sv": "",
+   "rtl/mult/mac_s16x4.sv": "",
+   "rtl/mult/mult_s.sv": "",
+   "rtl/mult/mult_s16x16.sv": "",
+   "rtl/mult/mult_s16x4.sv": ""
+  }
+ },
+ "pass": true,
+ "seconds": 2.4
+}
