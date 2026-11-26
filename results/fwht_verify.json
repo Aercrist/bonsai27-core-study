@@ -1,0 +1,252 @@
+{
+ "block": "folded constant-geometry Walsh-Hadamard unit: N registers, N/2 add/subtract pairs, log2(N) passes; 16-bit inputs, outputs of 16 + log2(N) bits, not normalized",
+ "reference": "rtl/fwht/ref.py: the product with the explicit Sylvester matrix H_N, NumPy int64, exact",
+ "vector": "one transform; a mismatch is a transform with a wrong output where `done` should be 1, or with `done` wrong or unknown on any of its clocks",
+ "output_order": {
+  "is": "natural (Hadamard) order: output k is row k of the Sylvester matrix, no permutation",
+  "how_found": "ref.output_order runs the constant-geometry iteration on the N unit vectors and looks each output up among the rows of the Sylvester matrix",
+  "natural_at": {
+   "64": true,
+   "256": true,
+   "1024": true
+  }
+ },
+ "simulators": {
+  "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "icarus": "Icarus Verilog version 12.0 (stable) ()"
+ },
+ "simulators_run": [
+  "verilator",
+  "icarus"
+ ],
+ "stimulus": {
+  "seed": 20261126,
+  "label": "MADE UP: impulses, constants and random numbers; nothing here is from the model",
+  "gaussian": "SYNTHETIC: Gaussian with standard deviation 2000, rounded to integers",
+  "protocol_sections": "idle clocks after `done` (the result must stay), a `start` during the passes (the new transform must be right and `done` must not rise for the one cut off), and x pins that change on every clock after the load (they must be ignored)",
+  "extreme_values": "all inputs -32768 give y[0] = -N * 32768, the most negative value of the output width"
+ },
+ "variants": {
+  "fwht_n64": {
+   "module": "fwht_n64",
+   "inputs": 64,
+   "input_bits": 16,
+   "output_bits": 22,
+   "passes": 6,
+   "clocks_per_transform_back_to_back": 7,
+   "sections": [
+    {
+     "name": "an impulse of +1 at each input",
+     "vectors": 64,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "an impulse of -32768 at each input",
+     "vectors": 64,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "an impulse of +32767 at each input",
+     "vectors": 64,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "constants, alternating signs and extreme values: all 0; all +1; all -1; +1 and -1 alternating; -1 and +1 alternating; all most negative (-32768); all most positive (+32767); -32768 and +32767 alternating; +32767 and -32768 alternating; -32768 where row N-1 of H is +1, +32767 elsewhere",
+     "vectors": 10,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "uniform random 16-bit inputs, back to back",
+     "vectors": 20000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "SYNTHETIC Gaussian inputs (standard deviation 2000), back to back",
+     "vectors": 2000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "uniform random inputs, 0 to 3 idle clocks after `done`, x pins changing on every clock",
+     "vectors": 2000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "uniform random inputs, half of the transforms cut off by the next `start` after 1 to 6 clocks",
+     "vectors": 2000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    }
+   ],
+   "output_range_reached": [
+    -2097152,
+    2097120
+   ],
+   "output_range_of_the_port": [
+    -2097152,
+    2097151
+   ],
+   "verilator_mismatches": 0,
+   "icarus_mismatches": 0,
+   "vectors": 26202,
+   "random_vectors": 24000
+  },
+  "fwht_n256": {
+   "module": "fwht_n256",
+   "inputs": 256,
+   "input_bits": 16,
+   "output_bits": 24,
+   "passes": 8,
+   "clocks_per_transform_back_to_back": 9,
+   "sections": [
+    {
+     "name": "an impulse of +1 at each input",
+     "vectors": 256,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "an impulse of -32768 at each input",
+     "vectors": 256,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "an impulse of +32767 at each input",
+     "vectors": 256,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "constants, alternating signs and extreme values: all 0; all +1; all -1; +1 and -1 alternating; -1 and +1 alternating; all most negative (-32768); all most positive (+32767); -32768 and +32767 alternating; +32767 and -32768 alternating; -32768 where row N-1 of H is +1, +32767 elsewhere",
+     "vectors": 10,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "uniform random 16-bit inputs, back to back",
+     "vectors": 20000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "SYNTHETIC Gaussian inputs (standard deviation 2000), back to back",
+     "vectors": 1000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "uniform random inputs, 0 to 3 idle clocks after `done`, x pins changing on every clock",
+     "vectors": 1000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "uniform random inputs, half of the transforms cut off by the next `start` after 1 to 8 clocks",
+     "vectors": 1000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    }
+   ],
+   "output_range_reached": [
+    -8388608,
+    8388480
+   ],
+   "output_range_of_the_port": [
+    -8388608,
+    8388607
+   ],
+   "verilator_mismatches": 0,
+   "icarus_mismatches": 0,
+   "vectors": 23778,
+   "random_vectors": 22000
+  },
+  "fwht_n1024": {
+   "module": "fwht_n1024",
+   "inputs": 1024,
+   "input_bits": 16,
+   "output_bits": 26,
+   "passes": 10,
+   "clocks_per_transform_back_to_back": 11,
+   "sections": [
+    {
+     "name": "an impulse of +1 at each input",
+     "vectors": 1024,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "an impulse of -32768 at each input",
+     "vectors": 1024,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "an impulse of +32767 at each input",
+     "vectors": 1024,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "constants, alternating signs and extreme values: all 0; all +1; all -1; +1 and -1 alternating; -1 and +1 alternating; all most negative (-32768); all most positive (+32767); -32768 and +32767 alternating; +32767 and -32768 alternating; -32768 where row N-1 of H is +1, +32767 elsewhere",
+     "vectors": 10,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "uniform random 16-bit inputs, back to back",
+     "vectors": 2000,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "SYNTHETIC Gaussian inputs (standard deviation 2000), back to back",
+     "vectors": 100,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "uniform random inputs, 0 to 3 idle clocks after `done`, x pins changing on every clock",
+     "vectors": 100,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    },
+    {
+     "name": "uniform random inputs, half of the transforms cut off by the next `start` after 1 to 10 clocks",
+     "vectors": 100,
+     "verilator_mismatches": 0,
+     "icarus_mismatches": 0
+    }
+   ],
+   "output_range_reached": [
+    -33554432,
+    33553920
+   ],
+   "output_range_of_the_port": [
+    -33554432,
+    33554431
+   ],
+   "verilator_mismatches": 0,
+   "icarus_mismatches": 0,
+   "vectors": 5382,
+   "random_vectors": 2200
+  }
+ },
+ "lint_verilator_wall": {
+  "clean": true,
+  "files": {
+   "rtl/fwht/fwht.sv": "",
+   "rtl/fwht/fwht_n1024.sv": "",
+   "rtl/fwht/fwht_n256.sv": "",
+   "rtl/fwht/fwht_n64.sv": ""
+  }
+ },
+ "pass": true,
+ "seconds": 337.7
+}
