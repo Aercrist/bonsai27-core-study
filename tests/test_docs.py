@@ -4,7 +4,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-GENERATED = ["README.md", "docs/00_hypotheses.md", "docs/01_workload.md"]
+GENERATED = ["README.md", "docs/00_hypotheses.md", "docs/01_workload.md", "docs/02_budget.md"]
 PUBLIC = GENERATED + ["docs/sources.md"]
 
 

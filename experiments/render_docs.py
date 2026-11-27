@@ -22,6 +22,7 @@ OUTPUTS = {
     "README.md.j2": ROOT / "README.md",
     "00_hypotheses.md.j2": ROOT / "docs" / "00_hypotheses.md",
     "01_workload.md.j2": ROOT / "docs" / "01_workload.md",
+    "02_budget.md.j2": ROOT / "docs" / "02_budget.md",
 }
 
 
@@ -102,6 +103,40 @@ WHY = {
 }
 
 
+# Row labels of the budget table (docs/02_budget.md): one label per line key, the same for the three points.
+BUDGET_LABEL = {
+    "clock": "clock", "lanes": "ternary lanes", "duty": "share of clocks a fixed lane is busy",
+    "hbm_bytes": "HBM traffic per token", "hbm_bw_need": "HBM bandwidth needed", "hbm_stacks": "HBM3E stacks",
+    "hbm_ceiling": "tok/s ceiling of those stacks", "n_mult": "scale multipliers", "n_mac_att": "attention MAC units",
+    "n_mac_state": "DeltaNet state MAC units", "n_had": "Hadamard units, N = 1024",
+    "lane_leak": "fixed lanes leaking while idle", "scale": "scale multiplies", "hadamard": "Hadamard, N = 1024",
+    "attention": "attention MACs", "state": "DeltaNet state multiplies", "mem_weights": "memory: weights (D3: full-precision tensors only)",
+    "mem_kv": "memory: KV cache", "mem_state": "memory: DeltaNet state", "sram_weights": "SRAM: weights (D3: full-precision tensors only)",
+    "sram_kv_state": "SRAM: KV cache and DeltaNet state", "mult": "scale multipliers", "mac": "MAC units",
+}
+
+
+def budget_rows(bu: dict, section: str) -> list:
+    """The lines of one section of the budget, merged across the three points, in first-seen order."""
+    rows = {}
+    for pid, p in bu["points"].items():
+        for ln in p[section]:
+            r = rows.setdefault(ln["key"], {"key": ln["key"], "label": BUDGET_LABEL[ln["key"]], "unit": ln["unit"], "ev": [], "vals": {}})
+            r["vals"][pid] = ln
+            if ln["evidence"] not in r["ev"]:
+                r["ev"].append(ln["evidence"])
+    return list(rows.values())
+
+
+def bval(ln) -> str:
+    """A budget value: whole numbers with separators, else three significant digits; a spread in brackets."""
+    v = ln["value"]
+    s = n(v) if float(v).is_integer() and abs(v) >= 1 else sig(v, 3)
+    if "spread" in ln:
+        s += f" ({sig(ln['spread']['min'], 3)} to {sig(ln['spread']['max'], 3)})"
+    return s
+
+
 def load(name: str):
     f = RESULTS / name
     return json.loads(f.read_text()) if f.exists() else None
@@ -114,13 +149,14 @@ def context() -> dict:
         groups.setdefault(p["group"], []).append(p)
     pr = load("predictions.json")
     return {"W": load("workload.json"), "WT": load("weights.json"), "PC": load("published_check.json"), "PRE": pre, "PG": groups,
-            "PR": pr, "PRD": {r["id"]: r for r in pr["rows"]}, "PUB": read_yaml("data/published.yaml"), "WHY": WHY}
+            "PR": pr, "PRD": {r["id"]: r for r in pr["rows"]}, "PUB": read_yaml("data/published.yaml"), "WHY": WHY,
+            "BU": load("budget.json"), "LANE": load("lane.json"), "MULT": load("mult.json"), "FWHT": load("fwht.json")}
 
 
 def main() -> None:
     env = jinja2.Environment(loader=jinja2.FileSystemLoader(TEMPLATES), undefined=jinja2.StrictUndefined,
                              keep_trailing_newline=True, trim_blocks=True, lstrip_blocks=True)
-    helpers = {"n": n, "pct": pct, "gb": gb, "mb": mb, "gib": gib, "bn": bn, "mn": mn, "x": x, "rng": rng, "sig": sig, "auto": auto}
+    helpers = {"budget_rows": budget_rows, "bval": bval, "n": n, "pct": pct, "gb": gb, "mb": mb, "gib": gib, "bn": bn, "mn": mn, "x": x, "rng": rng, "sig": sig, "auto": auto}
     env.filters.update(helpers)
     env.globals.update(helpers)
     ctx = context()

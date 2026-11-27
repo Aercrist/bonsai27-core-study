@@ -1,0 +1,260 @@
+<!-- generated from docs/templates/02_budget.md.j2 by experiments/render_docs.py; edit the template -->
+# 02 · Budget
+
+One table for the whole chip, per decoded token, for three ways to hold the weights. Each line is
+**measured** by us (`results/lane.json`, `results/mult.json`, `results/fwht.json`), **cited** (a key in
+[sources](sources.md)), **arithmetic** on those two that a calculator can redo, or **estimated**: it
+depends on the Hadamard unit at N = 1024, which was not laid out. We render every number from
+`results/budget.json`, which `experiments/budget.py` writes from committed files only.
+
+The framing is the same for all three points: one request (batch 1), decode,
+**1,000 tok/s**, 8,192 tokens of context, FP16 KV cache. The
+table gives the lanes and units that this rate needs. D1 keeps the KV cache and the DeltaNet state in HBM with the weights; D2 and D3 keep them in on-die SRAM.
+
+## 1. The three points
+
+| point | weights | lanes | why these lanes |
+|---|---|---|---|
+| D1 | weights in HBM, read every token | R1, 318 | R1, because HBM holds the PTQ1_0 bytes as the file stores them (28 bytes per 128 weights) and R1 takes those bytes and unpacks them in its measured area and energy. R2 takes two-bit codes, which would need 34 bytes per group (PQ2_0) from HBM, or an unpacker that was not laid out. |
+| D2 | weights in on-die SRAM, next to the lanes | R1, 318 | R1, for the same reason: SRAM holding PTQ1_0 bytes needs 1.75 bits per weight against 2.125 for two-bit codes, and SRAM is almost all of the area. |
+| D3 | weights fixed as logic | F0..F7, 199,987,200 | F0..F7: eight lanes each hard-wired to one real group of 128 weights; the table uses their mean and gives the spread. |
+
+## 2. The table
+
+**Read this first.** Every measured block is laid out in ASAP7, a predictive 7 nm kit (asap7-2016), not a foundry process. Power is from zero-delay gate-level simulation of the routed netlists: functional transitions only, no glitches.
+Logic area is cell area without fill and tap cells, at the utilization each layout reached; a die would be larger. SRAM area is bit cells only (no periphery): a lower bound.
+
+**Time** (at 1,000 tok/s)
+
+| line | D1 | D2 | D3 | unit | evidence |
+|---|---:|---:|---:|---|---|
+| clock | 629 | 629 | 1,250 | MHz | arithmetic |
+| ternary lanes | 318 | 318 | 199,987,200 | lanes | arithmetic |
+| HBM traffic per token | 6,543,521,792 |  |  | B | arithmetic |
+| HBM bandwidth needed | 6.54 |  |  | TB/s | arithmetic |
+| HBM3E stacks | 6 |  |  | stacks | arithmetic |
+| tok/s ceiling of those stacks | 1,100 |  |  | tok/s | arithmetic |
+| scale multipliers | 156 | 156 | 156 | units | arithmetic |
+| attention MAC units | 1,724 | 1,724 | 1,724 | units | arithmetic |
+| DeltaNet state MAC units | 162 | 162 | 162 | units | arithmetic |
+| Hadamard units, N = 1024 | 1 | 1 | 1 | units | estimated |
+| share of clocks a fixed lane is busy |  |  | 0.0000008 | share | arithmetic |
+
+**Energy per token** (at 8,192 tokens of context)
+
+| line | D1 | D2 | D3 | unit | evidence |
+|---|---:|---:|---:|---|---|
+| ternary lanes | 1.68 | 1.68 | 0.645 (0.614 to 0.665) | mJ/token | arithmetic |
+| scale multiplies | 0.121 | 0.121 | 0.121 | mJ/token | arithmetic |
+| Hadamard, N = 1024 | 0.00596 | 0.00596 | 0.00596 | mJ/token | estimated |
+| attention MACs | 1.47 | 1.47 | 1.47 | mJ/token | arithmetic |
+| DeltaNet state multiplies | 0.138 | 0.138 | 0.138 | mJ/token | arithmetic |
+| memory: weights (D3: full-precision tensors only) | 181 | 9.98 | 0.184 | mJ/token | arithmetic |
+| memory: KV cache | 17.1 | 0.94 | 0.94 | mJ/token | arithmetic |
+| memory: DeltaNet state | 9.59 | 0.528 | 0.528 | mJ/token | arithmetic |
+| fixed lanes leaking while idle |  |  | 80.3 (78.5 to 82.9) | mJ/token | arithmetic |
+| **total** | **211** | **14.9** | **84.3** | mJ/token | sum of the lines |
+| of which on the logic dies | 3.42 | 14.9 | 84.3 | mJ/token | D1: the HBM energy is spent in the stacks |
+
+**Area** (on the logic dies; D1's weights are in HBM stacks beside it)
+
+| line | D1 | D2 | D3 | unit | evidence |
+|---|---:|---:|---:|---|---|
+| ternary lanes | 0.481 | 0.481 | 111,729 (110,611 to 116,015) | mm2 | arithmetic |
+| Hadamard, N = 1024 | 0.0415 | 0.0415 | 0.0415 | mm2 | estimated |
+| scale multipliers | 0.0273 | 0.0273 | 0.0273 | mm2 | arithmetic |
+| MAC units | 0.423 | 0.423 | 0.423 | mm2 | arithmetic |
+| SRAM: weights (D3: full-precision tensors only) |  | 958 | 17.6 | mm2 | arithmetic |
+| SRAM: KV cache and DeltaNet state |  | 116 | 116 | mm2 | arithmetic |
+| **total** | **0.973** | **1,075** | **111,862** | mm2 | sum of the lines |
+
+D3's lane lines give the mean of F0..F7 and, in brackets, the lowest and highest of the eight lanes.
+Each line's formula and sources are in `results/budget.json`.
+
+## 3. What rests on the estimate
+
+The Hadamard unit at N = 1024 was not laid out (the run stopped in placement, `results/fwht.json`).
+Its energy per add or subtract, area per add/subtract pair and clock period are a
+straight line in log2 N through the N = 64 and N = 256 points, read at N = 1024: 274.3 fJ per add or subtract
+(N = 64: 216.4, N = 256: 245.3),
+81 um2 per pair (N = 64: 70.1,
+N = 256: 75.5) and 950 ps.
+
+| | D1 | D2 | D3 |
+|---|---:|---:|---:|
+| estimated share of the energy total | 0.003% | 0.040% | 0.007% |
+| estimated share of the area total | 4.26% | 0.0039% | 0.000037% |
+
+## 4. Inputs
+
+| input | value | unit | evidence | source |
+|---|---:|---|---|---|
+| lane R1: smallest closing clock period | 1,590 | ps | measured | results/lane.json:designs.R1.clock_period_ps |
+| lane R1: cell area (no fill, no tap cells) | 1,512 | um2 | measured | results/lane.json:designs.R1.cell_area_um2 |
+| lane R1: energy per weight, real activations | 65.69 | fJ/weight | measured | results/lane.json:designs.R1.energy_vcd_real.per_weight_fj |
+| mult_s16x16: smallest closing clock period | 780 | ps | measured | results/mult.json:designs.mult_s16x16.clock_period_ps |
+| mult_s16x16: cell area | 175.3 | um2 | measured | results/mult.json:designs.mult_s16x16.cell_area_um2 |
+| mult_s16x16: energy per multiply, operands of the real scale multiplies | 607.4 | fJ/op | measured | results/mult.json:designs.mult_s16x16.stimuli.scale.energy_vcd.per_operation_fj |
+| mac_s16x16: smallest closing clock period | 1,070 | ps | measured | results/mult.json:designs.mac_s16x16.clock_period_ps |
+| mac_s16x16: cell area | 224.4 | um2 | measured | results/mult.json:designs.mac_s16x16.cell_area_um2 |
+| mac_s16x16: energy per multiply-accumulate, Gaussian operands | 913 | fJ/op | measured | results/mult.json:designs.mac_s16x16.stimuli.gaussian.energy_vcd.per_operation_fj |
+| Hadamard N = 64: energy per add or subtract, Gaussian inputs | 216.4 | fJ/op | measured | results/fwht.json:designs.fwht_n64.stimuli.gaussian.energy_vcd.per_add_or_subtract_fj |
+| Hadamard N = 256: energy per add or subtract, Gaussian inputs | 245.3 | fJ/op | measured | results/fwht.json:designs.fwht_n256.stimuli.gaussian.energy_vcd.per_add_or_subtract_fj |
+| Hadamard N = 1024: energy per add or subtract | 274.3 | fJ/op | estimated | results/fwht.json:designs.fwht_n64, results/fwht.json:designs.fwht_n256 |
+| Hadamard N = 1024: cell area per add/subtract pair | 81 | um2/pair | estimated | results/fwht.json:designs.fwht_n64, results/fwht.json:designs.fwht_n256 |
+| Hadamard N = 1024: clock period | 950 | ps | estimated | results/fwht.json:designs.fwht_n64, results/fwht.json:designs.fwht_n256 |
+| HBM energy per bit | 3.97 | pJ/bit | cited | fgdram-micro2017 |
+| HBM3E bandwidth per stack | 1,200,000,000,000 | B/s | cited | micron-hbm3e |
+| SRAM bit cell, N5 high density | 0.021 | um2/bit | cited | tsmc-n5-sram-isscc2020 |
+| SRAM read energy, 7 nm, 1 MB array | 14 | pJ/64 bit | cited | tpuv4i-isca2021 |
+| largest die: one exposure field | 858 | mm2 | cited | asml-nxe3600d |
+| weight terms per token (upper bound on add/subtract) | 25,598,361,600 | ops | arithmetic (file headers) | results/workload.json:per_token.weight_ops_upper_bound |
+| scale multiplies per token | 199,987,200 | ops | arithmetic (file headers) | results/workload.json:per_token.scale_multiplies |
+| Hadamard add/subtracts per token, transforms shared by tensors with one input | 21,729,280 | ops | arithmetic (file headers) | results/workload.json:per_token.hadamard.addsub_shared |
+| attention multiply-accumulates per token at 8,192 tokens of context | 1,610,612,736 | ops | arithmetic (file headers) | results/workload.json:per_token.attention.macs_at.8192 |
+| DeltaNet state multiplies per token | 150,994,944 | ops | arithmetic (file headers) | results/workload.json:per_token.state.multiplies_per_token |
+| bytes of weights and full-precision tensors read per token | 5,704,595,456 | B | arithmetic (file headers) | results/workload.json:per_token.streamed_bytes |
+| bytes of DeltaNet state read and written per token (FP32) | 301,989,888 | B | arithmetic (file headers) | results/workload.json:per_token.state.read_write_bytes_f32 |
+| KV cache bytes per token of context, FP16 | 65,536 | B | arithmetic (file headers) | results/workload.json:kv.bytes_per_token.f16 |
+
+The fixed lanes, all measured (`results/lane.json`, real activations):
+
+| lane | clock period (ps) | cell area (um2) | energy (fJ/weight) | leakage (nW) |
+|---|---:|---:|---:|---:|
+| F0 | 740 | 553.6 | 25.27 | 393 |
+| F1 | 750 | 553.1 | 25.38 | 392 |
+| F2 | 760 | 580.1 | 25.97 | 414 |
+| F3 | 720 | 554.5 | 24 | 410 |
+| F4 | 720 | 557.9 | 25.27 | 398 |
+| F5 | 730 | 559.3 | 25.23 | 400 |
+| F6 | 800 | 555.4 | 25.23 | 400 |
+| F7 | 730 | 555.5 | 25.08 | 404 |
+
+## 5. Method in plain words
+
+- **Clock and lanes.** A lane takes one group of 128 weights per clock at its smallest closing period.
+  D1 and D2 need weight terms x tok/s / (128 x clock) lanes R1, rounded up. D3 has one hard-wired lane
+  per group, so its lane count does not depend on the rate, and each lane is busy once per token.
+- **Multipliers, MAC units, Hadamard unit.** Enough units, each doing one operation per clock at its
+  measured period, to keep up with the rate; the same for all three points.
+- **Energy.** Each count from `results/workload.json` times the measured energy per operation: lanes
+  per weight term (zero weights included), the 16x16 multiplier per scale multiply (with the operands
+  of the real scale multiplies), the 16-bit MAC per attention and per DeltaNet state multiply, the
+  Hadamard unit per add or subtract. Memory is bytes x 8 x the cited energy per bit, with a write
+  costed as a read. D3 adds the leakage of its idle fixed lanes: lanes x measured leakage x the time
+  between tokens, with no power gating.
+- **Area.** Lanes x measured cell area, units x measured cell area, and SRAM bits x the cited bit-cell
+  area. HBM stacks are off the logic die.
+- **The integer units stand in for the runtime's floating point.** The model runs its scale
+  multiplies, attention, DeltaNet state and Hadamard transform in floating point; we cost them with
+  16-bit integer units. Whether that keeps the output is the numerics question, not tested here.
+
+## 6. What-ifs
+
+Where two sources disagree, the table uses one and this section shows the other. These are not in
+any total above.
+
+| what-if | line | table | what-if | unit | source |
+|---|---|---:|---:|---|---|
+| D1 with HBM at 6.24 pJ/bit instead of 3.97 | D1 energy total | 211 | 330 | mJ/token | `ayna-hbm-2026` |
+| D2 with SRAM at the macro density 38.1 Mbit/mm2 instead of bit cells only | D2 area total | 1,075 | 1,343 | mm2 | `tsmc-n2-sram-isscc2025` |
+| D2 with SRAM reads at 7.5 pJ per 64 bits (8 KB array) instead of 14.0 (1 MB) | D2 energy total | 14.9 | 9.55 | mJ/token | `tpuv4i-isca2021` |
+
+D2 needs 2 dies either way.
+
+## 7. First-order checks
+
+Die count: counted area / 858 mm2, one exposure field (asml-nxe3600d),
+rounded up; whole fields, no yield, no spacing. Power density: power on the logic dies at
+1,000 tok/s / counted area. We flag above 1 W/mm2,
+an **assumption** with no source.
+
+| | D1 | D2 | D3 |
+|---|---:|---:|---:|
+| counted area on the logic dies (mm2) | 0.973 | 1,075 | 111,862 |
+| dies | 1 | 2 | 131 |
+| power on the logic dies (W) | 3.42 | 14.9 | 84.3 |
+| power density (W/mm2) | 3.51 | 0.0138 | 0.000754 |
+| power in the HBM stacks (W) | 208 (34.6 per stack) | | |
+| verdict | **flagged** | **plausible** | **negative** |
+
+- **D1, flagged.** The counted cells are 0.97 mm2 at 3.5 W/mm2, above the 1 W/mm2 assumption; spread over 3 mm2 or more they are not. The die of a chip with 6 HBM stacks is set by the HBM interfaces and I/O, which are not counted. Plausible to package as one logic die and 6 stacks, if the logic is spread out.
+- **D2, plausible.** 2 dies of SRAM and lanes at 0.014 W/mm2. They need die-to-die links, which are not counted.
+- **D3, negative result.** 131 reticle-sized dies of fixed logic for one model; power density is low (0.0008 W/mm2), but no package holds that many dies, and the idle leakage of the hard-wired lanes is 80 W at 1,000 tok/s. Each measured fixed lane registers its own 128 inputs
+  and its sums; with those registers removed the lanes still need 80
+  dies. The leakage is from a predictive kit at its typical corner and 25 C.
+
+## 8. Not included
+
+- the DeltaNet block in fixed point: not designed; its state multiplies are costed with the 16-bit MAC.
+- whole-model numerics: no check that 16-bit integer MACs and the integer Hadamard unit keep the model's output.
+- the vision tower: text only.
+- prefill: decode only, batch 1.
+- interconnect between dies: not designed; D2 and D3 need it.
+- control: no sequencer, address generation or scheduling logic was laid out.
+- clock tree beyond the lane layouts: only the clock buffers inside each measured block are counted.
+- I/O: no HBM interface, pads or chip-to-chip links; the HBM energy per bit is the memory's own.
+- test: no scan or built-in self-test.
+- the reduction of group sums across a row and the output accumulation: each lane gives four sums of 32 weights; adding them across the groups of a row was not laid out.
+- normalization, softmax, SiLU, RoPE, the sigmoid gates and the 1.1M MLP gate multiplies: elementwise work, not laid out.
+- the DeltaNet convolution state and the embedding row read: small next to the lines shown (1.5M values; 1,120 bytes).
+- SRAM leakage and SRAM periphery: no primary source read for leakage per bit; bit-cell area excludes periphery (what-if 2 shows a macro density).
+- leakage of idle multipliers and of the Hadamard unit: units are sized to be busy at the chosen rate; only the idle fixed lanes of D3 are costed.
+- the draft head: plain decoding.
+
+## 9. Predictions
+
+8 of the 12 predictions this step can test are inside their range. The
+predictions were frozen on 2026-11-24 and are not changed; `results/predictions.json` is not
+changed by this step either.
+
+| id | claim | predicted | obtained | verdict | how |
+|---|---|---|---|---|---|
+| P22 | Share of arithmetic energy per token that is not ternary add/subtract, one request at 8K context, FP16 KV cache | 0.6 (0.35 to 0.85) share | 0.508 (with fixed lanes (D3): 0.729) | **inside** | (scale + Hadamard + attention + state) / (those + ternary lanes R1), 8,192 tokens; memory and leakage excluded (estimated) |
+| P23 | Context length at which attention arithmetic uses as much energy as ternary arithmetic, FP16 KV cache | 5,000 (2,000 to 13,000) tokens | 9,368 (with fixed lanes (D3): 3,591) | **inside** | ternary lane energy R1 / (attention MACs per context token x MAC energy) (arithmetic) |
+| P24 | DeltaNet state arithmetic as a share of arithmetic energy per token, one request at 8K context | 0.08 (0.03 to 0.2) share | 0.0403 (with fixed lanes (D3): 0.0579) | **inside** | state / arithmetic energy, lanes R1, 8,192 tokens (estimated) |
+| P25 | Hadamard transforms as a share of arithmetic energy per token, one request at 8K context | 0.01 (0.003 to 0.05) share | 0.00174 (with fixed lanes (D3): 0.0025) | **below** | Hadamard / arithmetic energy, lanes R1, 8,192 tokens; N = 1024 estimated (estimated) |
+| P28 | Area of a lane hard-wired to one real group of 128 weights, relative to a reloadable lane (both placed and routed on ASAP7, one group per clock) | 0.5 (0.3 to 0.8) ratio | 0.462 (against R1: 0.37; F min / R2: 0.457; F max / R2: 0.48) | **inside** | mean cell area of F0..F7 / cell area of R2 (measured) |
+| P29 | Fixed-weight store as logic on ASAP7: weights per mm2 of placed and routed cells | 35 (15 to 70) million weights per mm2 | 0.229 (F0..F7 min: 0.221; F0..F7 max: 0.231) | **below** | 128 weights / mean cell area of F0..F7 (um2), = million weights per mm2 (measured) |
+| P30 | Silicon area of D2 relative to D3 (cost of reloadable weights) | 3 (1.5 to 6) ratio | 0.00961 | **below** | D2 area total / D3 area total (estimated) |
+| P31 | Dies in D2 (all 26.9B weights reloadable on the die) | 6 (3 to 10) dies | 2 | **below** | ceil(D2 area total / one exposure field) (estimated) |
+| P32 | Energy of the reloadable ternary lane per weight, placed and routed on ASAP7, activity from real activations | 20 (8 to 60) fJ per weight | 55.2 (R1: 65.7) | **inside** | R2 energy per weight, real activations (measured) |
+| P33 | Energy of the fixed ternary lane per weight, same conditions | 10 (4 to 30) fJ per weight | 25.2 (F0..F7 min: 24; F0..F7 max: 26) | **inside** | mean of F0..F7 energy per weight, real activations (measured) |
+| P34 | Minimum clock period of the reloadable lane on ASAP7 (typical corner) | 1,100 (700 to 1,800) ps | 920 (R1: 1,590) | **inside** | R2 smallest closing clock period (measured) |
+| P35 | Energy of one 16x16-bit multiply relative to one ternary weight in the reloadable lane | 25 (10 to 60) ratio | 13 (real scale operands / R2: 11) | **inside** | mult_s16x16 energy, uniform operands / R2 energy per weight (measured) |
+
+Not tested here:
+
+| id | why |
+|---|---|
+| P01 | a workload or numerics experiment, not this step |
+| P02 | a workload or numerics experiment, not this step |
+| P03 | a workload or numerics experiment, not this step |
+| P04 | a workload or numerics experiment, not this step |
+| P05 | a workload or numerics experiment, not this step |
+| P06 | a workload or numerics experiment, not this step |
+| P07 | a workload or numerics experiment, not this step |
+| P08 | needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published |
+| P09 | needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published |
+| P10 | needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published |
+| P11 | needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published |
+| P12 | needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published |
+| P13 | the table fixes tokens/s and sizes the HBM to it; an achieved speed needs an efficiency we do not model |
+| P14 | needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published |
+| P15 | the table fixes tokens/s; D2's own speed needs a model of the layer chain |
+| P16 | needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published |
+| P17 | needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published |
+| P18 | the table fixes tokens/s for all three points |
+| P19 | the edge LPDDR point is not in this step |
+| P20 | the draft head is not in this step |
+| P21 | the draft head is not in this step |
+| P26 | the table holds context and tokens/s fixed; the ratio would only repeat the traffic arithmetic of the prediction's basis |
+| P27 | needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published |
+| P36 | needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published |
+| P37 | needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published |
+| P38 | needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published |
+| P39 | E2 is capped at 15 W; D3 here draws more than that in idle leakage alone, so it is not E2 |
+| P40 | needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published |
+| P41 | needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published |
+| P42 | not in this step |
+| P43 | not in this step |

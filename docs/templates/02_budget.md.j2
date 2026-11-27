@@ -1,0 +1,172 @@
+{% set FR = BU.framing %}
+{% set I = BU.inputs %}
+{% set C = BU.checks %}
+{% set P = BU.points %}
+{% set PRB = BU.predictions %}
+# 02 · Budget
+
+One table for the whole chip, per decoded token, for three ways to hold the weights. Each line is
+**measured** by us (`results/lane.json`, `results/mult.json`, `results/fwht.json`), **cited** (a key in
+[sources](sources.md)), **arithmetic** on those two that a calculator can redo, or **estimated**: it
+depends on the Hadamard unit at N = 1024, which was not laid out. We render every number from
+`results/budget.json`, which `experiments/budget.py` writes from committed files only.
+
+The framing is the same for all three points: one request (batch {{ FR.batch }}), decode,
+**{{ n(FR.tokens_per_s) }} tok/s**, {{ n(FR.context_tokens) }} tokens of context, FP16 KV cache. The
+table gives the lanes and units that this rate needs. {{ FR.memory_placement }}.
+
+## 1. The three points
+
+| point | weights | lanes | why these lanes |
+|---|---|---|---|
+| D1 | {{ P.D1.name }}, read every token | R1, {{ n(P.D1.time[1].value) }} | {{ P.D1.lane_choice }} |
+| D2 | {{ P.D2.name }}, next to the lanes | R1, {{ n(P.D2.time[1].value) }} | {{ P.D2.lane_choice }} |
+| D3 | {{ P.D3.name }} | F0..F7, {{ n(P.D3.time[1].value) }} | {{ P.D3.lane_choice }} |
+
+## 2. The table
+
+**Read this first.** {{ BU.evidence_notes.asap7 }} {{ BU.evidence_notes.power }}
+{{ BU.evidence_notes.cell_area }} {{ BU.evidence_notes.sram_area }}
+
+**Time** (at {{ n(FR.tokens_per_s) }} tok/s)
+
+| line | D1 | D2 | D3 | unit | evidence |
+|---|---:|---:|---:|---|---|
+{% for r in budget_rows(BU, "time") %}
+| {{ r.label }} | {% for pid in ["D1", "D2", "D3"] %}{{ bval(r.vals[pid]) if pid in r.vals else "" }} | {% endfor %}{{ r.unit }} | {{ r.ev | join(", ") }} |
+{% endfor %}
+
+**Energy per token** (at {{ n(FR.context_tokens) }} tokens of context)
+
+| line | D1 | D2 | D3 | unit | evidence |
+|---|---:|---:|---:|---|---|
+{% for r in budget_rows(BU, "energy") %}
+| {{ r.label }} | {% for pid in ["D1", "D2", "D3"] %}{{ bval(r.vals[pid]) if pid in r.vals else "" }} | {% endfor %}{{ r.unit }} | {{ r.ev | join(", ") }} |
+{% endfor %}
+| **total** | **{{ sig(P.D1.energy_total.value, 3) }}** | **{{ sig(P.D2.energy_total.value, 3) }}** | **{{ sig(P.D3.energy_total.value, 3) }}** | mJ/token | sum of the lines |
+| of which on the logic dies | {{ sig(C.D1.power_on_logic_dies_w / FR.tokens_per_s * 1000, 3) }} | {{ sig(C.D2.power_on_logic_dies_w / FR.tokens_per_s * 1000, 3) }} | {{ sig(C.D3.power_on_logic_dies_w / FR.tokens_per_s * 1000, 3) }} | mJ/token | D1: the HBM energy is spent in the stacks |
+
+**Area** (on the logic dies; D1's weights are in HBM stacks beside it)
+
+| line | D1 | D2 | D3 | unit | evidence |
+|---|---:|---:|---:|---|---|
+{% for r in budget_rows(BU, "area") %}
+| {{ r.label }} | {% for pid in ["D1", "D2", "D3"] %}{{ bval(r.vals[pid]) if pid in r.vals else "" }} | {% endfor %}{{ r.unit }} | {{ r.ev | join(", ") }} |
+{% endfor %}
+| **total** | **{{ sig(P.D1.area_total.value, 3) }}** | **{{ sig(P.D2.area_total.value, 3) }}** | **{{ sig(P.D3.area_total.value, 3) }}** | mm2 | sum of the lines |
+
+D3's lane lines give the mean of F0..F7 and, in brackets, the lowest and highest of the eight lanes.
+Each line's formula and sources are in `results/budget.json`.
+
+## 3. What rests on the estimate
+
+The Hadamard unit at N = 1024 was not laid out (the run stopped in placement, `results/fwht.json`).
+Its energy per add or subtract, area per add/subtract pair and clock period are a
+{{ I.fwht1024_energy.formula }}: {{ sig(I.fwht1024_energy.value, 4) }} fJ per add or subtract
+(N = 64: {{ sig(I.fwht64_energy.value, 4) }}, N = 256: {{ sig(I.fwht256_energy.value, 4) }}),
+{{ sig(I.fwht1024_area_per_pair.value, 3) }} um2 per pair (N = 64: {{ sig(I.fwht64_area_per_pair.value, 3) }},
+N = 256: {{ sig(I.fwht256_area_per_pair.value, 3) }}) and {{ n(I.fwht1024_period.value) }} ps.
+
+| | D1 | D2 | D3 |
+|---|---:|---:|---:|
+| estimated share of the energy total | {{ pct(P.D1.estimated_share.energy, 3) }} | {{ pct(P.D2.estimated_share.energy, 3) }} | {{ pct(P.D3.estimated_share.energy, 3) }} |
+| estimated share of the area total | {{ pct(P.D1.estimated_share.area, 2) }} | {{ pct(P.D2.estimated_share.area, 4) }} | {{ pct(P.D3.estimated_share.area, 6) }} |
+
+## 4. Inputs
+
+| input | value | unit | evidence | source |
+|---|---:|---|---|---|
+{% for k in ["lane_R1_period", "lane_R1_area", "lane_R1_energy", "mult_period", "mult_area", "mult_energy_scale", "mac_period", "mac_area", "mac_energy", "fwht64_energy", "fwht256_energy", "fwht1024_energy", "fwht1024_area_per_pair", "fwht1024_period", "hbm_pj_bit", "hbm_bw", "sram_bitcell", "sram_pj_64", "reticle"] %}
+| {{ I[k].name }} | {{ sig(I[k].value, 4) }} | {{ I[k].unit }} | {{ I[k].evidence }} | {{ I[k].source | join(", ") }} |
+{% endfor %}
+{% for k in ["w_ops", "w_scale", "w_had", "w_att", "w_state", "w_streamed", "w_state_rw", "w_kv_tok"] %}
+| {{ I[k].name }} | {{ n(I[k].value) }} | {{ I[k].unit }} | {{ I[k].evidence }} (file headers) | {{ I[k].source | join(", ") }} |
+{% endfor %}
+
+The fixed lanes, all measured (`results/lane.json`, real activations):
+
+| lane | clock period (ps) | cell area (um2) | energy (fJ/weight) | leakage (nW) |
+|---|---:|---:|---:|---:|
+{% for d in ["F0", "F1", "F2", "F3", "F4", "F5", "F6", "F7"] %}
+| {{ d }} | {{ n(I["lane_" ~ d ~ "_period"].value) }} | {{ sig(I["lane_" ~ d ~ "_area"].value, 4) }} | {{ sig(I["lane_" ~ d ~ "_energy"].value, 4) }} | {{ sig(I["lane_" ~ d ~ "_leak"].value * 1e9, 3) }} |
+{% endfor %}
+
+## 5. Method in plain words
+
+- **Clock and lanes.** A lane takes one group of 128 weights per clock at its smallest closing period.
+  D1 and D2 need weight terms x tok/s / (128 x clock) lanes R1, rounded up. D3 has one hard-wired lane
+  per group, so its lane count does not depend on the rate, and each lane is busy once per token.
+- **Multipliers, MAC units, Hadamard unit.** Enough units, each doing one operation per clock at its
+  measured period, to keep up with the rate; the same for all three points.
+- **Energy.** Each count from `results/workload.json` times the measured energy per operation: lanes
+  per weight term (zero weights included), the 16x16 multiplier per scale multiply (with the operands
+  of the real scale multiplies), the 16-bit MAC per attention and per DeltaNet state multiply, the
+  Hadamard unit per add or subtract. Memory is bytes x 8 x the cited energy per bit, with a write
+  costed as a read. D3 adds the leakage of its idle fixed lanes: lanes x measured leakage x the time
+  between tokens, with no power gating.
+- **Area.** Lanes x measured cell area, units x measured cell area, and SRAM bits x the cited bit-cell
+  area. HBM stacks are off the logic die.
+- **The integer units stand in for the runtime's floating point.** The model runs its scale
+  multiplies, attention, DeltaNet state and Hadamard transform in floating point; we cost them with
+  16-bit integer units. Whether that keeps the output is the numerics question, not tested here.
+
+## 6. What-ifs
+
+Where two sources disagree, the table uses one and this section shows the other. These are not in
+any total above.
+
+| what-if | line | table | what-if | unit | source |
+|---|---|---:|---:|---|---|
+{% for w in BU.what_ifs %}
+| {{ w.what }} | {{ w.line }} | {{ sig(w.base, 3) }} | {{ sig(w.what_if, 3) }} | {{ w.unit }} | `{{ w.source }}` |
+{% endfor %}
+
+D2 needs {{ BU.what_ifs[1].dies_base }} dies either way.
+
+## 7. First-order checks
+
+Die count: counted area / {{ n(C.reticle_mm2) }} mm2, one exposure field ({{ C.reticle_source | join(", ") }}),
+rounded up; whole fields, no yield, no spacing. Power density: power on the logic dies at
+{{ n(FR.tokens_per_s) }} tok/s / counted area. We flag above {{ sig(C.power_density_limit_w_per_mm2, 2) }} W/mm2,
+an **assumption** with no source.
+
+| | D1 | D2 | D3 |
+|---|---:|---:|---:|
+| counted area on the logic dies (mm2) | {{ sig(C.D1.area_mm2, 3) }} | {{ sig(C.D2.area_mm2, 4) }} | {{ sig(C.D3.area_mm2, 4) }} |
+| dies | {{ C.D1.dies }} | {{ C.D2.dies }} | {{ C.D3.dies }} |
+| power on the logic dies (W) | {{ sig(C.D1.power_on_logic_dies_w, 3) }} | {{ sig(C.D2.power_on_logic_dies_w, 3) }} | {{ sig(C.D3.power_on_logic_dies_w, 3) }} |
+| power density (W/mm2) | {{ sig(C.D1.power_density_w_per_mm2, 3) }} | {{ sig(C.D2.power_density_w_per_mm2, 3) }} | {{ sig(C.D3.power_density_w_per_mm2, 3) }} |
+| power in the HBM stacks (W) | {{ sig(C.D1.power_in_hbm_w, 3) }} ({{ sig(C.D1.power_per_stack_w, 3) }} per stack) | | |
+| verdict | **{{ C.D1.verdict }}** | **{{ C.D2.verdict }}** | **{{ C.D3.verdict }}** |
+
+- **D1, {{ C.D1.verdict }}.** {{ C.D1.reason }}
+- **D2, {{ C.D2.verdict }}.** {{ C.D2.reason }}.
+- **D3, negative result.** {{ C.D3.reason }}. Each measured fixed lane registers its own 128 inputs
+  and its sums; with those registers removed the lanes still need {{ C.D3.dies_combinational_cells_only }}
+  dies. The leakage is from a predictive kit at its typical corner and 25 C.
+
+## 8. Not included
+
+{% for x in BU.not_included %}
+- {{ x.what }}: {{ x.why }}.
+{% endfor %}
+
+## 9. Predictions
+
+{{ PRB.inside }} of the {{ PRB.scored }} predictions this step can test are inside their range. The
+predictions were frozen on {{ PR.frozen_on }} and are not changed; `results/predictions.json` is not
+changed by this step either.
+
+| id | claim | predicted | obtained | verdict | how |
+|---|---|---|---|---|---|
+{% for r in PRB.tested %}
+| {{ r.id }} | {{ r.claim }} | {{ r.central | sig(3) }} ({{ r.low | sig(3) }} to {{ r.high | sig(3) }}) {{ r.unit }} | {{ sig(r.obtained, 3) }}{% if r.also is defined %} ({% for k, v in r.also.items() %}{{ k }}: {{ sig(v, 3) }}{% if not loop.last %}; {% endif %}{% endfor %}){% endif %} | **{{ r.verdict }}** | {{ r.how }} ({{ r.evidence }}) |
+{% endfor %}
+
+Not tested here:
+
+| id | why |
+|---|---|
+{% for r in PRB.not_tested %}
+| {{ r.id }} | {{ r.why }} |
+{% endfor %}
