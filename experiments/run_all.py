@@ -6,10 +6,11 @@ import time
 
 def main() -> None:
     t0 = time.time()
-    from experiments import predictions, render_docs, weights, workload
+    from experiments import budget, predictions, render_docs, weights, workload
     steps = [("workload from the file headers", workload.main),
              ("what the weights look like", weights.main),
              ("score the pre-registered predictions", predictions.main),
+             ("the budget table from the measured blocks", budget.main),
              ("render docs from results", render_docs.main)]
     for name, fn in steps:
         t = time.time()

@@ -1,0 +1,2407 @@
+{
+ "label": "arithmetic on measured blocks and cited constants; no simulator, no fitted model",
+ "framing": {
+  "tokens_per_s": 1000,
+  "context_tokens": 8192,
+  "batch": 1,
+  "kv_cache": "FP16",
+  "choice": "tokens/s is chosen and the same for all three points; the table gives the lanes and units that rate needs",
+  "memory_placement": "D1 keeps the KV cache and the DeltaNet state in HBM with the weights; D2 and D3 keep them in on-die SRAM",
+  "energy_basis": "power x period from gate-level activity of the routed netlist (with the port buffers the flow adds), real activations for the lanes, the real scale operands for the multiplier, Gaussian operands for the MAC and the Hadamard unit"
+ },
+ "evidence_notes": {
+  "asap7": "Every measured block is laid out in ASAP7, a predictive 7 nm kit (asap7-2016), not a foundry process.",
+  "power": "Power is from zero-delay gate-level simulation of the routed netlists: functional transitions only, no glitches.",
+  "cell_area": "Logic area is cell area without fill and tap cells, at the utilization each layout reached; a die would be larger.",
+  "sram_area": "SRAM area is bit cells only (no periphery): a lower bound."
+ },
+ "inputs": {
+  "lane_R1_period": {
+   "key": "lane_R1_period",
+   "name": "lane R1: smallest closing clock period",
+   "value": 1590.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.R1.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "lane_R1_area": {
+   "key": "lane_R1_area",
+   "name": "lane R1: cell area (no fill, no tap cells)",
+   "value": 1511.87,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.R1.cell_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_R1_energy": {
+   "key": "lane_R1_energy",
+   "name": "lane R1: energy per weight, real activations",
+   "value": 65.6852,
+   "unit": "fJ/weight",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.R1.energy_vcd_real.per_weight_fj"
+   ],
+   "formula": ""
+  },
+  "lane_R1_comb_area": {
+   "key": "lane_R1_comb_area",
+   "name": "lane R1: combinational cell area",
+   "value": 1136.29,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.R1.combinational_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_R1_leak": {
+   "key": "lane_R1_leak",
+   "name": "lane R1: leakage power, real activations",
+   "value": 1.08376e-06,
+   "unit": "W",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.R1.power_vcd_real_w.leakage"
+   ],
+   "formula": ""
+  },
+  "lane_R2_period": {
+   "key": "lane_R2_period",
+   "name": "lane R2: smallest closing clock period",
+   "value": 920.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.R2.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "lane_R2_area": {
+   "key": "lane_R2_area",
+   "name": "lane R2: cell area (no fill, no tap cells)",
+   "value": 1209.15,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.R2.cell_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_R2_energy": {
+   "key": "lane_R2_energy",
+   "name": "lane R2: energy per weight, real activations",
+   "value": 55.1522,
+   "unit": "fJ/weight",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.R2.energy_vcd_real.per_weight_fj"
+   ],
+   "formula": ""
+  },
+  "lane_R2_comb_area": {
+   "key": "lane_R2_comb_area",
+   "name": "lane R2: combinational cell area",
+   "value": 819.338,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.R2.combinational_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_R2_leak": {
+   "key": "lane_R2_leak",
+   "name": "lane R2: leakage power, real activations",
+   "value": 9.40968e-07,
+   "unit": "W",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.R2.power_vcd_real_w.leakage"
+   ],
+   "formula": ""
+  },
+  "lane_F0_period": {
+   "key": "lane_F0_period",
+   "name": "lane F0: smallest closing clock period",
+   "value": 740.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F0.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "lane_F0_area": {
+   "key": "lane_F0_area",
+   "name": "lane F0: cell area (no fill, no tap cells)",
+   "value": 553.602,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F0.cell_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F0_energy": {
+   "key": "lane_F0_energy",
+   "name": "lane F0: energy per weight, real activations",
+   "value": 25.2674,
+   "unit": "fJ/weight",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F0.energy_vcd_real.per_weight_fj"
+   ],
+   "formula": ""
+  },
+  "lane_F0_comb_area": {
+   "key": "lane_F0_comb_area",
+   "name": "lane F0: combinational cell area",
+   "value": 336.652,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F0.combinational_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F0_leak": {
+   "key": "lane_F0_leak",
+   "name": "lane F0: leakage power, real activations",
+   "value": 3.93392e-07,
+   "unit": "W",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F0.power_vcd_real_w.leakage"
+   ],
+   "formula": ""
+  },
+  "lane_F1_period": {
+   "key": "lane_F1_period",
+   "name": "lane F1: smallest closing clock period",
+   "value": 750.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F1.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "lane_F1_area": {
+   "key": "lane_F1_area",
+   "name": "lane F1: cell area (no fill, no tap cells)",
+   "value": 553.092,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F1.cell_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F1_energy": {
+   "key": "lane_F1_energy",
+   "name": "lane F1: energy per weight, real activations",
+   "value": 25.3848,
+   "unit": "fJ/weight",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F1.energy_vcd_real.per_weight_fj"
+   ],
+   "formula": ""
+  },
+  "lane_F1_comb_area": {
+   "key": "lane_F1_comb_area",
+   "name": "lane F1: combinational cell area",
+   "value": 336.142,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F1.combinational_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F1_leak": {
+   "key": "lane_F1_leak",
+   "name": "lane F1: leakage power, real activations",
+   "value": 3.92288e-07,
+   "unit": "W",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F1.power_vcd_real_w.leakage"
+   ],
+   "formula": ""
+  },
+  "lane_F2_period": {
+   "key": "lane_F2_period",
+   "name": "lane F2: smallest closing clock period",
+   "value": 760.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F2.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "lane_F2_area": {
+   "key": "lane_F2_area",
+   "name": "lane F2: cell area (no fill, no tap cells)",
+   "value": 580.11,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F2.cell_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F2_energy": {
+   "key": "lane_F2_energy",
+   "name": "lane F2: energy per weight, real activations",
+   "value": 25.9718,
+   "unit": "fJ/weight",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F2.energy_vcd_real.per_weight_fj"
+   ],
+   "formula": ""
+  },
+  "lane_F2_comb_area": {
+   "key": "lane_F2_comb_area",
+   "name": "lane F2: combinational cell area",
+   "value": 353.828,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F2.combinational_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F2_leak": {
+   "key": "lane_F2_leak",
+   "name": "lane F2: leakage power, real activations",
+   "value": 4.14478e-07,
+   "unit": "W",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F2.power_vcd_real_w.leakage"
+   ],
+   "formula": ""
+  },
+  "lane_F3_period": {
+   "key": "lane_F3_period",
+   "name": "lane F3: smallest closing clock period",
+   "value": 720.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F3.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "lane_F3_area": {
+   "key": "lane_F3_area",
+   "name": "lane F3: cell area (no fill, no tap cells)",
+   "value": 554.549,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F3.cell_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F3_energy": {
+   "key": "lane_F3_energy",
+   "name": "lane F3: energy per weight, real activations",
+   "value": 24.0038,
+   "unit": "fJ/weight",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F3.energy_vcd_real.per_weight_fj"
+   ],
+   "formula": ""
+  },
+  "lane_F3_comb_area": {
+   "key": "lane_F3_comb_area",
+   "name": "lane F3: combinational cell area",
+   "value": 337.599,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F3.combinational_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F3_leak": {
+   "key": "lane_F3_leak",
+   "name": "lane F3: leakage power, real activations",
+   "value": 4.09681e-07,
+   "unit": "W",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F3.power_vcd_real_w.leakage"
+   ],
+   "formula": ""
+  },
+  "lane_F4_period": {
+   "key": "lane_F4_period",
+   "name": "lane F4: smallest closing clock period",
+   "value": 720.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F4.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "lane_F4_area": {
+   "key": "lane_F4_area",
+   "name": "lane F4: cell area (no fill, no tap cells)",
+   "value": 557.947,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F4.cell_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F4_energy": {
+   "key": "lane_F4_energy",
+   "name": "lane F4: energy per weight, real activations",
+   "value": 25.2676,
+   "unit": "fJ/weight",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F4.energy_vcd_real.per_weight_fj"
+   ],
+   "formula": ""
+  },
+  "lane_F4_comb_area": {
+   "key": "lane_F4_comb_area",
+   "name": "lane F4: combinational cell area",
+   "value": 340.997,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F4.combinational_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F4_leak": {
+   "key": "lane_F4_leak",
+   "name": "lane F4: leakage power, real activations",
+   "value": 3.98499e-07,
+   "unit": "W",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F4.power_vcd_real_w.leakage"
+   ],
+   "formula": ""
+  },
+  "lane_F5_period": {
+   "key": "lane_F5_period",
+   "name": "lane F5: smallest closing clock period",
+   "value": 730.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F5.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "lane_F5_area": {
+   "key": "lane_F5_area",
+   "name": "lane F5: cell area (no fill, no tap cells)",
+   "value": 559.26,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F5.cell_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F5_energy": {
+   "key": "lane_F5_energy",
+   "name": "lane F5: energy per weight, real activations",
+   "value": 25.2349,
+   "unit": "fJ/weight",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F5.energy_vcd_real.per_weight_fj"
+   ],
+   "formula": ""
+  },
+  "lane_F5_comb_area": {
+   "key": "lane_F5_comb_area",
+   "name": "lane F5: combinational cell area",
+   "value": 342.31,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F5.combinational_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F5_leak": {
+   "key": "lane_F5_leak",
+   "name": "lane F5: leakage power, real activations",
+   "value": 3.9977e-07,
+   "unit": "W",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F5.power_vcd_real_w.leakage"
+   ],
+   "formula": ""
+  },
+  "lane_F6_period": {
+   "key": "lane_F6_period",
+   "name": "lane F6: smallest closing clock period",
+   "value": 800.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F6.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "lane_F6_area": {
+   "key": "lane_F6_area",
+   "name": "lane F6: cell area (no fill, no tap cells)",
+   "value": 555.395,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F6.cell_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F6_energy": {
+   "key": "lane_F6_energy",
+   "name": "lane F6: energy per weight, real activations",
+   "value": 25.2332,
+   "unit": "fJ/weight",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F6.energy_vcd_real.per_weight_fj"
+   ],
+   "formula": ""
+  },
+  "lane_F6_comb_area": {
+   "key": "lane_F6_comb_area",
+   "name": "lane F6: combinational cell area",
+   "value": 338.445,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F6.combinational_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F6_leak": {
+   "key": "lane_F6_leak",
+   "name": "lane F6: leakage power, real activations",
+   "value": 3.99894e-07,
+   "unit": "W",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F6.power_vcd_real_w.leakage"
+   ],
+   "formula": ""
+  },
+  "lane_F7_period": {
+   "key": "lane_F7_period",
+   "name": "lane F7: smallest closing clock period",
+   "value": 730.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F7.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "lane_F7_area": {
+   "key": "lane_F7_area",
+   "name": "lane F7: cell area (no fill, no tap cells)",
+   "value": 555.483,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F7.cell_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F7_energy": {
+   "key": "lane_F7_energy",
+   "name": "lane F7: energy per weight, real activations",
+   "value": 25.0776,
+   "unit": "fJ/weight",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F7.energy_vcd_real.per_weight_fj"
+   ],
+   "formula": ""
+  },
+  "lane_F7_comb_area": {
+   "key": "lane_F7_comb_area",
+   "name": "lane F7: combinational cell area",
+   "value": 338.533,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F7.combinational_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F7_leak": {
+   "key": "lane_F7_leak",
+   "name": "lane F7: leakage power, real activations",
+   "value": 4.04211e-07,
+   "unit": "W",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F7.power_vcd_real_w.leakage"
+   ],
+   "formula": ""
+  },
+  "mult_period": {
+   "key": "mult_period",
+   "name": "mult_s16x16: smallest closing clock period",
+   "value": 780.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/mult.json:designs.mult_s16x16.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "mult_area": {
+   "key": "mult_area",
+   "name": "mult_s16x16: cell area",
+   "value": 175.252,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/mult.json:designs.mult_s16x16.cell_area_um2"
+   ],
+   "formula": ""
+  },
+  "mult_energy_scale": {
+   "key": "mult_energy_scale",
+   "name": "mult_s16x16: energy per multiply, operands of the real scale multiplies",
+   "value": 607.398,
+   "unit": "fJ/op",
+   "evidence": "measured",
+   "source": [
+    "results/mult.json:designs.mult_s16x16.stimuli.scale.energy_vcd.per_operation_fj"
+   ],
+   "formula": ""
+  },
+  "mult_energy_uniform": {
+   "key": "mult_energy_uniform",
+   "name": "mult_s16x16: energy per multiply, uniform random operands",
+   "value": 715.607,
+   "unit": "fJ/op",
+   "evidence": "measured",
+   "source": [
+    "results/mult.json:designs.mult_s16x16.stimuli.uniform.energy_vcd.per_operation_fj"
+   ],
+   "formula": ""
+  },
+  "mac_period": {
+   "key": "mac_period",
+   "name": "mac_s16x16: smallest closing clock period",
+   "value": 1070.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/mult.json:designs.mac_s16x16.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "mac_area": {
+   "key": "mac_area",
+   "name": "mac_s16x16: cell area",
+   "value": 224.386,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/mult.json:designs.mac_s16x16.cell_area_um2"
+   ],
+   "formula": ""
+  },
+  "mac_energy": {
+   "key": "mac_energy",
+   "name": "mac_s16x16: energy per multiply-accumulate, Gaussian operands",
+   "value": 912.953,
+   "unit": "fJ/op",
+   "evidence": "measured",
+   "source": [
+    "results/mult.json:designs.mac_s16x16.stimuli.gaussian.energy_vcd.per_operation_fj"
+   ],
+   "formula": ""
+  },
+  "fwht64_energy": {
+   "key": "fwht64_energy",
+   "name": "Hadamard N = 64: energy per add or subtract, Gaussian inputs",
+   "value": 216.376,
+   "unit": "fJ/op",
+   "evidence": "measured",
+   "source": [
+    "results/fwht.json:designs.fwht_n64.stimuli.gaussian.energy_vcd.per_add_or_subtract_fj"
+   ],
+   "formula": ""
+  },
+  "fwht64_area_per_pair": {
+   "key": "fwht64_area_per_pair",
+   "name": "Hadamard N = 64: cell area per add/subtract pair in hardware",
+   "value": 70.055,
+   "unit": "um2/pair",
+   "evidence": "measured",
+   "source": [
+    "results/fwht.json:designs.fwht_n64.cell_area_um2",
+    "results/fwht.json:designs.fwht_n64.add_subtract_pairs_in_hardware"
+   ],
+   "formula": ""
+  },
+  "fwht64_period": {
+   "key": "fwht64_period",
+   "name": "Hadamard N = 64: smallest closing clock period",
+   "value": 530.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/fwht.json:designs.fwht_n64.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "fwht256_energy": {
+   "key": "fwht256_energy",
+   "name": "Hadamard N = 256: energy per add or subtract, Gaussian inputs",
+   "value": 245.323,
+   "unit": "fJ/op",
+   "evidence": "measured",
+   "source": [
+    "results/fwht.json:designs.fwht_n256.stimuli.gaussian.energy_vcd.per_add_or_subtract_fj"
+   ],
+   "formula": ""
+  },
+  "fwht256_area_per_pair": {
+   "key": "fwht256_area_per_pair",
+   "name": "Hadamard N = 256: cell area per add/subtract pair in hardware",
+   "value": 75.5292,
+   "unit": "um2/pair",
+   "evidence": "measured",
+   "source": [
+    "results/fwht.json:designs.fwht_n256.cell_area_um2",
+    "results/fwht.json:designs.fwht_n256.add_subtract_pairs_in_hardware"
+   ],
+   "formula": ""
+  },
+  "fwht256_period": {
+   "key": "fwht256_period",
+   "name": "Hadamard N = 256: smallest closing clock period",
+   "value": 740.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/fwht.json:designs.fwht_n256.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "fwht1024_energy": {
+   "key": "fwht1024_energy",
+   "name": "Hadamard N = 1024: energy per add or subtract",
+   "value": 274.27,
+   "unit": "fJ/op",
+   "evidence": "estimated",
+   "source": [
+    "results/fwht.json:designs.fwht_n64",
+    "results/fwht.json:designs.fwht_n256"
+   ],
+   "formula": "straight line in log2 N through the N = 64 and N = 256 points, read at N = 1024"
+  },
+  "fwht1024_area_per_pair": {
+   "key": "fwht1024_area_per_pair",
+   "name": "Hadamard N = 1024: cell area per add/subtract pair",
+   "value": 81.0034,
+   "unit": "um2/pair",
+   "evidence": "estimated",
+   "source": [
+    "results/fwht.json:designs.fwht_n64",
+    "results/fwht.json:designs.fwht_n256"
+   ],
+   "formula": "straight line in log2 N through the N = 64 and N = 256 points, read at N = 1024"
+  },
+  "fwht1024_period": {
+   "key": "fwht1024_period",
+   "name": "Hadamard N = 1024: clock period",
+   "value": 950.0,
+   "unit": "ps",
+   "evidence": "estimated",
+   "source": [
+    "results/fwht.json:designs.fwht_n64",
+    "results/fwht.json:designs.fwht_n256"
+   ],
+   "formula": "straight line in log2 N through the N = 64 and N = 256 points, read at N = 1024"
+  },
+  "fwht1024_pairs": {
+   "key": "fwht1024_pairs",
+   "name": "Hadamard N = 1024: add/subtract pairs in hardware (N/2)",
+   "value": 512,
+   "unit": "pairs",
+   "evidence": "arithmetic",
+   "source": [
+    "results/fwht.json:block"
+   ],
+   "formula": "N/2, as in the folded unit at N = 64 and 256"
+  },
+  "fwht1024_clocks": {
+   "key": "fwht1024_clocks",
+   "name": "Hadamard N = 1024: clocks per transform (load + log2 N passes)",
+   "value": 11,
+   "unit": "clocks",
+   "evidence": "arithmetic",
+   "source": [
+    "results/fwht.json:stimulus.energy"
+   ],
+   "formula": "log2(1024) + 1"
+  },
+  "hbm_pj_bit": {
+   "key": "hbm_pj_bit",
+   "name": "HBM energy per bit",
+   "value": 3.97,
+   "unit": "pJ/bit",
+   "evidence": "cited",
+   "source": [
+    "fgdram-micro2017"
+   ],
+   "formula": "",
+   "note": "HBM2, whole access (activation, on-die data movement, I/O). No primary per-bit figure for HBM3E was found."
+  },
+  "hbm_bw": {
+   "key": "hbm_bw",
+   "name": "HBM3E bandwidth per stack",
+   "value": 1200000000000.0,
+   "unit": "B/s",
+   "evidence": "cited",
+   "source": [
+    "micron-hbm3e"
+   ],
+   "formula": "",
+   "note": "HBM3E, 1024 pins at more than 9.2 Gb/s; the vendor says 'more than 1.2 TB/s', we use 1.2"
+  },
+  "sram_bitcell": {
+   "key": "sram_bitcell",
+   "name": "SRAM bit cell, N5 high density",
+   "value": 0.021,
+   "unit": "um2/bit",
+   "evidence": "cited",
+   "source": [
+    "tsmc-n5-sram-isscc2020"
+   ],
+   "formula": "",
+   "note": "N5 high-density 6T bit cell; bit cell only, no periphery, so the area it gives is a lower bound"
+  },
+  "sram_pj_64": {
+   "key": "sram_pj_64",
+   "name": "SRAM read energy, 7 nm, 1 MB array",
+   "value": 14.0,
+   "unit": "pJ/64 bit",
+   "evidence": "cited",
+   "source": [
+    "tpuv4i-isca2021"
+   ],
+   "formula": "",
+   "note": "7 nm, 1 MB SRAM, pJ per 64-bit access (Table 2); the paper says a 7 nm 1 MB array would use several banks"
+  },
+  "reticle": {
+   "key": "reticle",
+   "name": "largest die: one exposure field",
+   "value": 858.0,
+   "unit": "mm2",
+   "evidence": "cited",
+   "source": [
+    "asml-nxe3600d"
+   ],
+   "formula": "26 mm x 33 mm",
+   "note": "maximum exposure field of the EUV scanners; a die cannot be larger without stitching"
+  },
+  "w_ops": {
+   "key": "w_ops",
+   "name": "weight terms per token (upper bound on add/subtract)",
+   "value": 25598361600,
+   "unit": "ops",
+   "evidence": "arithmetic",
+   "source": [
+    "results/workload.json:per_token.weight_ops_upper_bound"
+   ],
+   "formula": ""
+  },
+  "w_scale": {
+   "key": "w_scale",
+   "name": "scale multiplies per token",
+   "value": 199987200,
+   "unit": "ops",
+   "evidence": "arithmetic",
+   "source": [
+    "results/workload.json:per_token.scale_multiplies"
+   ],
+   "formula": ""
+  },
+  "w_had": {
+   "key": "w_had",
+   "name": "Hadamard add/subtracts per token, transforms shared by tensors with one input",
+   "value": 21729280,
+   "unit": "ops",
+   "evidence": "arithmetic",
+   "source": [
+    "results/workload.json:per_token.hadamard.addsub_shared"
+   ],
+   "formula": ""
+  },
+  "w_had_blocks": {
+   "key": "w_had_blocks",
+   "name": "Hadamard transforms per token (shared)",
+   "value": 2122,
+   "unit": "transforms",
+   "evidence": "arithmetic",
+   "source": [
+    "results/workload.json:per_token.hadamard.blocks_shared"
+   ],
+   "formula": ""
+  },
+  "w_att": {
+   "key": "w_att",
+   "name": "attention multiply-accumulates per token at 8,192 tokens of context",
+   "value": 1610612736,
+   "unit": "ops",
+   "evidence": "arithmetic",
+   "source": [
+    "results/workload.json:per_token.attention.macs_at.8192"
+   ],
+   "formula": ""
+  },
+  "w_att_per_ctx": {
+   "key": "w_att_per_ctx",
+   "name": "attention multiply-accumulates per token of context",
+   "value": 196608,
+   "unit": "ops",
+   "evidence": "arithmetic",
+   "source": [
+    "results/workload.json:per_token.attention.macs_per_context_token"
+   ],
+   "formula": ""
+  },
+  "w_state": {
+   "key": "w_state",
+   "name": "DeltaNet state multiplies per token",
+   "value": 150994944,
+   "unit": "ops",
+   "evidence": "arithmetic",
+   "source": [
+    "results/workload.json:per_token.state.multiplies_per_token"
+   ],
+   "formula": ""
+  },
+  "w_streamed": {
+   "key": "w_streamed",
+   "name": "bytes of weights and full-precision tensors read per token",
+   "value": 5704595456,
+   "unit": "B",
+   "evidence": "arithmetic",
+   "source": [
+    "results/workload.json:per_token.streamed_bytes"
+   ],
+   "formula": ""
+  },
+  "w_fp": {
+   "key": "w_fp",
+   "name": "bytes of full-precision tensors read per token",
+   "value": 104953856,
+   "unit": "B",
+   "evidence": "arithmetic",
+   "source": [
+    "results/workload.json:per_token.full_precision_bytes"
+   ],
+   "formula": ""
+  },
+  "w_state_rw": {
+   "key": "w_state_rw",
+   "name": "bytes of DeltaNet state read and written per token (FP32)",
+   "value": 301989888,
+   "unit": "B",
+   "evidence": "arithmetic",
+   "source": [
+    "results/workload.json:per_token.state.read_write_bytes_f32"
+   ],
+   "formula": ""
+  },
+  "w_state_bytes": {
+   "key": "w_state_bytes",
+   "name": "bytes of DeltaNet state held (FP32)",
+   "value": 150994944,
+   "unit": "B",
+   "evidence": "arithmetic",
+   "source": [
+    "results/workload.json:per_token.state.bytes_f32"
+   ],
+   "formula": ""
+  },
+  "w_kv_tok": {
+   "key": "w_kv_tok",
+   "name": "KV cache bytes per token of context, FP16",
+   "value": 65536.0,
+   "unit": "B",
+   "evidence": "arithmetic",
+   "source": [
+    "results/workload.json:kv.bytes_per_token.f16"
+   ],
+   "formula": ""
+  }
+ },
+ "points": {
+  "D1": {
+   "time": [
+    {
+     "key": "clock",
+     "name": "clock (lane R1)",
+     "value": 628.931,
+     "unit": "MHz",
+     "evidence": "arithmetic",
+     "source": [
+      "results/lane.json:designs.R1.clock_period_ps"
+     ],
+     "formula": "1 / 1590 ps"
+    },
+    {
+     "key": "lanes",
+     "name": "lanes R1 for 1,000 tok/s",
+     "value": 318,
+     "unit": "lanes",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.weight_ops_upper_bound",
+      "results/lane.json:designs.R1.clock_period_ps"
+     ],
+     "formula": "ceil(weight terms x tok/s / (128 weights per clock x clock)) = ceil(317.98)"
+    },
+    {
+     "key": "hbm_bytes",
+     "name": "HBM traffic per token: weights, KV cache at 8,192 tokens, DeltaNet state",
+     "value": 6543521792,
+     "unit": "B",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.streamed_bytes",
+      "results/workload.json:kv.bytes_per_token.f16",
+      "results/workload.json:per_token.state.read_write_bytes_f32"
+     ],
+     "formula": "streamed bytes + KV bytes/token x (8,192 + 1) + state read and write"
+    },
+    {
+     "key": "hbm_bw_need",
+     "name": "HBM bandwidth needed at 1,000 tok/s",
+     "value": 6.54352,
+     "unit": "TB/s",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.streamed_bytes",
+      "results/workload.json:kv.bytes_per_token.f16",
+      "results/workload.json:per_token.state.read_write_bytes_f32"
+     ],
+     "formula": "traffic per token x tok/s"
+    },
+    {
+     "key": "hbm_stacks",
+     "name": "HBM3E stacks needed",
+     "value": 6,
+     "unit": "stacks",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.streamed_bytes",
+      "results/workload.json:kv.bytes_per_token.f16",
+      "results/workload.json:per_token.state.read_write_bytes_f32",
+      "micron-hbm3e"
+     ],
+     "formula": "ceil(bandwidth / 1.2 TB/s per stack)"
+    },
+    {
+     "key": "hbm_ceiling",
+     "name": "tok/s ceiling of those stacks (bandwidth only)",
+     "value": 1100.32,
+     "unit": "tok/s",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.streamed_bytes",
+      "results/workload.json:kv.bytes_per_token.f16",
+      "results/workload.json:per_token.state.read_write_bytes_f32",
+      "micron-hbm3e"
+     ],
+     "formula": "stacks x bandwidth / traffic per token"
+    },
+    {
+     "key": "n_mult",
+     "name": "scale multipliers (mult_s16x16)",
+     "value": 156,
+     "unit": "units",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.scale_multiplies",
+      "results/mult.json:designs.mult_s16x16.clock_period_ps"
+     ],
+     "formula": "ceil(scale multiplies x tok/s x period)"
+    },
+    {
+     "key": "n_mac_att",
+     "name": "attention multiply-accumulate units (mac_s16x16)",
+     "value": 1724,
+     "unit": "units",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.attention.macs_at.8192",
+      "results/mult.json:designs.mac_s16x16.clock_period_ps"
+     ],
+     "formula": "ceil(MACs x tok/s x period)"
+    },
+    {
+     "key": "n_mac_state",
+     "name": "DeltaNet state multiply-accumulate units (mac_s16x16)",
+     "value": 162,
+     "unit": "units",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.state.multiplies_per_token",
+      "results/mult.json:designs.mac_s16x16.clock_period_ps"
+     ],
+     "formula": "ceil(multiplies x tok/s x period)"
+    },
+    {
+     "key": "n_had",
+     "name": "Hadamard units, N = 1024",
+     "value": 1,
+     "unit": "units",
+     "evidence": "estimated",
+     "source": [
+      "results/workload.json:per_token.hadamard.blocks_shared",
+      "results/fwht.json:designs.fwht_n64",
+      "results/fwht.json:designs.fwht_n256"
+     ],
+     "formula": "ceil(transforms x tok/s x 11 clocks x period) = ceil(0.0222)"
+    }
+   ],
+   "energy": [
+    {
+     "key": "lanes",
+     "name": "ternary lanes R1",
+     "value": 1.68143,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.weight_ops_upper_bound",
+      "results/lane.json:designs.R1.energy_vcd_real.per_weight_fj"
+     ],
+     "formula": "weight terms x 65.69 fJ/weight"
+    },
+    {
+     "key": "scale",
+     "name": "scale multiplies",
+     "value": 0.121472,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.scale_multiplies",
+      "results/mult.json:designs.mult_s16x16.stimuli.scale.energy_vcd.per_operation_fj"
+     ],
+     "formula": "scale multiplies x 607.4 fJ"
+    },
+    {
+     "key": "hadamard",
+     "name": "Hadamard add/subtracts, N = 1024",
+     "value": 0.00595969,
+     "unit": "mJ/token",
+     "evidence": "estimated",
+     "source": [
+      "results/workload.json:per_token.hadamard.addsub_shared",
+      "results/fwht.json:designs.fwht_n64",
+      "results/fwht.json:designs.fwht_n256"
+     ],
+     "formula": "add/subtracts x 274.3 fJ (estimated)"
+    },
+    {
+     "key": "attention",
+     "name": "attention MACs at 8,192 tokens",
+     "value": 1.47041,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.attention.macs_at.8192",
+      "results/mult.json:designs.mac_s16x16.stimuli.gaussian.energy_vcd.per_operation_fj"
+     ],
+     "formula": "MACs x 913.0 fJ"
+    },
+    {
+     "key": "state",
+     "name": "DeltaNet state multiplies",
+     "value": 0.137851,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.state.multiplies_per_token",
+      "results/mult.json:designs.mac_s16x16.stimuli.gaussian.energy_vcd.per_operation_fj"
+     ],
+     "formula": "multiplies x 913.0 fJ"
+    },
+    {
+     "key": "mem_weights",
+     "name": "weights and full-precision tensors read from HBM",
+     "value": 181.178,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.streamed_bytes",
+      "fgdram-micro2017"
+     ],
+     "formula": "5,704,595,456 B x 8 x 3.97 pJ/bit"
+    },
+    {
+     "key": "mem_kv",
+     "name": "KV cache read (8,192 tokens) and written (1 token), HBM",
+     "value": 17.0531,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:kv.bytes_per_token.f16",
+      "fgdram-micro2017"
+     ],
+     "formula": "536,936,448 B x 8 x 3.97 pJ/bit; a write costs a read"
+    },
+    {
+     "key": "mem_state",
+     "name": "DeltaNet state read and written, HBM",
+     "value": 9.5912,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.state.read_write_bytes_f32",
+      "fgdram-micro2017"
+     ],
+     "formula": "301,989,888 B x 8 x 3.97 pJ/bit; a write costs a read"
+    }
+   ],
+   "area": [
+    {
+     "key": "lanes",
+     "name": "lanes R1",
+     "value": 0.480776,
+     "unit": "mm2",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.weight_ops_upper_bound",
+      "results/lane.json:designs.R1.clock_period_ps",
+      "results/lane.json:designs.R1.cell_area_um2"
+     ],
+     "formula": "318 x 1511.9 um2"
+    },
+    {
+     "key": "hadamard",
+     "name": "Hadamard unit(s), N = 1024",
+     "value": 0.0414738,
+     "unit": "mm2",
+     "evidence": "estimated",
+     "source": [
+      "results/fwht.json:designs.fwht_n64",
+      "results/fwht.json:designs.fwht_n256",
+      "results/fwht.json:block"
+     ],
+     "formula": "1 x 512 pairs x 81.0 um2"
+    },
+    {
+     "key": "mult",
+     "name": "scale multipliers",
+     "value": 0.0273393,
+     "unit": "mm2",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.scale_multiplies",
+      "results/mult.json:designs.mult_s16x16.clock_period_ps",
+      "results/mult.json:designs.mult_s16x16.cell_area_um2"
+     ],
+     "formula": "156 x 175.3 um2"
+    },
+    {
+     "key": "mac",
+     "name": "attention and state MAC units",
+     "value": 0.423191,
+     "unit": "mm2",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.attention.macs_at.8192",
+      "results/workload.json:per_token.state.multiplies_per_token",
+      "results/mult.json:designs.mac_s16x16.clock_period_ps",
+      "results/mult.json:designs.mac_s16x16.cell_area_um2"
+     ],
+     "formula": "(1724 + 162) x 224.4 um2"
+    }
+   ],
+   "energy_total": {
+    "value": 211.239,
+    "unit": "mJ/token",
+    "evidence": "estimated"
+   },
+   "area_total": {
+    "value": 0.97278,
+    "unit": "mm2",
+    "evidence": "estimated"
+   },
+   "estimated_share": {
+    "energy": 2.8213e-05,
+    "area": 0.0426342
+   },
+   "power_w": {
+    "total": 211.239,
+    "on_logic_dies": 3.41713
+   },
+   "name": "weights in HBM",
+   "lane_choice": "R1, because HBM holds the PTQ1_0 bytes as the file stores them (28 bytes per 128 weights) and R1 takes those bytes and unpacks them in its measured area and energy. R2 takes two-bit codes, which would need 34 bytes per group (PQ2_0) from HBM, or an unpacker that was not laid out."
+  },
+  "D2": {
+   "time": [
+    {
+     "key": "clock",
+     "name": "clock (lane R1)",
+     "value": 628.931,
+     "unit": "MHz",
+     "evidence": "arithmetic",
+     "source": [
+      "results/lane.json:designs.R1.clock_period_ps"
+     ],
+     "formula": "1 / 1590 ps"
+    },
+    {
+     "key": "lanes",
+     "name": "lanes R1 for 1,000 tok/s",
+     "value": 318,
+     "unit": "lanes",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.weight_ops_upper_bound",
+      "results/lane.json:designs.R1.clock_period_ps"
+     ],
+     "formula": "ceil(weight terms x tok/s / (128 weights per clock x clock)) = ceil(317.98)"
+    },
+    {
+     "key": "n_mult",
+     "name": "scale multipliers (mult_s16x16)",
+     "value": 156,
+     "unit": "units",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.scale_multiplies",
+      "results/mult.json:designs.mult_s16x16.clock_period_ps"
+     ],
+     "formula": "ceil(scale multiplies x tok/s x period)"
+    },
+    {
+     "key": "n_mac_att",
+     "name": "attention multiply-accumulate units (mac_s16x16)",
+     "value": 1724,
+     "unit": "units",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.attention.macs_at.8192",
+      "results/mult.json:designs.mac_s16x16.clock_period_ps"
+     ],
+     "formula": "ceil(MACs x tok/s x period)"
+    },
+    {
+     "key": "n_mac_state",
+     "name": "DeltaNet state multiply-accumulate units (mac_s16x16)",
+     "value": 162,
+     "unit": "units",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.state.multiplies_per_token",
+      "results/mult.json:designs.mac_s16x16.clock_period_ps"
+     ],
+     "formula": "ceil(multiplies x tok/s x period)"
+    },
+    {
+     "key": "n_had",
+     "name": "Hadamard units, N = 1024",
+     "value": 1,
+     "unit": "units",
+     "evidence": "estimated",
+     "source": [
+      "results/workload.json:per_token.hadamard.blocks_shared",
+      "results/fwht.json:designs.fwht_n64",
+      "results/fwht.json:designs.fwht_n256"
+     ],
+     "formula": "ceil(transforms x tok/s x 11 clocks x period) = ceil(0.0222)"
+    }
+   ],
+   "energy": [
+    {
+     "key": "lanes",
+     "name": "ternary lanes R1",
+     "value": 1.68143,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.weight_ops_upper_bound",
+      "results/lane.json:designs.R1.energy_vcd_real.per_weight_fj"
+     ],
+     "formula": "weight terms x 65.69 fJ/weight"
+    },
+    {
+     "key": "scale",
+     "name": "scale multiplies",
+     "value": 0.121472,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.scale_multiplies",
+      "results/mult.json:designs.mult_s16x16.stimuli.scale.energy_vcd.per_operation_fj"
+     ],
+     "formula": "scale multiplies x 607.4 fJ"
+    },
+    {
+     "key": "hadamard",
+     "name": "Hadamard add/subtracts, N = 1024",
+     "value": 0.00595969,
+     "unit": "mJ/token",
+     "evidence": "estimated",
+     "source": [
+      "results/workload.json:per_token.hadamard.addsub_shared",
+      "results/fwht.json:designs.fwht_n64",
+      "results/fwht.json:designs.fwht_n256"
+     ],
+     "formula": "add/subtracts x 274.3 fJ (estimated)"
+    },
+    {
+     "key": "attention",
+     "name": "attention MACs at 8,192 tokens",
+     "value": 1.47041,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.attention.macs_at.8192",
+      "results/mult.json:designs.mac_s16x16.stimuli.gaussian.energy_vcd.per_operation_fj"
+     ],
+     "formula": "MACs x 913.0 fJ"
+    },
+    {
+     "key": "state",
+     "name": "DeltaNet state multiplies",
+     "value": 0.137851,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.state.multiplies_per_token",
+      "results/mult.json:designs.mac_s16x16.stimuli.gaussian.energy_vcd.per_operation_fj"
+     ],
+     "formula": "multiplies x 913.0 fJ"
+    },
+    {
+     "key": "mem_weights",
+     "name": "weights and full-precision tensors read from on-die SRAM",
+     "value": 9.98304,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.streamed_bytes",
+      "tpuv4i-isca2021"
+     ],
+     "formula": "5,704,595,456 B x 8 x 0.2188 pJ/bit"
+    },
+    {
+     "key": "mem_kv",
+     "name": "KV cache read (8,192 tokens) and written (1 token), on-die SRAM",
+     "value": 0.939639,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:kv.bytes_per_token.f16",
+      "tpuv4i-isca2021"
+     ],
+     "formula": "536,936,448 B x 8 x 0.2188 pJ/bit; a write costs a read"
+    },
+    {
+     "key": "mem_state",
+     "name": "DeltaNet state read and written, on-die SRAM",
+     "value": 0.528482,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.state.read_write_bytes_f32",
+      "tpuv4i-isca2021"
+     ],
+     "formula": "301,989,888 B x 8 x 0.2188 pJ/bit; a write costs a read"
+    }
+   ],
+   "area": [
+    {
+     "key": "lanes",
+     "name": "lanes R1",
+     "value": 0.480776,
+     "unit": "mm2",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.weight_ops_upper_bound",
+      "results/lane.json:designs.R1.clock_period_ps",
+      "results/lane.json:designs.R1.cell_area_um2"
+     ],
+     "formula": "318 x 1511.9 um2"
+    },
+    {
+     "key": "sram_weights",
+     "name": "SRAM: weights and full-precision tensors",
+     "value": 958.372,
+     "unit": "mm2",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.streamed_bytes",
+      "tsmc-n5-sram-isscc2020"
+     ],
+     "formula": "45,636,763,648 bit x 0.021 um2/bit (bit cells only)"
+    },
+    {
+     "key": "sram_kv_state",
+     "name": "SRAM: KV cache at 8,192 tokens and DeltaNet state",
+     "value": 115.561,
+     "unit": "mm2",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:kv.bytes_per_token.f16",
+      "results/workload.json:per_token.state.bytes_f32",
+      "tsmc-n5-sram-isscc2020"
+     ],
+     "formula": "687,865,856 B x 8 x 0.021 um2/bit"
+    },
+    {
+     "key": "hadamard",
+     "name": "Hadamard unit(s), N = 1024",
+     "value": 0.0414738,
+     "unit": "mm2",
+     "evidence": "estimated",
+     "source": [
+      "results/fwht.json:designs.fwht_n64",
+      "results/fwht.json:designs.fwht_n256",
+      "results/fwht.json:block"
+     ],
+     "formula": "1 x 512 pairs x 81.0 um2"
+    },
+    {
+     "key": "mult",
+     "name": "scale multipliers",
+     "value": 0.0273393,
+     "unit": "mm2",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.scale_multiplies",
+      "results/mult.json:designs.mult_s16x16.clock_period_ps",
+      "results/mult.json:designs.mult_s16x16.cell_area_um2"
+     ],
+     "formula": "156 x 175.3 um2"
+    },
+    {
+     "key": "mac",
+     "name": "attention and state MAC units",
+     "value": 0.423191,
+     "unit": "mm2",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.attention.macs_at.8192",
+      "results/workload.json:per_token.state.multiplies_per_token",
+      "results/mult.json:designs.mac_s16x16.clock_period_ps",
+      "results/mult.json:designs.mac_s16x16.cell_area_um2"
+     ],
+     "formula": "(1724 + 162) x 224.4 um2"
+    }
+   ],
+   "energy_total": {
+    "value": 14.8683,
+    "unit": "mJ/token",
+    "evidence": "estimated"
+   },
+   "area_total": {
+    "value": 1074.91,
+    "unit": "mm2",
+    "evidence": "estimated"
+   },
+   "estimated_share": {
+    "energy": 0.000400832,
+    "area": 3.85836e-05
+   },
+   "power_w": {
+    "total": 14.8683,
+    "on_logic_dies": 14.8683
+   },
+   "name": "weights in on-die SRAM",
+   "lane_choice": "R1, for the same reason: SRAM holding PTQ1_0 bytes needs 1.75 bits per weight against 2.125 for two-bit codes, and SRAM is almost all of the area."
+  },
+  "D3": {
+   "time": [
+    {
+     "key": "clock",
+     "name": "clock (slowest fixed lane, F0..F7 share one clock)",
+     "value": 1250.0,
+     "unit": "MHz",
+     "evidence": "arithmetic",
+     "source": [
+      "results/lane.json:designs.F0.clock_period_ps",
+      "results/lane.json:designs.F1.clock_period_ps",
+      "results/lane.json:designs.F2.clock_period_ps",
+      "results/lane.json:designs.F3.clock_period_ps",
+      "results/lane.json:designs.F4.clock_period_ps",
+      "results/lane.json:designs.F5.clock_period_ps",
+      "results/lane.json:designs.F6.clock_period_ps",
+      "results/lane.json:designs.F7.clock_period_ps"
+     ],
+     "formula": "1 / max(F0..F7 period) = 1 / 800 ps"
+    },
+    {
+     "key": "lanes",
+     "name": "lanes: one hard-wired lane per group of 128 weights",
+     "value": 199987200,
+     "unit": "lanes",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.weight_ops_upper_bound"
+     ],
+     "formula": "weight terms / 128; independent of tokens/s"
+    },
+    {
+     "key": "duty",
+     "name": "share of clocks a fixed lane is busy at 1,000 tok/s",
+     "value": 8e-07,
+     "unit": "share",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.weight_ops_upper_bound",
+      "results/lane.json:designs.F0.clock_period_ps",
+      "results/lane.json:designs.F1.clock_period_ps",
+      "results/lane.json:designs.F2.clock_period_ps",
+      "results/lane.json:designs.F3.clock_period_ps",
+      "results/lane.json:designs.F4.clock_period_ps",
+      "results/lane.json:designs.F5.clock_period_ps",
+      "results/lane.json:designs.F6.clock_period_ps",
+      "results/lane.json:designs.F7.clock_period_ps"
+     ],
+     "formula": "each lane computes once per token: tok/s x period"
+    },
+    {
+     "key": "n_mult",
+     "name": "scale multipliers (mult_s16x16)",
+     "value": 156,
+     "unit": "units",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.scale_multiplies",
+      "results/mult.json:designs.mult_s16x16.clock_period_ps"
+     ],
+     "formula": "ceil(scale multiplies x tok/s x period)"
+    },
+    {
+     "key": "n_mac_att",
+     "name": "attention multiply-accumulate units (mac_s16x16)",
+     "value": 1724,
+     "unit": "units",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.attention.macs_at.8192",
+      "results/mult.json:designs.mac_s16x16.clock_period_ps"
+     ],
+     "formula": "ceil(MACs x tok/s x period)"
+    },
+    {
+     "key": "n_mac_state",
+     "name": "DeltaNet state multiply-accumulate units (mac_s16x16)",
+     "value": 162,
+     "unit": "units",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.state.multiplies_per_token",
+      "results/mult.json:designs.mac_s16x16.clock_period_ps"
+     ],
+     "formula": "ceil(multiplies x tok/s x period)"
+    },
+    {
+     "key": "n_had",
+     "name": "Hadamard units, N = 1024",
+     "value": 1,
+     "unit": "units",
+     "evidence": "estimated",
+     "source": [
+      "results/workload.json:per_token.hadamard.blocks_shared",
+      "results/fwht.json:designs.fwht_n64",
+      "results/fwht.json:designs.fwht_n256"
+     ],
+     "formula": "ceil(transforms x tok/s x 11 clocks x period) = ceil(0.0222)"
+    }
+   ],
+   "energy": [
+    {
+     "key": "lanes",
+     "name": "ternary lanes, fixed (mean of F0..F7)",
+     "value": 0.644571,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.weight_ops_upper_bound",
+      "results/lane.json:designs.F0.energy_vcd_real.per_weight_fj",
+      "results/lane.json:designs.F1.energy_vcd_real.per_weight_fj",
+      "results/lane.json:designs.F2.energy_vcd_real.per_weight_fj",
+      "results/lane.json:designs.F3.energy_vcd_real.per_weight_fj",
+      "results/lane.json:designs.F4.energy_vcd_real.per_weight_fj",
+      "results/lane.json:designs.F5.energy_vcd_real.per_weight_fj",
+      "results/lane.json:designs.F6.energy_vcd_real.per_weight_fj",
+      "results/lane.json:designs.F7.energy_vcd_real.per_weight_fj"
+     ],
+     "formula": "weight terms x 25.18 fJ/weight",
+     "spread": {
+      "min": 0.614459,
+      "max": 0.664836,
+      "per_weight_fj": {
+       "min": 24.0038,
+       "mean": 25.1802,
+       "max": 25.9718
+      }
+     }
+    },
+    {
+     "key": "lane_leak",
+     "name": "fixed lanes leaking while idle, 1,000 tok/s",
+     "value": 80.3001,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.weight_ops_upper_bound",
+      "results/lane.json:designs.F0.power_vcd_real_w.leakage",
+      "results/lane.json:designs.F1.power_vcd_real_w.leakage",
+      "results/lane.json:designs.F2.power_vcd_real_w.leakage",
+      "results/lane.json:designs.F3.power_vcd_real_w.leakage",
+      "results/lane.json:designs.F4.power_vcd_real_w.leakage",
+      "results/lane.json:designs.F5.power_vcd_real_w.leakage",
+      "results/lane.json:designs.F6.power_vcd_real_w.leakage",
+      "results/lane.json:designs.F7.power_vcd_real_w.leakage"
+     ],
+     "formula": "lanes x 402 nW (mean F0..F7) x (1/tok/s - one period); no power gating",
+     "spread": {
+      "min": 78.4525,
+      "max": 82.8902
+     }
+    },
+    {
+     "key": "scale",
+     "name": "scale multiplies",
+     "value": 0.121472,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.scale_multiplies",
+      "results/mult.json:designs.mult_s16x16.stimuli.scale.energy_vcd.per_operation_fj"
+     ],
+     "formula": "scale multiplies x 607.4 fJ"
+    },
+    {
+     "key": "hadamard",
+     "name": "Hadamard add/subtracts, N = 1024",
+     "value": 0.00595969,
+     "unit": "mJ/token",
+     "evidence": "estimated",
+     "source": [
+      "results/workload.json:per_token.hadamard.addsub_shared",
+      "results/fwht.json:designs.fwht_n64",
+      "results/fwht.json:designs.fwht_n256"
+     ],
+     "formula": "add/subtracts x 274.3 fJ (estimated)"
+    },
+    {
+     "key": "attention",
+     "name": "attention MACs at 8,192 tokens",
+     "value": 1.47041,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.attention.macs_at.8192",
+      "results/mult.json:designs.mac_s16x16.stimuli.gaussian.energy_vcd.per_operation_fj"
+     ],
+     "formula": "MACs x 913.0 fJ"
+    },
+    {
+     "key": "state",
+     "name": "DeltaNet state multiplies",
+     "value": 0.137851,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.state.multiplies_per_token",
+      "results/mult.json:designs.mac_s16x16.stimuli.gaussian.energy_vcd.per_operation_fj"
+     ],
+     "formula": "multiplies x 913.0 fJ"
+    },
+    {
+     "key": "mem_weights",
+     "name": "full-precision tensors read from SRAM (the ternary weights are logic)",
+     "value": 0.183669,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.full_precision_bytes",
+      "tpuv4i-isca2021"
+     ],
+     "formula": "104,953,856 B x 8 x 0.2188 pJ/bit"
+    },
+    {
+     "key": "mem_kv",
+     "name": "KV cache read (8,192 tokens) and written (1 token), on-die SRAM",
+     "value": 0.939639,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:kv.bytes_per_token.f16",
+      "tpuv4i-isca2021"
+     ],
+     "formula": "536,936,448 B x 8 x 0.2188 pJ/bit; a write costs a read"
+    },
+    {
+     "key": "mem_state",
+     "name": "DeltaNet state read and written, on-die SRAM",
+     "value": 0.528482,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.state.read_write_bytes_f32",
+      "tpuv4i-isca2021"
+     ],
+     "formula": "301,989,888 B x 8 x 0.2188 pJ/bit; a write costs a read"
+    }
+   ],
+   "area": [
+    {
+     "key": "lanes",
+     "name": "fixed lanes (mean of F0..F7)",
+     "value": 111729.0,
+     "unit": "mm2",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.weight_ops_upper_bound",
+      "results/lane.json:designs.F0.cell_area_um2",
+      "results/lane.json:designs.F1.cell_area_um2",
+      "results/lane.json:designs.F2.cell_area_um2",
+      "results/lane.json:designs.F3.cell_area_um2",
+      "results/lane.json:designs.F4.cell_area_um2",
+      "results/lane.json:designs.F5.cell_area_um2",
+      "results/lane.json:designs.F6.cell_area_um2",
+      "results/lane.json:designs.F7.cell_area_um2"
+     ],
+     "formula": "lanes x 558.7 um2",
+     "spread": {
+      "min": 110611.0,
+      "max": 116015.0,
+      "per_weight_um2": {
+       "min": 4.32103,
+       "mean": 4.36468,
+       "max": 4.53211
+      }
+     }
+    },
+    {
+     "key": "sram_weights",
+     "name": "SRAM: full-precision tensors",
+     "value": 17.6322,
+     "unit": "mm2",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.full_precision_bytes",
+      "tsmc-n5-sram-isscc2020"
+     ],
+     "formula": "839,630,848 bit x 0.021 um2/bit (bit cells only)"
+    },
+    {
+     "key": "sram_kv_state",
+     "name": "SRAM: KV cache at 8,192 tokens and DeltaNet state",
+     "value": 115.561,
+     "unit": "mm2",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:kv.bytes_per_token.f16",
+      "results/workload.json:per_token.state.bytes_f32",
+      "tsmc-n5-sram-isscc2020"
+     ],
+     "formula": "687,865,856 B x 8 x 0.021 um2/bit"
+    },
+    {
+     "key": "hadamard",
+     "name": "Hadamard unit(s), N = 1024",
+     "value": 0.0414738,
+     "unit": "mm2",
+     "evidence": "estimated",
+     "source": [
+      "results/fwht.json:designs.fwht_n64",
+      "results/fwht.json:designs.fwht_n256",
+      "results/fwht.json:block"
+     ],
+     "formula": "1 x 512 pairs x 81.0 um2"
+    },
+    {
+     "key": "mult",
+     "name": "scale multipliers",
+     "value": 0.0273393,
+     "unit": "mm2",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.scale_multiplies",
+      "results/mult.json:designs.mult_s16x16.clock_period_ps",
+      "results/mult.json:designs.mult_s16x16.cell_area_um2"
+     ],
+     "formula": "156 x 175.3 um2"
+    },
+    {
+     "key": "mac",
+     "name": "attention and state MAC units",
+     "value": 0.423191,
+     "unit": "mm2",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.attention.macs_at.8192",
+      "results/workload.json:per_token.state.multiplies_per_token",
+      "results/mult.json:designs.mac_s16x16.clock_period_ps",
+      "results/mult.json:designs.mac_s16x16.cell_area_um2"
+     ],
+     "formula": "(1724 + 162) x 224.4 um2"
+    }
+   ],
+   "energy_total": {
+    "value": 84.3322,
+    "unit": "mJ/token",
+    "evidence": "estimated"
+   },
+   "area_total": {
+    "value": 111862.0,
+    "unit": "mm2",
+    "evidence": "estimated"
+   },
+   "estimated_share": {
+    "energy": 7.06693e-05,
+    "area": 3.70757e-07
+   },
+   "power_w": {
+    "total": 84.3322,
+    "on_logic_dies": 84.3322
+   },
+   "name": "weights fixed as logic",
+   "lane_choice": "F0..F7: eight lanes each hard-wired to one real group of 128 weights; the table uses their mean and gives the spread."
+  }
+ },
+ "checks": {
+  "reticle_mm2": 858.0,
+  "reticle_source": [
+   "asml-nxe3600d"
+  ],
+  "power_density_limit_w_per_mm2": 1.0,
+  "power_density_limit_source": "assumption",
+  "D1": {
+   "area_mm2": 0.97278,
+   "dies": 1,
+   "die_rule": "ceil(counted area / one exposure field); full fields, no yield, no spacing",
+   "power_on_logic_dies_w": 3.41713,
+   "power_density_w_per_mm2": 3.51275,
+   "hbm_stacks": 6,
+   "power_in_hbm_w": 207.822,
+   "power_per_stack_w": 34.637,
+   "spread_area_for_limit_mm2": 3.41713,
+   "verdict": "flagged",
+   "reason": "The counted cells are 0.97 mm2 at 3.5 W/mm2, above the 1 W/mm2 assumption; spread over 3 mm2 or more they are not. The die of a chip with 6 HBM stacks is set by the HBM interfaces and I/O, which are not counted. Plausible to package as one logic die and 6 stacks, if the logic is spread out."
+  },
+  "D2": {
+   "area_mm2": 1074.91,
+   "dies": 2,
+   "die_rule": "ceil(counted area / one exposure field); full fields, no yield, no spacing",
+   "power_on_logic_dies_w": 14.8683,
+   "power_density_w_per_mm2": 0.0138322,
+   "verdict": "plausible",
+   "reason": "2 dies of SRAM and lanes at 0.014 W/mm2. They need die-to-die links, which are not counted"
+  },
+  "D3": {
+   "area_mm2": 111862.0,
+   "dies": 131,
+   "die_rule": "ceil(counted area / one exposure field); full fields, no yield, no spacing",
+   "power_on_logic_dies_w": 84.3322,
+   "power_density_w_per_mm2": 0.000753892,
+   "dies_combinational_cells_only": 80,
+   "combinational_cells_only_note": "the same count with the lanes' registers removed (each measured lane registers its own inputs and sums; an array could share some of them)",
+   "verdict": "negative",
+   "reason": "131 reticle-sized dies of fixed logic for one model; power density is low (0.0008 W/mm2), but no package holds that many dies, and the idle leakage of the hard-wired lanes is 80 W at 1,000 tok/s"
+  }
+ },
+ "what_ifs": [
+  {
+   "what": "D1 with HBM at 6.24 pJ/bit instead of 3.97",
+   "source": "ayna-hbm-2026",
+   "note": "the lowest modeled HBM4 read energy in the paper (4.8 Gb/s per pin); the paper puts HBM4 below HBM3E at 6.4 Gb/s per pin, so modeled HBM3E is above it. A model validated against H200 HBM3E power, standby power included",
+   "line": "D1 energy total",
+   "base": 211.239,
+   "what_if": 330.07,
+   "unit": "mJ/token"
+  },
+  {
+   "what": "D2 with SRAM at the macro density 38.1 Mbit/mm2 instead of bit cells only",
+   "source": "tsmc-n2-sram-isscc2025",
+   "note": "macro density of a 0.021 um2 bit cell with its periphery, in N2; an N5 macro with the same cell is no denser",
+   "line": "D2 area total",
+   "base": 1074.91,
+   "what_if": 1343.22,
+   "unit": "mm2",
+   "dies_base": 2,
+   "dies_what_if": 2
+  },
+  {
+   "what": "D2 with SRAM reads at 7.5 pJ per 64 bits (8 KB array) instead of 14.0 (1 MB)",
+   "source": "tpuv4i-isca2021",
+   "note": "7 nm, 8 KB SRAM, the same table: the best case of a small bank next to each lane",
+   "line": "D2 energy total",
+   "base": 14.8683,
+   "what_if": 9.55168,
+   "unit": "mJ/token"
+  }
+ ],
+ "not_included": [
+  {
+   "what": "the DeltaNet block in fixed point",
+   "why": "not designed; its state multiplies are costed with the 16-bit MAC"
+  },
+  {
+   "what": "whole-model numerics",
+   "why": "no check that 16-bit integer MACs and the integer Hadamard unit keep the model's output"
+  },
+  {
+   "what": "the vision tower",
+   "why": "text only"
+  },
+  {
+   "what": "prefill",
+   "why": "decode only, batch 1"
+  },
+  {
+   "what": "interconnect between dies",
+   "why": "not designed; D2 and D3 need it"
+  },
+  {
+   "what": "control",
+   "why": "no sequencer, address generation or scheduling logic was laid out"
+  },
+  {
+   "what": "clock tree beyond the lane layouts",
+   "why": "only the clock buffers inside each measured block are counted"
+  },
+  {
+   "what": "I/O",
+   "why": "no HBM interface, pads or chip-to-chip links; the HBM energy per bit is the memory's own"
+  },
+  {
+   "what": "test",
+   "why": "no scan or built-in self-test"
+  },
+  {
+   "what": "the reduction of group sums across a row and the output accumulation",
+   "why": "each lane gives four sums of 32 weights; adding them across the groups of a row was not laid out"
+  },
+  {
+   "what": "normalization, softmax, SiLU, RoPE, the sigmoid gates and the 1.1M MLP gate multiplies",
+   "why": "elementwise work, not laid out"
+  },
+  {
+   "what": "the DeltaNet convolution state and the embedding row read",
+   "why": "small next to the lines shown (1.5M values; 1,120 bytes)"
+  },
+  {
+   "what": "SRAM leakage and SRAM periphery",
+   "why": "no primary source read for leakage per bit; bit-cell area excludes periphery (what-if 2 shows a macro density)"
+  },
+  {
+   "what": "leakage of idle multipliers and of the Hadamard unit",
+   "why": "units are sized to be busy at the chosen rate; only the idle fixed lanes of D3 are costed"
+  },
+  {
+   "what": "the draft head",
+   "why": "plain decoding"
+  }
+ ],
+ "predictions": {
+  "note": "frozen predictions from data/preregistration.yaml; results/predictions.json is not changed by this step",
+  "tested": [
+   {
+    "id": "P22",
+    "claim": "Share of arithmetic energy per token that is not ternary add/subtract, one request at 8K context, FP16 KV cache",
+    "unit": "share",
+    "central": 0.6,
+    "low": 0.35,
+    "high": 0.85,
+    "obtained": 0.50794,
+    "verdict": "inside",
+    "how": "(scale + Hadamard + attention + state) / (those + ternary lanes R1), 8,192 tokens; memory and leakage excluded",
+    "evidence": "estimated",
+    "also": {
+     "with fixed lanes (D3)": 0.729202
+    }
+   },
+   {
+    "id": "P23",
+    "claim": "Context length at which attention arithmetic uses as much energy as ternary arithmetic, FP16 KV cache",
+    "unit": "tokens",
+    "central": 5000.0,
+    "low": 2000.0,
+    "high": 13000.0,
+    "obtained": 9367.65,
+    "verdict": "inside",
+    "how": "ternary lane energy R1 / (attention MACs per context token x MAC energy)",
+    "evidence": "arithmetic",
+    "also": {
+     "with fixed lanes (D3)": 3591.05
+    }
+   },
+   {
+    "id": "P24",
+    "claim": "DeltaNet state arithmetic as a share of arithmetic energy per token, one request at 8K context",
+    "unit": "share",
+    "central": 0.08,
+    "low": 0.03,
+    "high": 0.2,
+    "obtained": 0.0403412,
+    "verdict": "inside",
+    "how": "state / arithmetic energy, lanes R1, 8,192 tokens",
+    "evidence": "estimated",
+    "also": {
+     "with fixed lanes (D3)": 0.0579142
+    }
+   },
+   {
+    "id": "P25",
+    "claim": "Hadamard transforms as a share of arithmetic energy per token, one request at 8K context",
+    "unit": "share",
+    "central": 0.01,
+    "low": 0.003,
+    "high": 0.05,
+    "obtained": 0.00174406,
+    "verdict": "below",
+    "how": "Hadamard / arithmetic energy, lanes R1, 8,192 tokens; N = 1024 estimated",
+    "evidence": "estimated",
+    "also": {
+     "with fixed lanes (D3)": 0.00250379
+    }
+   },
+   {
+    "id": "P28",
+    "claim": "Area of a lane hard-wired to one real group of 128 weights, relative to a reloadable lane (both placed and routed on ASAP7, one group per clock)",
+    "unit": "ratio",
+    "central": 0.5,
+    "low": 0.3,
+    "high": 0.8,
+    "obtained": 0.462044,
+    "verdict": "inside",
+    "how": "mean cell area of F0..F7 / cell area of R2",
+    "evidence": "measured",
+    "also": {
+     "against R1": 0.369528,
+     "F min / R2": 0.457422,
+     "F max / R2": 0.479767
+    }
+   },
+   {
+    "id": "P29",
+    "claim": "Fixed-weight store as logic on ASAP7: weights per mm2 of placed and routed cells",
+    "unit": "million weights per mm2",
+    "central": 35.0,
+    "low": 15.0,
+    "high": 70.0,
+    "obtained": 0.229112,
+    "verdict": "below",
+    "how": "128 weights / mean cell area of F0..F7 (um2), = million weights per mm2",
+    "evidence": "measured",
+    "also": {
+     "F0..F7 min": 0.220648,
+     "F0..F7 max": 0.231426
+    }
+   },
+   {
+    "id": "P30",
+    "claim": "Silicon area of D2 relative to D3 (cost of reloadable weights)",
+    "unit": "ratio",
+    "central": 3.0,
+    "low": 1.5,
+    "high": 6.0,
+    "obtained": 0.00960918,
+    "verdict": "below",
+    "how": "D2 area total / D3 area total",
+    "evidence": "estimated"
+   },
+   {
+    "id": "P31",
+    "claim": "Dies in D2 (all 26.9B weights reloadable on the die)",
+    "unit": "dies",
+    "central": 6.0,
+    "low": 3.0,
+    "high": 10.0,
+    "obtained": 2,
+    "verdict": "below",
+    "how": "ceil(D2 area total / one exposure field)",
+    "evidence": "estimated"
+   },
+   {
+    "id": "P32",
+    "claim": "Energy of the reloadable ternary lane per weight, placed and routed on ASAP7, activity from real activations",
+    "unit": "fJ per weight",
+    "central": 20.0,
+    "low": 8.0,
+    "high": 60.0,
+    "obtained": 55.1522,
+    "verdict": "inside",
+    "how": "R2 energy per weight, real activations",
+    "evidence": "measured",
+    "also": {
+     "R1": 65.6852
+    }
+   },
+   {
+    "id": "P33",
+    "claim": "Energy of the fixed ternary lane per weight, same conditions",
+    "unit": "fJ per weight",
+    "central": 10.0,
+    "low": 4.0,
+    "high": 30.0,
+    "obtained": 25.1802,
+    "verdict": "inside",
+    "how": "mean of F0..F7 energy per weight, real activations",
+    "evidence": "measured",
+    "also": {
+     "F0..F7 min": 24.0038,
+     "F0..F7 max": 25.9718
+    }
+   },
+   {
+    "id": "P34",
+    "claim": "Minimum clock period of the reloadable lane on ASAP7 (typical corner)",
+    "unit": "ps",
+    "central": 1100.0,
+    "low": 700.0,
+    "high": 1800.0,
+    "obtained": 920.0,
+    "verdict": "inside",
+    "how": "R2 smallest closing clock period",
+    "evidence": "measured",
+    "also": {
+     "R1": 1590.0
+    }
+   },
+   {
+    "id": "P35",
+    "claim": "Energy of one 16x16-bit multiply relative to one ternary weight in the reloadable lane",
+    "unit": "ratio",
+    "central": 25.0,
+    "low": 10.0,
+    "high": 60.0,
+    "obtained": 12.9751,
+    "verdict": "inside",
+    "how": "mult_s16x16 energy, uniform operands / R2 energy per weight",
+    "evidence": "measured",
+    "also": {
+     "real scale operands / R2": 11.0131
+    }
+   }
+  ],
+  "not_tested": [
+   {
+    "id": "P01",
+    "claim": "Zero weights as a share of all ternary weights of the 27B model",
+    "verdict": "not tested",
+    "why": "a workload or numerics experiment, not this step"
+   },
+   {
+    "id": "P02",
+    "claim": "Share of 128-weight groups in the 27B model that hold 40 to 44 zeros",
+    "verdict": "not tested",
+    "why": "a workload or numerics experiment, not this step"
+   },
+   {
+    "id": "P03",
+    "claim": "Spread of the group scales inside one output row: 95th percentile over rows of log2(largest / smallest non-zero scale)",
+    "verdict": "not tested",
+    "why": "a workload or numerics experiment, not this step"
+   },
+   {
+    "id": "P04",
+    "claim": "Tokens accepted per verify pass with the draft head at PrismML's CUDA setting, on our prompt set",
+    "verdict": "not tested",
+    "why": "a workload or numerics experiment, not this step"
+   },
+   {
+    "id": "P05",
+    "claim": "Activation bits needed with one scale per whole vector (not per 32 values) to stay inside the KL bar of 3.6e-4 against the runtime",
+    "verdict": "not tested",
+    "why": "a workload or numerics experiment, not this step"
+   },
+   {
+    "id": "P06",
+    "claim": "Fixed-point width of the DeltaNet state that stays inside the KL bar over a 50,000-token trace",
+    "verdict": "not tested",
+    "why": "a workload or numerics experiment, not this step"
+   },
+   {
+    "id": "P07",
+    "claim": "Mean KL divergence of a 4-bit KV cache against an FP16 KV cache, 8K context, no mean-centering file",
+    "verdict": "not tested",
+    "why": "a workload or numerics experiment, not this step"
+   },
+   {
+    "id": "P08",
+    "claim": "Share of an H100 plain decode step that the calibrated model gives to weight streaming",
+    "verdict": "not tested",
+    "why": "needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published"
+   },
+   {
+    "id": "P09",
+    "claim": "G1 / G0 speed for one request on B200 (same GPU, best software)",
+    "verdict": "not tested",
+    "why": "needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published"
+   },
+   {
+    "id": "P10",
+    "claim": "G1 / G0 speed for one request on H100",
+    "verdict": "not tested",
+    "why": "needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published"
+   },
+   {
+    "id": "P11",
+    "claim": "Median leave-one-device-out error of the GPU fit on PrismML's plain-decode speeds",
+    "verdict": "not tested",
+    "why": "needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published"
+   },
+   {
+    "id": "P12",
+    "claim": "Rank correlation, across the eight NVIDIA GPUs, between the modeled and the published ratio of PTQ1_0 to PQ2_0 decode speed",
+    "verdict": "not tested",
+    "why": "needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published"
+   },
+   {
+    "id": "P13",
+    "claim": "D1 speed for one request, plain decoding",
+    "verdict": "not tested",
+    "why": "the table fixes tokens/s and sizes the HBM to it; an achieved speed needs an efficiency we do not model"
+   },
+   {
+    "id": "P14",
+    "claim": "D1 / G1 speed for one request at equal HBM bandwidth",
+    "verdict": "not tested",
+    "why": "needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published"
+   },
+   {
+    "id": "P15",
+    "claim": "D2 speed for one request, plain decoding",
+    "verdict": "not tested",
+    "why": "the table fixes tokens/s; D2's own speed needs a model of the layer chain"
+   },
+   {
+    "id": "P16",
+    "claim": "D2 / G0 speed for one request",
+    "verdict": "not tested",
+    "why": "needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published"
+   },
+   {
+    "id": "P17",
+    "claim": "D2 / G1 speed for one request",
+    "verdict": "not tested",
+    "why": "needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published"
+   },
+   {
+    "id": "P18",
+    "claim": "D3 / D2 speed for one request",
+    "verdict": "not tested",
+    "why": "the table fixes tokens/s for all three points"
+   },
+   {
+    "id": "P19",
+    "claim": "E1 speed for one request, plain decoding",
+    "verdict": "not tested",
+    "why": "the edge LPDDR point is not in this step"
+   },
+   {
+    "id": "P20",
+    "claim": "Speed gain from the draft head on D1 (draft on / draft off)",
+    "verdict": "not tested",
+    "why": "the draft head is not in this step"
+   },
+   {
+    "id": "P21",
+    "claim": "Speed gain from the draft head on D2 (draft on / draft off)",
+    "verdict": "not tested",
+    "why": "the draft head is not in this step"
+   },
+   {
+    "id": "P26",
+    "claim": "D1 speed at 102,400 tokens of context relative to 8K, one request, FP16 KV cache in the same HBM",
+    "verdict": "not tested",
+    "why": "the table holds context and tokens/s fixed; the ratio would only repeat the traffic arithmetic of the prediction's basis"
+   },
+   {
+    "id": "P27",
+    "claim": "G0 speed at 102,400 tokens of context relative to 8K, one request",
+    "verdict": "not tested",
+    "why": "needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published"
+   },
+   {
+    "id": "P36",
+    "claim": "D2 / G0 tokens per joule for one request",
+    "verdict": "not tested",
+    "why": "needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published"
+   },
+   {
+    "id": "P37",
+    "claim": "D2 / G0 tokens per joule at the busy point",
+    "verdict": "not tested",
+    "why": "needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published"
+   },
+   {
+    "id": "P38",
+    "claim": "G0 / D2 decode cost per token at the busy point (above 1: the chip is cheaper)",
+    "verdict": "not tested",
+    "why": "needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published"
+   },
+   {
+    "id": "P39",
+    "claim": "E2 energy per token, one request at 8K context",
+    "verdict": "not tested",
+    "why": "E2 is capped at 15 W; D3 here draws more than that in idle leakage alone, so it is not E2"
+   },
+   {
+    "id": "P40",
+    "claim": "E2 / Apple M5 Pro tokens per joule, one request (M5 Pro: published GPU-rail power, without DRAM)",
+    "verdict": "not tested",
+    "why": "needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published"
+   },
+   {
+    "id": "P41",
+    "claim": "Speed gain of D2 over G0 at the 2B rung, relative to the same gain at 27B",
+    "verdict": "not tested",
+    "why": "needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published"
+   },
+   {
+    "id": "P42",
+    "claim": "Published chips (of two: TOM and one edge design) whose speed our model predicts within 30% from public inputs",
+    "verdict": "not tested",
+    "why": "not in this step"
+   },
+   {
+    "id": "P43",
+    "claim": "Largest change of a headline ratio after both adversarial reviews (larger of new/old and old/new)",
+    "verdict": "not tested",
+    "why": "not in this step"
+   }
+  ],
+  "inside": 8,
+  "scored": 12
+ }
+}
