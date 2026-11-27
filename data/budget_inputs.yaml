@@ -1,0 +1,57 @@
+# Constants from outside this repo that experiments/budget.py uses. Each has a source key that
+# resolves to a row in docs/sources.md, where the verbatim quote, the URL and the read date are.
+# `value` is what the table uses; `what_if` is the second source, shown only as a stated what-if.
+# Nothing here is measured by us. Measured numbers come from results/lane.json, mult.json, fwht.json.
+
+hbm_energy_pj_per_bit:
+  value: 3.97
+  src: fgdram-micro2017
+  note: "HBM2, whole access (activation, on-die data movement, I/O). No primary per-bit figure for HBM3E was found."
+  what_if:
+    value: 6.24
+    src: ayna-hbm-2026
+    note: "the lowest modeled HBM4 read energy in the paper (4.8 Gb/s per pin); the paper puts HBM4 below HBM3E at 6.4 Gb/s per pin, so modeled HBM3E is above it. A model validated against H200 HBM3E power, standby power included"
+
+hbm_bandwidth_bytes_per_s_per_stack:
+  value: 1.2e12
+  src: micron-hbm3e
+  note: "HBM3E, 1024 pins at more than 9.2 Gb/s; the vendor says 'more than 1.2 TB/s', we use 1.2"
+
+sram_bitcell_um2:
+  value: 0.021
+  src: tsmc-n5-sram-isscc2020
+  note: "N5 high-density 6T bit cell; bit cell only, no periphery, so the area it gives is a lower bound"
+  what_if:
+    value_mbit_per_mm2: 38.1
+    src: tsmc-n2-sram-isscc2025
+    note: "macro density of a 0.021 um2 bit cell with its periphery, in N2; an N5 macro with the same cell is no denser"
+
+sram_read_pj_per_64bit:
+  value: 14.0
+  src: tpuv4i-isca2021
+  note: "7 nm, 1 MB SRAM, pJ per 64-bit access (Table 2); the paper says a 7 nm 1 MB array would use several banks"
+  what_if:
+    value: 7.5
+    src: tpuv4i-isca2021
+    note: "7 nm, 8 KB SRAM, the same table: the best case of a small bank next to each lane"
+
+reticle_mm:
+  value: [26.0, 33.0]
+  src: asml-nxe3600d
+  note: "maximum exposure field of the EUV scanners; a die cannot be larger without stitching"
+
+asap7:
+  src: asap7-2016
+  note: "the kit every measured block was laid out in: predictive, not a foundry process"
+
+# Our own choices, with no source. They set the framing; they are not physics.
+framing:
+  tokens_per_s: 1000
+  context_tokens: 8192
+  batch: 1
+  note: "one request, decode; 1,000 tok/s is a round target that weights in HBM can reach with a handful of stacks"
+
+power_density_limit_w_per_mm2:
+  value: 1.0
+  src: assumption
+  note: "assumption, used only to flag a check; no point is close to it except where stated"
