@@ -41,7 +41,9 @@ What was laid out and measured:
   cited constants: weights in HBM, in on-die SRAM, and fixed as logic. At {{ n(BU.framing.tokens_per_s) }} tok/s
   and {{ n(BU.framing.context_tokens) }} tokens of context it comes to {{ sig(BP.D1.energy_total.value, 3) }},
   {{ sig(BP.D2.energy_total.value, 3) }} and {{ sig(BP.D3.energy_total.value, 3) }} mJ per token.
-  Weights fixed as logic need {{ BU.checks.D3.dies }} reticle-sized dies: a negative result.
+  Weights in SRAM need {{ BU.checks.D2.dies }} reticle-sized dies at a shipped product's SRAM density
+  ({{ BU.checks.D2.dies_lower_bound }} at bit cells only). Weights fixed as logic need {{ BU.checks.D3.dies }}
+  with each lane's input registers removed ({{ BU.checks.D3.dies_as_measured }} as laid out): a negative result.
 
 What was not:
 

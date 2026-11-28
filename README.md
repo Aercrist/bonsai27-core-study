@@ -35,7 +35,9 @@ What was laid out and measured:
   cited constants: weights in HBM, in on-die SRAM, and fixed as logic. At 1,000 tok/s
   and 8,192 tokens of context it comes to 211,
   18.6 and 53.2 mJ per token.
-  Weights fixed as logic need 81 reticle-sized dies: a negative result.
+  Weights in SRAM need 9 reticle-sized dies at a shipped product's SRAM density
+  (2 at bit cells only). Weights fixed as logic need 81
+  with each lane's input registers removed (132 as laid out): a negative result.
 
 What was not:
 

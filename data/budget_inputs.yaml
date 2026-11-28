@@ -40,7 +40,7 @@ sram_shipped_density:
 sram_read_pj_per_64bit:
   value: 14.0
   src: tpuv4i-isca2021
-  note: "7 nm, 1 MB SRAM, pJ per 64-bit access (Table 2); the paper says a 7 nm 1 MB array would use several banks. A lane's tile in D2 (about 17.6 MB) is built from about 18 such arrays"
+  note: "7 nm, 1 MB SRAM, pJ per 64-bit access (Table 2); the paper says a 7 nm 1 MB array would use several banks. A lane's tile in D2 (about 17.6 MB) is built from about 17 such arrays"
 
 on_chip_wire:
   value_pj_per_64bit_per_mm: 1.9

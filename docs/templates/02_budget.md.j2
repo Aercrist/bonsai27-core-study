@@ -20,8 +20,8 @@ table gives the lanes and units that this rate needs. {{ FR.memory_placement }}.
 | point | weights | lanes | why these lanes |
 |---|---|---|---|
 | D1 | {{ P.D1.name }}, read every token | R1, {{ n(P.D1.time[1].value) }} | {{ P.D1.lane_choice }} |
-| D2 | {{ P.D2.name }}, next to the lanes | R1, {{ n(P.D2.time[1].value) }} | {{ P.D2.lane_choice }} |
-| D3 | {{ P.D3.name }} | F0..F7, {{ n(P.D3.time[1].value) }} | {{ P.D3.lane_choice }} |
+| D2 | {{ P.D2.name }}, tiled: each lane at the centre of the SRAM that holds its share | R1, {{ n(P.D2.time[1].value) }} | {{ P.D2.lane_choice }} |
+| D3 | {{ P.D3.name }} | F0..F7 without input registers, {{ n(P.D3.time[1].value) }} | {{ P.D3.lane_choice }} |
 
 ## 2. The table
 
@@ -54,7 +54,7 @@ the weights; D3: each column of fixed lanes takes its 128 inputs on a bundle tha
 | {{ r.label }} | {% for pid in ["D1", "D2", "D3"] %}{{ bval(r.vals[pid]) if pid in r.vals else "" }} | {% endfor %}{{ r.unit }} | {{ r.ev | join(", ") }} |
 {% endfor %}
 | **total** | **{{ sig(P.D1.energy_total.value, 3) }}** | **{{ sig(P.D2.energy_total.value, 3) }}** | **{{ sig(P.D3.energy_total.value, 3) }}** | mJ/token | sum of the lines |
-| of which on the logic dies | {{ sig(C.D1.power_on_logic_dies_w / FR.tokens_per_s * 1000, 3) }} | {{ sig(C.D2.power_on_logic_dies_w / FR.tokens_per_s * 1000, 3) }} | {{ sig(C.D3.power_on_logic_dies_w / FR.tokens_per_s * 1000, 3) }} | mJ/token | D1: the HBM energy is spent in the stacks |
+| of which on the logic dies | {{ sig(C.D1.power_on_logic_dies_w / FR.tokens_per_s * 1000, 3) }} | {{ sig(C.D2.power_on_logic_dies_w / FR.tokens_per_s * 1000, 3) }} | {{ sig(C.D3.power_on_logic_dies_w / FR.tokens_per_s * 1000, 3) }} | mJ/token | D1: the HBM energy is counted in the stacks, though part of it (the I/O) is spent in the PHY on the logic die; we have no source for the split |
 
 **Area** (on the logic dies; D1's weights are in HBM stacks beside it)
 
@@ -66,6 +66,9 @@ the weights; D3: each column of fixed lanes takes its 128 inputs on a bundle tha
 | **total** | **{{ sig(P.D1.area_total.value, 3) }}** | **{{ sig(P.D2.area_total.value, 3) }}** | **{{ sig(P.D3.area_total.value, 3) }}** | mm2 | sum of the lines |
 
 D3's lane lines give the mean of F0..F7 and, in brackets, the lowest and highest of the eight lanes.
+D3's lane area and leakage are for the lanes without their input registers (section 7); its lane energy
+is as measured. D3's memory and SRAM lines hold the full-precision tensors only, plus the embedding
+table on its own line. The HBM energy per bit is an HBM2 figure and a lower bound for HBM3E (section 6).
 Each line's formula and sources are in `results/budget.json`.
 
 ## 3. What rests on the estimate
@@ -86,19 +89,19 @@ N = 256: {{ sig(I.fwht256_area_per_pair.value, 3) }}) and {{ n(I.fwht1024_period
 
 | input | value | unit | evidence | source |
 |---|---:|---|---|---|
-{% for k in ["lane_R1_period", "lane_R1_area", "lane_R1_energy", "mult_period", "mult_area", "mult_energy_scale", "mac_period", "mac_area", "mac_energy", "fwht64_energy", "fwht256_energy", "fwht1024_energy", "fwht1024_area_per_pair", "fwht1024_period", "hbm_pj_bit", "hbm_bw", "sram_bitcell", "sram_pj_64", "reticle"] %}
+{% for k in ["lane_R1_period", "lane_R1_area", "lane_R1_energy", "mult_period", "mult_area", "mult_energy_scale", "mac_period", "mac_area", "mac_energy", "fwht64_energy", "fwht256_energy", "fwht1024_energy", "fwht1024_area_per_pair", "fwht1024_period", "hbm_pj_bit", "hbm_bw", "sram_shipped", "sram_bitcell", "sram_pj_64", "wire_pj_bit_mm", "reticle", "wse3_area"] %}
 | {{ I[k].name }} | {{ sig(I[k].value, 4) }} | {{ I[k].unit }} | {{ I[k].evidence }} | {{ I[k].source | join(", ") }} |
 {% endfor %}
-{% for k in ["w_ops", "w_scale", "w_had", "w_att", "w_state", "w_streamed", "w_state_rw", "w_kv_tok"] %}
+{% for k in ["w_ops", "w_scale", "w_had", "w_att", "w_state", "w_streamed", "w_wbytes", "w_embed_bytes", "w_embed_row", "w_act_values", "w_state_rw", "w_kv_tok"] %}
 | {{ I[k].name }} | {{ n(I[k].value) }} | {{ I[k].unit }} | {{ I[k].evidence }} (file headers) | {{ I[k].source | join(", ") }} |
 {% endfor %}
 
 The fixed lanes, all measured (`results/lane.json`, real activations):
 
-| lane | clock period (ps) | cell area (um2) | energy (fJ/weight) | leakage (nW) |
-|---|---:|---:|---:|---:|
+| lane | clock period (ps) | cell area (um2) | of which sequential (um2) | flip-flops | energy (fJ/weight) | leakage (nW) |
+|---|---:|---:|---:|---:|---:|---:|
 {% for d in ["F0", "F1", "F2", "F3", "F4", "F5", "F6", "F7"] %}
-| {{ d }} | {{ n(I["lane_" ~ d ~ "_period"].value) }} | {{ sig(I["lane_" ~ d ~ "_area"].value, 4) }} | {{ sig(I["lane_" ~ d ~ "_energy"].value, 4) }} | {{ sig(I["lane_" ~ d ~ "_leak"].value * 1e9, 3) }} |
+| {{ d }} | {{ n(I["lane_" ~ d ~ "_period"].value) }} | {{ sig(I["lane_" ~ d ~ "_area"].value, 4) }} | {{ sig(I["lane_" ~ d ~ "_seq_area"].value, 4) }} | {{ n(I["lane_" ~ d ~ "_seq_cells"].value) }} | {{ sig(I["lane_" ~ d ~ "_energy"].value, 4) }} | {{ sig(I["lane_" ~ d ~ "_leak"].value * 1e9, 3) }} |
 {% endfor %}
 
 ## 5. Method in plain words
@@ -112,18 +115,27 @@ The fixed lanes, all measured (`results/lane.json`, real activations):
   per weight term (zero weights included), the 16x16 multiplier per scale multiply (with the operands
   of the real scale multiplies), the 16-bit MAC per attention and per DeltaNet state multiply, the
   Hadamard unit per add or subtract. Memory is bytes x 8 x the cited energy per bit, with a write
-  costed as a read. D3 adds the leakage of its idle fixed lanes: lanes x measured leakage x the time
-  between tokens, with no power gating.
-- **Area.** Lanes x measured cell area, units x measured cell area, and SRAM bits x the cited bit-cell
-  area. HBM stacks are off the logic die.
+  costed as a read; the embedding table is looked up, so a token reads one row of it.
+- **Wires.** Bits per token x the cited wire energy per bit per mm x an average distance from the
+  layout. D2 is tiled: each of its lanes sits at the centre of the SRAM tile that holds its share of
+  the weights, so a weight bit travels half a tile side, and each activation vector is broadcast over a
+  tree with one tile side of wire per lane. In D3 each column of fixed lanes takes its 128 inputs on a
+  bundle that runs the column, one lane pitch per lane. The KV cache and the state travel half the side
+  of the tile each MAC unit reads. No die crossings are counted.
+- **Leakage.** D3 adds the leakage of its idle fixed lanes: lanes x measured leakage x the share of the
+  lane's area left without registers. That is about {{ sig(C.D3.leak_w, 2) }} W whatever the rate; per token it
+  is {{ sig(C.D3.leak_w / FR.tokens_per_s * 1000, 2) }} mJ at {{ n(FR.tokens_per_s) }} tok/s. Power gating is not designed.
+  SRAM leakage is not counted (section 8), which favours D2.
+- **Area.** Lanes x cell area (D3: without the input registers), units x measured cell area, and SRAM
+  bytes / the shipped-product density. HBM stacks are off the logic die.
 - **The integer units stand in for the runtime's floating point.** The model runs its scale
   multiplies, attention, DeltaNet state and Hadamard transform in floating point; we cost them with
   16-bit integer units. Whether that keeps the output is the numerics question, not tested here.
 
 ## 6. What-ifs
 
-Where two sources disagree, the table uses one and this section shows the other. These are not in
-any total above.
+Where two sources disagree, the table uses one and this section shows the other; the last row shows
+a layout the table does not use. These are not in any total above.
 
 | what-if | line | table | what-if | unit | source |
 |---|---|---:|---:|---|---|
@@ -131,7 +143,13 @@ any total above.
 | {{ w.what }} | {{ w.line }} | {{ sig(w.base, 3) }} | {{ sig(w.what_if, 3) }} | {{ w.unit }} | `{{ w.source }}` |
 {% endfor %}
 
-D2 needs {{ BU.what_ifs[2].dies_base }} dies either way. The 8 KB array of the first version is gone: it implied a small bank next to each lane, which is not the layout here.
+The HBM figure in the table is HBM2 and a lower bound for HBM3E. The ETH Zurich model gives 6.24 pJ/bit
+for HBM4 at 4.8 Gb/s per pin, and puts HBM3E above HBM4 at equal pin speed; it prints no HBM3E figure,
+but it puts HBM4 at 8.0 Gb/s (6.73 pJ/bit) within 0.1% of HBM3E at 6.4 Gb/s. With the SRAM macro
+density D2 needs {{ BU.what_ifs[2].dies_what_if }} dies instead of {{ BU.what_ifs[2].dies_base }}. With all lanes in one place D2's
+energy total would be {{ sig(BU.what_ifs[3].total_what_if, 3) }} mJ instead of {{ sig(BU.what_ifs[3].total_base, 3) }}, so D2 has to be tiled.
+The SRAM read energy is that of a 1 MB array; a tile of {{ sig(P.D2.geometry[0].value / 1e6, 3) }} MB is built from about
+{{ (P.D2.geometry[0].value / 1048576) | round | int }} such arrays, so no smaller bank is shown.
 
 **Batching.** The headline is batch 1 because the study is about single-stream decode: one request,
 one token at a time. If B requests are decoded together at the same total rate, they share one read of
@@ -185,14 +203,15 @@ an **unsourced assumption**, used only as a flag.
 
 ## 9. Predictions
 
-{{ PRB.inside }} of the {{ PRB.scored }} predictions this step can test are inside their range. The
+{{ PRB.inside }} of the {{ PRB.scored }} predictions this step can test are inside their range. A verdict marked
+**estimated** rests on the Hadamard unit at N = 1024, which was not laid out. The
 predictions were frozen on {{ PR.frozen_on }} and are not changed; `results/predictions.json` is not
 changed by this step either.
 
 | id | claim | predicted | obtained | verdict | how |
 |---|---|---|---|---|---|
 {% for r in PRB.tested %}
-| {{ r.id }} | {{ r.claim }} | {{ r.central | sig(3) }} ({{ r.low | sig(3) }} to {{ r.high | sig(3) }}) {{ r.unit }} | {{ sig(r.obtained, 3) }}{% if r.also is defined %} ({% for k, v in r.also.items() %}{{ k }}: {{ sig(v, 3) }}{% if not loop.last %}; {% endif %}{% endfor %}){% endif %} | **{{ r.verdict }}** | {{ r.how }} ({{ r.evidence }}) |
+| {{ r.id }} | {{ r.claim }} | {{ r.central | sig(3) }} ({{ r.low | sig(3) }} to {{ r.high | sig(3) }}) {{ r.unit }} | {{ sig(r.obtained, 3) }}{% if r.also is defined %} ({% for k, v in r.also.items() %}{{ k }}: {{ sig(v, 3) }}{% if not loop.last %}; {% endif %}{% endfor %}){% endif %} | **{{ r.verdict }}**{% if r.evidence == "estimated" %} (estimated){% endif %} | {{ r.how }} ({{ r.evidence }}) |
 {% endfor %}
 
 Not tested here:

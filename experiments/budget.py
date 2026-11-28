@@ -120,7 +120,7 @@ def inputs() -> dict:
     add("fwht1024_clocks", "Hadamard N = 1024: clocks per transform (load + log2 N passes)", 11, "clocks", "arithmetic",
         ["results/fwht.json:stimulus.energy"], "log2(1024) + 1")
     # --- cited
-    add("hbm_pj_bit", "HBM energy per bit", cfg["hbm_energy_pj_per_bit"]["value"], "pJ/bit", "cited",
+    add("hbm_pj_bit", "HBM energy per bit (HBM2: a lower bound for HBM3E)", cfg["hbm_energy_pj_per_bit"]["value"], "pJ/bit", "cited",
         [cfg["hbm_energy_pj_per_bit"]["src"]], note=cfg["hbm_energy_pj_per_bit"]["note"])
     add("hbm_bw", "HBM3E bandwidth per stack", cfg["hbm_bandwidth_bytes_per_s_per_stack"]["value"], "B/s", "cited",
         [cfg["hbm_bandwidth_bytes_per_s_per_stack"]["src"]], note=cfg["hbm_bandwidth_bytes_per_s_per_stack"]["note"])
@@ -404,15 +404,18 @@ def build() -> dict:
                                    "would need 34 bytes per group (PQ2_0) from HBM, or an unpacker that was not laid out.")
     points["D2"]["name"] = "weights in on-die SRAM"
     points["D2"]["lane_choice"] = ("R1, for the same reason: SRAM holding PTQ1_0 bytes needs 1.75 bits per weight against 2.125 for "
-                                   "two-bit codes, and SRAM is almost all of the area.")
+                                   "two-bit codes, and SRAM is almost all of the area. The lanes are spread over the SRAM, each reading "
+                                   "its own share of the weights from nearby banks.")
     points["D3"]["name"] = "weights fixed as logic"
-    points["D3"]["lane_choice"] = "F0..F7: eight lanes each hard-wired to one real group of 128 weights; the table uses their mean and gives the spread."
+    points["D3"]["lane_choice"] = ("F0..F7: eight lanes each hard-wired to one real group of 128 weights; the table uses their mean and gives the spread, "
+                                   "with each lane's own input registers removed from its area and leakage.")
     checks = first_order_checks(points, I, cfg, T)
     out = {
         "label": "arithmetic on measured blocks and cited constants; no simulator, no fitted model",
         "framing": {"tokens_per_s": T, "context_tokens": ctx, "batch": 1, "kv_cache": "FP16",
                     "choice": "tokens/s is chosen and the same for all three points; the table gives the lanes and units that rate needs",
-                    "memory_placement": "D1 keeps the KV cache and the DeltaNet state in HBM with the weights; D2 and D3 keep them in on-die SRAM",
+                    "memory_placement": ("D1 keeps the KV cache, the DeltaNet state and the embedding table in HBM with the weights; "
+                                         "D2 and D3 keep them in on-die SRAM"),
                     "energy_basis": "power x period from gate-level activity of the routed netlist (with the port buffers the flow adds), real activations for the lanes, the real scale operands for the multiplier, Gaussian operands for the MAC and the Hadamard unit"},
         "evidence_notes": {
             "asap7": "Every measured block is laid out in ASAP7, a predictive 7 nm kit (asap7-2016), not a foundry process.",
@@ -546,12 +549,12 @@ NOT_INCLUDED = [
     {"what": "wires from the HBM interface to the lanes in D1", "why": "the logic die is sized by its HBM interfaces, which are not laid out, so the distance is unknown"},
     {"what": "control", "why": "no sequencer, address generation or scheduling logic was laid out"},
     {"what": "clock tree beyond the lane layouts", "why": "only the clock buffers inside each measured block are counted"},
-    {"what": "I/O", "why": "no HBM interface, pads or chip-to-chip links; the HBM energy per bit is the memory's own"},
+    {"what": "I/O", "why": "no HBM interface, pads or chip-to-chip links; the HBM energy per bit covers the whole access, its I/O included, so part of it is spent in the PHY on the logic die"},
     {"what": "test", "why": "no scan or built-in self-test"},
     {"what": "the reduction of group sums across a row and the output accumulation", "why": "each lane gives four sums of 32 weights; adding them across the groups of a row was not laid out"},
     {"what": "normalization, softmax, SiLU, RoPE, the sigmoid gates and the 1.1M MLP gate multiplies", "why": "elementwise work, not laid out"},
     {"what": "the DeltaNet convolution state", "why": "small next to the lines shown (1.5M values)"},
-    {"what": "SRAM leakage", "why": "we found no primary source for SRAM leakage per bit at 7 nm or 5 nm. Leaving it out favours D2, which holds far more SRAM than D3; D3's lane leakage is counted"},
+    {"what": "SRAM leakage", "why": "we found no primary source for SRAM leakage per bit at 7 nm or 5 nm. Leaving it out favours D2, which holds about six times as many SRAM bytes as D3; D3's lane leakage is counted"},
     {"what": "leakage of idle multipliers and of the Hadamard unit", "why": "units are sized to be busy at the chosen rate; only the idle fixed lanes of D3 are costed"},
     {"what": "the draft head", "why": "plain decoding"},
 ]

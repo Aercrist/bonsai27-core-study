@@ -6,7 +6,7 @@
   "batch": 1,
   "kv_cache": "FP16",
   "choice": "tokens/s is chosen and the same for all three points; the table gives the lanes and units that rate needs",
-  "memory_placement": "D1 keeps the KV cache and the DeltaNet state in HBM with the weights; D2 and D3 keep them in on-die SRAM",
+  "memory_placement": "D1 keeps the KV cache, the DeltaNet state and the embedding table in HBM with the weights; D2 and D3 keep them in on-die SRAM",
   "energy_basis": "power x period from gate-level activity of the routed netlist (with the port buffers the flow adds), real activations for the lanes, the real scale operands for the multiplier, Gaussian operands for the MAC and the Hadamard unit"
  },
  "evidence_notes": {
@@ -1035,7 +1035,7 @@
   },
   "hbm_pj_bit": {
    "key": "hbm_pj_bit",
-   "name": "HBM energy per bit",
+   "name": "HBM energy per bit (HBM2: a lower bound for HBM3E)",
    "value": 3.97,
    "unit": "pJ/bit",
    "evidence": "cited",
@@ -1102,7 +1102,7 @@
     "tpuv4i-isca2021"
    ],
    "formula": "",
-   "note": "7 nm, 1 MB SRAM, pJ per 64-bit access (Table 2); the paper says a 7 nm 1 MB array would use several banks. A lane's tile in D2 (about 17.6 MB) is built from about 18 such arrays"
+   "note": "7 nm, 1 MB SRAM, pJ per 64-bit access (Table 2); the paper says a 7 nm 1 MB array would use several banks. A lane's tile in D2 (about 17.6 MB) is built from about 17 such arrays"
   },
   "wire_pj_bit_mm": {
    "key": "wire_pj_bit_mm",
@@ -2074,7 +2074,7 @@
     "on_logic_dies": 18.5598
    },
    "name": "weights in on-die SRAM",
-   "lane_choice": "R1, for the same reason: SRAM holding PTQ1_0 bytes needs 1.75 bits per weight against 2.125 for two-bit codes, and SRAM is almost all of the area."
+   "lane_choice": "R1, for the same reason: SRAM holding PTQ1_0 bytes needs 1.75 bits per weight against 2.125 for two-bit codes, and SRAM is almost all of the area. The lanes are spread over the SRAM, each reading its own share of the weights from nearby banks."
   },
   "D3": {
    "time": [
@@ -2565,7 +2565,7 @@
     "on_logic_dies": 53.1659
    },
    "name": "weights fixed as logic",
-   "lane_choice": "F0..F7: eight lanes each hard-wired to one real group of 128 weights; the table uses their mean and gives the spread."
+   "lane_choice": "F0..F7: eight lanes each hard-wired to one real group of 128 weights; the table uses their mean and gives the spread, with each lane's own input registers removed from its area and leakage."
   }
  },
  "checks": {
@@ -2701,7 +2701,7 @@
   },
   {
    "what": "I/O",
-   "why": "no HBM interface, pads or chip-to-chip links; the HBM energy per bit is the memory's own"
+   "why": "no HBM interface, pads or chip-to-chip links; the HBM energy per bit covers the whole access, its I/O included, so part of it is spent in the PHY on the logic die"
   },
   {
    "what": "test",
@@ -2721,7 +2721,7 @@
   },
   {
    "what": "SRAM leakage",
-   "why": "we found no primary source for SRAM leakage per bit at 7 nm or 5 nm. Leaving it out favours D2, which holds far more SRAM than D3; D3's lane leakage is counted"
+   "why": "we found no primary source for SRAM leakage per bit at 7 nm or 5 nm. Leaving it out favours D2, which holds about six times as many SRAM bytes as D3; D3's lane leakage is counted"
   },
   {
    "what": "leakage of idle multipliers and of the Hadamard unit",

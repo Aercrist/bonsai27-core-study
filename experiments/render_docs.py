@@ -109,7 +109,7 @@ BUDGET_LABEL = {
     "hbm_bytes": "HBM traffic per token", "hbm_bw_need": "HBM bandwidth needed", "hbm_stacks": "HBM3E stacks",
     "hbm_ceiling": "tok/s ceiling of those stacks", "n_mult": "scale multipliers", "n_mac_att": "attention MAC units",
     "n_mac_state": "DeltaNet state MAC units", "n_had": "Hadamard units, N = 1024",
-    "lane_leak": "fixed lanes leaking while idle", "scale": "scale multiplies", "hadamard": "Hadamard, N = 1024",
+    "lane_leak": "fixed lanes leaking while idle (no input registers)", "scale": "scale multiplies", "hadamard": "Hadamard, N = 1024",
     "attention": "attention MACs", "state": "DeltaNet state multiplies", "mem_weights": "memory: weights and full-precision tensors (D3: full-precision tensors only)",
     "mem_embed": "memory: embedding row", "sram_embed": "SRAM: token embedding table",
     "mem_kv": "memory: KV cache", "mem_state": "memory: DeltaNet state", "sram_weights": "SRAM: weights and full-precision tensors (D3: full-precision tensors only)",
