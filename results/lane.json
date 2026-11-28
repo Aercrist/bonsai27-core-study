@@ -457,6 +457,15 @@
      }
     },
     "measure_seconds": 57.3
+   },
+   "clock_search": {
+    "closed_period_ps": 920.0,
+    "nearest_failing_period_ps": 910.0,
+    "gap_ps": 10.0,
+    "runs_tried": 4,
+    "max_runs": 5,
+    "grid_ps": 10,
+    "reads_as": "the smallest period that closed among those tried, on a 10 ps grid, in at most 5 runs; a period between it and the nearest failing one was not tried"
    }
   },
   "R1": {
@@ -812,6 +821,15 @@
      }
     },
     "measure_seconds": 295.7
+   },
+   "clock_search": {
+    "closed_period_ps": 1590.0,
+    "nearest_failing_period_ps": 1550.0,
+    "gap_ps": 40.0,
+    "runs_tried": 4,
+    "max_runs": 5,
+    "grid_ps": 10,
+    "reads_as": "the smallest period that closed among those tried, on a 10 ps grid, in at most 5 runs; a period between it and the nearest failing one was not tried"
    }
   },
   "F0": {
@@ -1181,6 +1199,15 @@
      }
     },
     "measure_seconds": 21.7
+   },
+   "clock_search": {
+    "closed_period_ps": 740.0,
+    "nearest_failing_period_ps": 670.0,
+    "gap_ps": 70.0,
+    "runs_tried": 4,
+    "max_runs": 4,
+    "grid_ps": 10,
+    "reads_as": "the smallest period that closed among those tried, on a 10 ps grid, in at most 4 runs; a period between it and the nearest failing one was not tried"
    }
   },
   "F1": {
@@ -1550,6 +1577,15 @@
      }
     },
     "measure_seconds": 20.5
+   },
+   "clock_search": {
+    "closed_period_ps": 750.0,
+    "nearest_failing_period_ps": 740.0,
+    "gap_ps": 10.0,
+    "runs_tried": 4,
+    "max_runs": 4,
+    "grid_ps": 10,
+    "reads_as": "the smallest period that closed among those tried, on a 10 ps grid, in at most 4 runs; a period between it and the nearest failing one was not tried"
    }
   },
   "F2": {
@@ -1919,6 +1955,15 @@
      }
     },
     "measure_seconds": 22.3
+   },
+   "clock_search": {
+    "closed_period_ps": 760.0,
+    "nearest_failing_period_ps": 740.0,
+    "gap_ps": 20.0,
+    "runs_tried": 3,
+    "max_runs": 4,
+    "grid_ps": 10,
+    "reads_as": "the smallest period that closed among those tried, on a 10 ps grid, in at most 4 runs; a period between it and the nearest failing one was not tried"
    }
   },
   "F3": {
@@ -2291,6 +2336,15 @@
      }
     },
     "measure_seconds": 19.9
+   },
+   "clock_search": {
+    "closed_period_ps": 720.0,
+    "nearest_failing_period_ps": 660.0,
+    "gap_ps": 60.0,
+    "runs_tried": 4,
+    "max_runs": 4,
+    "grid_ps": 10,
+    "reads_as": "the smallest period that closed among those tried, on a 10 ps grid, in at most 4 runs; a period between it and the nearest failing one was not tried"
    }
   },
   "F4": {
@@ -2665,6 +2719,15 @@
      }
     },
     "measure_seconds": 21.0
+   },
+   "clock_search": {
+    "closed_period_ps": 720.0,
+    "nearest_failing_period_ps": 660.0,
+    "gap_ps": 60.0,
+    "runs_tried": 4,
+    "max_runs": 4,
+    "grid_ps": 10,
+    "reads_as": "the smallest period that closed among those tried, on a 10 ps grid, in at most 4 runs; a period between it and the nearest failing one was not tried"
    }
   },
   "F5": {
@@ -3036,6 +3099,15 @@
      }
     },
     "measure_seconds": 21.8
+   },
+   "clock_search": {
+    "closed_period_ps": 730.0,
+    "nearest_failing_period_ps": 680.0,
+    "gap_ps": 50.0,
+    "runs_tried": 4,
+    "max_runs": 4,
+    "grid_ps": 10,
+    "reads_as": "the smallest period that closed among those tried, on a 10 ps grid, in at most 4 runs; a period between it and the nearest failing one was not tried"
    }
   },
   "F6": {
@@ -3409,6 +3481,15 @@
      }
     },
     "measure_seconds": 21.6
+   },
+   "clock_search": {
+    "closed_period_ps": 800.0,
+    "nearest_failing_period_ps": 730.0,
+    "gap_ps": 70.0,
+    "runs_tried": 4,
+    "max_runs": 4,
+    "grid_ps": 10,
+    "reads_as": "the smallest period that closed among those tried, on a 10 ps grid, in at most 4 runs; a period between it and the nearest failing one was not tried"
    }
   },
   "F7": {
@@ -3786,10 +3867,20 @@
      }
     },
     "measure_seconds": 21.0
+   },
+   "clock_search": {
+    "closed_period_ps": 730.0,
+    "nearest_failing_period_ps": 670.0,
+    "gap_ps": 60.0,
+    "runs_tried": 4,
+    "max_runs": 4,
+    "grid_ps": 10,
+    "reads_as": "the smallest period that closed among those tried, on a 10 ps grid, in at most 4 runs; a period between it and the nearest failing one was not tried"
    }
   }
  },
  "place_and_route_seconds_total": 9755.0,
  "measure_seconds_total": 1042.3,
- "this_call_seconds": 363.8
+ "this_call_seconds": 363.8,
+ "gate_level_note": "gate_level.vectors counts every vector the routed netlist was simulated on and compared with the reference: the clocks of the synthetic power run (vcd_clocks) plus the second run without a VCD. gate_level_real.vectors is the power run on real activations alone. So the counts include the power runs."
 }

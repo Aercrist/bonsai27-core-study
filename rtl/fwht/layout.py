@@ -41,6 +41,7 @@ from rtl.fwht import ref            # noqa: E402
 from rtl.fwht import verify as V    # noqa: E402
 import orfs                         # noqa: E402
 import pnr_jobs                     # noqa: E402
+import search_summary                 # noqa: E402
 import power                        # noqa: E402
 import simlib as S                  # noqa: E402
 
@@ -301,6 +302,7 @@ def main(sizes=D.SIZES) -> None:
         "place_and_route_seconds_total": sum(d["place_and_route_seconds"] for d in designs.values()),
         "this_call_seconds": round(time.time() - t0, 1),
     }
+    out["gate_level_note"] = search_summary.GATE_LEVEL_NOTES["fwht"]
     RESULT.write_text(json.dumps(out, indent=1) + "\n")
     print(f"wrote {RESULT.relative_to(ROOT)}")
 

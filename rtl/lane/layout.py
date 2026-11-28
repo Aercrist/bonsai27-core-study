@@ -28,6 +28,7 @@ import designs as D
 import gen_fixed
 import orfs
 import pnr_jobs
+import search_summary
 import power
 import ref
 import simlib as S
@@ -275,6 +276,10 @@ def main() -> None:
                                      for d in designs.values()),
         "this_call_seconds": round(time.time() - t0, 1),
     }
+    out["gate_level_note"] = search_summary.GATE_LEVEL_NOTES["lane"]
+    for n, d in out["designs"].items():   # the same summary tools/annotate_layout_results.py adds
+        if "failed" not in d:
+            d["clock_search"] = search_summary.clock_search(d["search"], d["clock_period_ps"], MAX_RUNS[n[0]])
     RESULT.write_text(json.dumps(out, indent=1) + "\n")
     print(f"wrote {RESULT.relative_to(D.ROOT)}")
 

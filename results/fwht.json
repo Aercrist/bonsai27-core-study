@@ -1192,5 +1192,6 @@
   }
  },
  "place_and_route_seconds_total": 18468.0,
- "this_call_seconds": 1.5
+ "this_call_seconds": 1.5,
+ "gate_level_note": "gate_level.transforms sums every transform the routed netlist was simulated on and compared with the reference: the power run of each stimulus plus the directed checks (gate_level_checks alone). So the count includes the power runs."
 }

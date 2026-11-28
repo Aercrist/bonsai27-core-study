@@ -1782,5 +1782,6 @@
  },
  "place_and_route_seconds_total": 2047.0,
  "measure_seconds_total": 60.900000000000006,
- "this_call_seconds": 323.4
+ "this_call_seconds": 323.4,
+ "gate_level_note": "gate_level.vectors sums every stimulus the routed netlist was simulated on and compared with the reference: the power run of each stimulus plus the corner check (gate_level_corners alone). So the count includes the power runs."
 }
