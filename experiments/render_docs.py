@@ -110,8 +110,9 @@ BUDGET_LABEL = {
     "hbm_ceiling": "tok/s ceiling of those stacks", "n_mult": "scale multipliers", "n_mac_att": "attention MAC units",
     "n_mac_state": "DeltaNet state MAC units", "n_had": "Hadamard units, N = 1024",
     "lane_leak": "fixed lanes leaking while idle", "scale": "scale multiplies", "hadamard": "Hadamard, N = 1024",
-    "attention": "attention MACs", "state": "DeltaNet state multiplies", "mem_weights": "memory: weights (D3: full-precision tensors only)",
-    "mem_kv": "memory: KV cache", "mem_state": "memory: DeltaNet state", "sram_weights": "SRAM: weights (D3: full-precision tensors only)",
+    "attention": "attention MACs", "state": "DeltaNet state multiplies", "mem_weights": "memory: weights and full-precision tensors (D3: full-precision tensors only)",
+    "mem_embed": "memory: embedding row", "sram_embed": "SRAM: token embedding table",
+    "mem_kv": "memory: KV cache", "mem_state": "memory: DeltaNet state", "sram_weights": "SRAM: weights and full-precision tensors (D3: full-precision tensors only)",
     "sram_kv_state": "SRAM: KV cache and DeltaNet state", "mult": "scale multipliers", "mac": "MAC units",
 }
 

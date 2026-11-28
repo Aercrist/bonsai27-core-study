@@ -126,14 +126,17 @@ D2 needs {{ BU.what_ifs[2].dies_base }} dies either way. The 8 KB array of the f
 ## 7. First-order checks
 
 Die count: counted area / {{ n(C.reticle_mm2) }} mm2, one exposure field ({{ C.reticle_source | join(", ") }}),
-rounded up; whole fields, no yield, no spacing. Power density: power on the logic dies at
+rounded up; whole fields, no yield, no spacing. The headline count takes SRAM at the density of a shipped
+product, Cerebras WSE-3 ({{ sig(I.sram_shipped.value / 1e6, 3) }} MB/mm2 at 5 nm, logic included); the lower bound takes
+bit cells only. Power density: power on the logic dies at
 {{ n(FR.tokens_per_s) }} tok/s / counted area. We flag above {{ sig(C.power_density_limit_w_per_mm2, 2) }} W/mm2,
 an **unsourced assumption**, used only as a flag.
 
 | | D1 | D2 | D3 |
 |---|---:|---:|---:|
 | counted area on the logic dies (mm2) | {{ sig(C.D1.area_mm2, 3) }} | {{ sig(C.D2.area_mm2, 4) }} | {{ sig(C.D3.area_mm2, 4) }} |
-| dies | {{ C.D1.dies }} | {{ C.D2.dies }} | {{ C.D3.dies }} |
+| dies, SRAM at the shipped-product density (headline) | **{{ C.D1.dies }}** | **{{ C.D2.dies }}** | **{{ C.D3.dies }}** |
+| dies, SRAM at bit cells only (lower bound) | {{ C.D1.dies_lower_bound }} | {{ C.D2.dies_lower_bound }} | {{ C.D3.dies_lower_bound }} |
 | power on the logic dies (W) | {{ sig(C.D1.power_on_logic_dies_w, 3) }} | {{ sig(C.D2.power_on_logic_dies_w, 3) }} | {{ sig(C.D3.power_on_logic_dies_w, 3) }} |
 | power density (W/mm2) | {{ sig(C.D1.power_density_w_per_mm2, 3) }} | {{ sig(C.D2.power_density_w_per_mm2, 3) }} | {{ sig(C.D3.power_density_w_per_mm2, 3) }} |
 | power in the HBM stacks (W) | {{ sig(C.D1.power_in_hbm_w, 3) }} ({{ sig(C.D1.power_per_stack_w, 3) }} per stack) | | |

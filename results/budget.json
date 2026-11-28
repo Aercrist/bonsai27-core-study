@@ -13,7 +13,7 @@
   "asap7": "Every measured block is laid out in ASAP7, a predictive 7 nm kit (asap7-2016), not a foundry process.",
   "power": "Power is from zero-delay gate-level simulation of the routed netlists: functional transitions only, no glitches.",
   "cell_area": "Logic area is cell area without fill and tap cells, at the utilization each layout reached; a die would be larger.",
-  "sram_area": "SRAM area is bit cells only (no periphery): a lower bound."
+  "sram_area": "SRAM area uses the density of a shipped product, Cerebras WSE-3 at 5 nm (44 GB of SRAM on 46,225 mm2, cores and fabric included, cerebras-wse3-hc2024). Bit cells alone (tsmc-n5-sram-isscc2020) give the lower bound shown beside each die count."
  },
  "inputs": {
   "lane_R1_period": {
@@ -805,6 +805,29 @@
    "formula": "",
    "note": "N5 high-density 6T bit cell; bit cell only, no periphery: used only for the lower bound on SRAM area"
   },
+  "sram_shipped": {
+   "key": "sram_shipped",
+   "name": "SRAM density of a shipped product (Cerebras WSE-3, TSMC 5 nm): on-die SRAM bytes / die area",
+   "value": 951866.0,
+   "unit": "B/mm2",
+   "evidence": "cited",
+   "source": [
+    "cerebras-wse3-hc2024"
+   ],
+   "formula": "4.4e+10 B / 46,225 mm2",
+   "note": "Cerebras WSE-3: on-die SRAM bytes / die area, cores and fabric included; the table's SRAM area. GB read as 10^9 bytes"
+  },
+  "wse3_area": {
+   "key": "wse3_area",
+   "name": "silicon area of the largest chip shipped (Cerebras WSE-3)",
+   "value": 46225,
+   "unit": "mm2",
+   "evidence": "cited",
+   "source": [
+    "cerebras-wse3-hc2024"
+   ],
+   "formula": ""
+  },
   "sram_pj_64": {
    "key": "sram_pj_64",
    "name": "SRAM read energy, 7 nm, 1 MB array",
@@ -914,6 +937,40 @@
    "evidence": "arithmetic",
    "source": [
     "results/workload.json:per_token.streamed_bytes"
+   ],
+   "formula": ""
+  },
+  "w_wbytes": {
+   "key": "w_wbytes",
+   "name": "bytes of ternary weights read per token (PTQ1_0)",
+   "value": 5599641600,
+   "unit": "B",
+   "evidence": "arithmetic",
+   "source": [
+    "results/workload.json:per_token.weight_bytes"
+   ],
+   "formula": ""
+  },
+  "w_embed_bytes": {
+   "key": "w_embed_bytes",
+   "name": "bytes of the token embedding table (PTQ1_0), looked up, not multiplied",
+   "value": 278118400,
+   "unit": "B",
+   "evidence": "arithmetic",
+   "source": [
+    "results/workload.json:storage.packings.PTQ1_0.ternary_bytes",
+    "results/workload.json:per_token.weight_bytes"
+   ],
+   "formula": "all ternary bytes - bytes multiplied per token = 1,271,398,400 weights x 28 B / 128"
+  },
+  "w_embed_row": {
+   "key": "w_embed_row",
+   "name": "bytes of the embedding row read per token",
+   "value": 1120,
+   "unit": "B",
+   "evidence": "arithmetic",
+   "source": [
+    "results/workload.json:per_token.embedding_row_bytes"
    ],
    "formula": ""
   },
@@ -1167,6 +1224,18 @@
      "formula": "5,704,595,456 B x 8 x 3.97 pJ/bit"
     },
     {
+     "key": "mem_embed",
+     "name": "embedding row read, HBM",
+     "value": 3.55712e-05,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.embedding_row_bytes",
+      "fgdram-micro2017"
+     ],
+     "formula": "1,120 B x 8 x 3.97 pJ/bit"
+    },
+    {
      "key": "mem_kv",
      "name": "KV cache read (8,192 tokens) and written (1 token), HBM",
      "value": 17.0531,
@@ -1255,6 +1324,12 @@
     "value": 0.97278,
     "unit": "mm2",
     "evidence": "estimated"
+   },
+   "area_lower_bound": {
+    "value": 0.97278,
+    "unit": "mm2",
+    "evidence": "estimated",
+    "note": "the same lines with SRAM at the bit-cell area (no periphery, no logic)"
    },
    "estimated_share": {
     "energy": 2.8213e-05,
@@ -1417,6 +1492,18 @@
      "formula": "5,704,595,456 B x 8 x 0.2188 pJ/bit"
     },
     {
+     "key": "mem_embed",
+     "name": "embedding row read, on-die SRAM",
+     "value": 1.96e-06,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.embedding_row_bytes",
+      "tpuv4i-isca2021"
+     ],
+     "formula": "1,120 B x 8 x 0.2188 pJ/bit"
+    },
+    {
      "key": "mem_kv",
      "name": "KV cache read (8,192 tokens) and written (1 token), on-die SRAM",
      "value": 0.939639,
@@ -1458,27 +1545,43 @@
     {
      "key": "sram_weights",
      "name": "SRAM: weights and full-precision tensors",
-     "value": 958.372,
+     "value": 5993.07,
      "unit": "mm2",
      "evidence": "arithmetic",
      "source": [
       "results/workload.json:per_token.streamed_bytes",
-      "tsmc-n5-sram-isscc2020"
+      "cerebras-wse3-hc2024"
      ],
-     "formula": "45,636,763,648 bit x 0.021 um2/bit (bit cells only)"
+     "formula": "5,704,595,456 B / 0.9519 MB/mm2 (shipped-product density)",
+     "lower_bound": 958.372
+    },
+    {
+     "key": "sram_embed",
+     "name": "SRAM: token embedding table",
+     "value": 292.182,
+     "unit": "mm2",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:storage.packings.PTQ1_0.ternary_bytes",
+      "results/workload.json:per_token.weight_bytes",
+      "cerebras-wse3-hc2024"
+     ],
+     "formula": "278,118,400 B / 0.9519 MB/mm2 (shipped-product density)",
+     "lower_bound": 46.7239
     },
     {
      "key": "sram_kv_state",
      "name": "SRAM: KV cache at 8,192 tokens and DeltaNet state",
-     "value": 115.561,
+     "value": 722.65,
      "unit": "mm2",
      "evidence": "arithmetic",
      "source": [
       "results/workload.json:kv.bytes_per_token.f16",
       "results/workload.json:per_token.state.bytes_f32",
-      "tsmc-n5-sram-isscc2020"
+      "cerebras-wse3-hc2024"
      ],
-     "formula": "687,865,856 B x 8 x 0.021 um2/bit"
+     "formula": "687,865,856 B / 0.9519 MB/mm2 (shipped-product density)",
+     "lower_bound": 115.561
     },
     {
      "key": "hadamard",
@@ -1527,13 +1630,19 @@
     "evidence": "estimated"
    },
    "area_total": {
-    "value": 1074.91,
+    "value": 7008.87,
     "unit": "mm2",
     "evidence": "estimated"
    },
+   "area_lower_bound": {
+    "value": 1121.63,
+    "unit": "mm2",
+    "evidence": "estimated",
+    "note": "the same lines with SRAM at the bit-cell area (no periphery, no logic)"
+   },
    "estimated_share": {
     "energy": 0.000400832,
-    "area": 3.85836e-05
+    "area": 5.91732e-06
    },
    "power_w": {
     "total": 14.8683,
@@ -1756,6 +1865,18 @@
      "formula": "104,953,856 B x 8 x 0.2188 pJ/bit"
     },
     {
+     "key": "mem_embed",
+     "name": "embedding row read, on-die SRAM",
+     "value": 1.96e-06,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.embedding_row_bytes",
+      "tpuv4i-isca2021"
+     ],
+     "formula": "1,120 B x 8 x 0.2188 pJ/bit"
+    },
+    {
      "key": "mem_kv",
      "name": "KV cache read (8,192 tokens) and written (1 token), on-die SRAM",
      "value": 0.939639,
@@ -1811,28 +1932,44 @@
     },
     {
      "key": "sram_weights",
-     "name": "SRAM: full-precision tensors",
-     "value": 17.6322,
+     "name": "SRAM: full-precision tensors only",
+     "value": 110.261,
      "unit": "mm2",
      "evidence": "arithmetic",
      "source": [
       "results/workload.json:per_token.full_precision_bytes",
-      "tsmc-n5-sram-isscc2020"
+      "cerebras-wse3-hc2024"
      ],
-     "formula": "839,630,848 bit x 0.021 um2/bit (bit cells only)"
+     "formula": "104,953,856 B / 0.9519 MB/mm2 (shipped-product density)",
+     "lower_bound": 17.6322
+    },
+    {
+     "key": "sram_embed",
+     "name": "SRAM: token embedding table",
+     "value": 292.182,
+     "unit": "mm2",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:storage.packings.PTQ1_0.ternary_bytes",
+      "results/workload.json:per_token.weight_bytes",
+      "cerebras-wse3-hc2024"
+     ],
+     "formula": "278,118,400 B / 0.9519 MB/mm2 (shipped-product density)",
+     "lower_bound": 46.7239
     },
     {
      "key": "sram_kv_state",
      "name": "SRAM: KV cache at 8,192 tokens and DeltaNet state",
-     "value": 115.561,
+     "value": 722.65,
      "unit": "mm2",
      "evidence": "arithmetic",
      "source": [
       "results/workload.json:kv.bytes_per_token.f16",
       "results/workload.json:per_token.state.bytes_f32",
-      "tsmc-n5-sram-isscc2020"
+      "cerebras-wse3-hc2024"
      ],
-     "formula": "687,865,856 B x 8 x 0.021 um2/bit"
+     "formula": "687,865,856 B / 0.9519 MB/mm2 (shipped-product density)",
+     "lower_bound": 115.561
     },
     {
      "key": "hadamard",
@@ -1881,13 +2018,19 @@
     "evidence": "estimated"
    },
    "area_total": {
-    "value": 111862.0,
+    "value": 112854.0,
     "unit": "mm2",
     "evidence": "estimated"
    },
+   "area_lower_bound": {
+    "value": 111909.0,
+    "unit": "mm2",
+    "evidence": "estimated",
+    "note": "the same lines with SRAM at the bit-cell area (no periphery, no logic)"
+   },
    "estimated_share": {
     "energy": 7.06693e-05,
-    "area": 3.70757e-07
+    "area": 3.67498e-07
    },
    "power_w": {
     "total": 84.3322,
@@ -1908,6 +2051,8 @@
    "area_mm2": 0.97278,
    "dies": 1,
    "die_rule": "ceil(counted area / one exposure field); full fields, no yield, no spacing",
+   "area_lower_bound_mm2": 0.97278,
+   "dies_lower_bound": 1,
    "power_on_logic_dies_w": 3.41713,
    "power_density_w_per_mm2": 3.51275,
    "hbm_stacks": 6,
@@ -1918,24 +2063,28 @@
    "reason": "The counted cells are 0.97 mm2 at 3.5 W/mm2, above the 1 W/mm2 assumption; spread over 3 mm2 or more they are not. The die of a chip with 6 HBM stacks is set by the HBM interfaces and I/O, which are not counted. Plausible to package as one logic die and 6 stacks, if the logic is spread out."
   },
   "D2": {
-   "area_mm2": 1074.91,
-   "dies": 2,
+   "area_mm2": 7008.87,
+   "dies": 9,
    "die_rule": "ceil(counted area / one exposure field); full fields, no yield, no spacing",
+   "area_lower_bound_mm2": 1121.63,
+   "dies_lower_bound": 2,
    "power_on_logic_dies_w": 14.8683,
-   "power_density_w_per_mm2": 0.0138322,
+   "power_density_w_per_mm2": 0.00212135,
    "verdict": "plausible",
-   "reason": "2 dies of SRAM and lanes at 0.014 W/mm2. They need die-to-die links, which are not counted"
+   "reason": "9 reticle fields of SRAM and lanes (7,009 mm2, 0.15 of the silicon of the largest chip shipped, Cerebras WSE-3) at 0.002 W/mm2: a multi-die or wafer-scale part. The links between the dies are not counted"
   },
   "D3": {
-   "area_mm2": 111862.0,
-   "dies": 131,
+   "area_mm2": 112854.0,
+   "dies": 132,
    "die_rule": "ceil(counted area / one exposure field); full fields, no yield, no spacing",
+   "area_lower_bound_mm2": 111909.0,
+   "dies_lower_bound": 131,
    "power_on_logic_dies_w": 84.3322,
-   "power_density_w_per_mm2": 0.000753892,
-   "dies_combinational_cells_only": 80,
+   "power_density_w_per_mm2": 0.000747266,
+   "dies_combinational_cells_only": 81,
    "combinational_cells_only_note": "the same count with the lanes' registers removed (each measured lane registers its own inputs and sums; an array could share some of them)",
    "verdict": "negative",
-   "reason": "131 reticle-sized dies of fixed logic for one model; power density is low (0.0008 W/mm2), but no package holds that many dies, and the idle leakage of the hard-wired lanes is 80 W at 1,000 tok/s"
+   "reason": "132 reticle-sized dies of fixed logic for one model (112,854 mm2, 2.4 times the silicon of Cerebras WSE-3, the largest chip shipped); power density is low (0.0007 W/mm2), and the idle leakage of the hard-wired lanes is 80 W whatever the rate"
   }
  },
  "what_ifs": [
@@ -1958,14 +2107,14 @@
    "unit": "mJ/token"
   },
   {
-   "what": "D2 with SRAM at the macro density 38.1 Mbit/mm2 instead of bit cells only",
+   "what": "D2 with SRAM at the macro density 38.1 Mbit/mm2 (no logic) instead of the shipped-product density",
    "source": "tsmc-n2-sram-isscc2025",
    "note": "macro density of a 0.021 um2 bit cell with its periphery, in N2; an N5 macro with the same cell is no denser",
    "line": "D2 area total",
-   "base": 1074.91,
-   "what_if": 1343.22,
+   "base": 7008.87,
+   "what_if": 1401.62,
    "unit": "mm2",
-   "dies_base": 2,
+   "dies_base": 9,
    "dies_what_if": 2
   }
  ],
@@ -2015,12 +2164,12 @@
    "why": "elementwise work, not laid out"
   },
   {
-   "what": "the DeltaNet convolution state and the embedding row read",
-   "why": "small next to the lines shown (1.5M values; 1,120 bytes)"
+   "what": "the DeltaNet convolution state",
+   "why": "small next to the lines shown (1.5M values)"
   },
   {
-   "what": "SRAM leakage and SRAM periphery",
-   "why": "no primary source read for leakage per bit; bit-cell area excludes periphery (what-if 2 shows a macro density)"
+   "what": "SRAM leakage",
+   "why": "we found no primary source for SRAM leakage per bit at 7 nm or 5 nm. Leaving it out favours D2, which holds far more SRAM than D3; D3's lane leakage is counted"
   },
   {
    "what": "leakage of idle multipliers and of the Hadamard unit",
@@ -2134,10 +2283,13 @@
     "central": 3.0,
     "low": 1.5,
     "high": 6.0,
-    "obtained": 0.00960918,
+    "obtained": 0.0621055,
     "verdict": "below",
-    "how": "D2 area total / D3 area total",
-    "evidence": "estimated"
+    "how": "D2 area total / D3 area total, SRAM at the shipped-product density",
+    "evidence": "estimated",
+    "also": {
+     "SRAM at bit cells only": 0.0100227
+    }
    },
    {
     "id": "P31",
@@ -2146,10 +2298,13 @@
     "central": 6.0,
     "low": 3.0,
     "high": 10.0,
-    "obtained": 2,
-    "verdict": "below",
-    "how": "ceil(D2 area total / one exposure field)",
-    "evidence": "estimated"
+    "obtained": 9,
+    "verdict": "inside",
+    "how": "ceil(D2 area total / one exposure field), SRAM at the shipped-product density",
+    "evidence": "estimated",
+    "also": {
+     "SRAM at bit cells only (lower bound)": 2
+    }
    },
    {
     "id": "P32",
@@ -2401,7 +2556,7 @@
     "why": "not in this step"
    }
   ],
-  "inside": 8,
+  "inside": 9,
   "scored": 12
  }
 }

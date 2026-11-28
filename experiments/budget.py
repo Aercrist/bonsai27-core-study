@@ -119,6 +119,11 @@ def inputs() -> dict:
         [cfg["hbm_bandwidth_bytes_per_s_per_stack"]["src"]], note=cfg["hbm_bandwidth_bytes_per_s_per_stack"]["note"])
     add("sram_bitcell", "SRAM bit cell, N5 high density", cfg["sram_bitcell_um2"]["value"], "um2/bit", "cited",
         [cfg["sram_bitcell_um2"]["src"]], note=cfg["sram_bitcell_um2"]["note"])
+    sd = cfg["sram_shipped_density"]
+    add("sram_shipped", f"SRAM density of a shipped product (Cerebras WSE-3, {sd['node']}): on-die SRAM bytes / die area",
+        sd["sram_bytes"] / sd["die_area_mm2"], "B/mm2", "cited", [sd["src"]],
+        f"{sd['sram_bytes']:.3g} B / {sd['die_area_mm2']:,} mm2", note=sd["note"])
+    add("wse3_area", "silicon area of the largest chip shipped (Cerebras WSE-3)", sd["die_area_mm2"], "mm2", "cited", [sd["src"]])
     add("sram_pj_64", "SRAM read energy, 7 nm, 1 MB array", cfg["sram_read_pj_per_64bit"]["value"], "pJ/64 bit", "cited",
         [cfg["sram_read_pj_per_64bit"]["src"]], note=cfg["sram_read_pj_per_64bit"]["note"])
     rw, rh = cfg["reticle_mm"]["value"]
@@ -142,6 +147,14 @@ def inputs() -> dict:
         [f"{W}.state.multiplies_per_token"])
     add("w_streamed", "bytes of weights and full-precision tensors read per token", pt["streamed_bytes"], "B", "arithmetic",
         [f"{W}.streamed_bytes"])
+    add("w_wbytes", "bytes of ternary weights read per token (PTQ1_0)", pt["weight_bytes"], "B", "arithmetic", [f"{W}.weight_bytes"])
+    st = wl["storage"]["packings"]["PTQ1_0"]
+    add("w_embed_bytes", "bytes of the token embedding table (PTQ1_0), looked up, not multiplied",
+        st["ternary_bytes"] - pt["weight_bytes"], "B", "arithmetic",
+        ["results/workload.json:storage.packings.PTQ1_0.ternary_bytes", f"{W}.weight_bytes"],
+        f"all ternary bytes - bytes multiplied per token = {wl['params']['ternary_embedding']:,} weights x 28 B / 128")
+    add("w_embed_row", "bytes of the embedding row read per token", pt["embedding_row_bytes"], "B", "arithmetic",
+        [f"{W}.embedding_row_bytes"])
     add("w_fp", "bytes of full-precision tensors read per token", pt["full_precision_bytes"], "B", "arithmetic",
         [f"{W}.full_precision_bytes"])
     add("w_state_rw", "bytes of DeltaNet state read and written per token (FP32)", pt["state"]["read_write_bytes_f32"], "B",
@@ -163,7 +176,9 @@ def build() -> dict:
     F_p = [v[f"lane_{d}_period"] for d in F_LANES]
     F_l = [v[f"lane_{d}_leak"] for d in F_LANES]
     sram_pj_bit = v["sram_pj_64"] / 64
-    sram_bits_per_mm2 = 1e6 / v["sram_bitcell"]
+    sram_bits_per_mm2 = 1e6 / v["sram_bitcell"]            # bit cells only: the lower bound
+    sram_b_per_mm2 = v["sram_shipped"]                      # shipped product: the table's value
+    embed = v["w_embed_bytes"]
     kv_bytes = int(v["w_kv_tok"]) * ctx          # read every token
     kv_traffic = kv_bytes + int(v["w_kv_tok"])   # plus the new token's entries, written once
     state_bytes = v["w_state_bytes"]
@@ -265,6 +280,8 @@ def build() -> dict:
         wname = "full-precision tensors read from SRAM (the ternary weights are logic)" if fixed else f"weights and full-precision tensors read from {where}"
         energy.append(line("mem_weights", wname, wbytes * 8 * pj * 1e-9, "mJ/token", "arithmetic",
                            src("w_fp" if fixed else "w_streamed", mk), f"{wbytes:,} B x 8 x {pj:.4g} pJ/bit"))
+        energy.append(line("mem_embed", f"embedding row read, {where}", v["w_embed_row"] * 8 * pj * 1e-9, "mJ/token", "arithmetic",
+                           src("w_embed_row", mk), f"{v['w_embed_row']:,} B x 8 x {pj:.4g} pJ/bit"))
         energy.append(line("mem_kv", f"KV cache read ({ctx:,} tokens) and written (1 token), {where}", kv_traffic * 8 * pj * 1e-9,
                            "mJ/token", "arithmetic", src("w_kv_tok", mk), f"{kv_traffic:,.0f} B x 8 x {pj:.4g} pJ/bit; a write costs a read"))
         energy.append(line("mem_state", f"DeltaNet state read and written, {where}", v["w_state_rw"] * 8 * pj * 1e-9, "mJ/token",
@@ -281,12 +298,15 @@ def build() -> dict:
                              f"{lanes} x {v['lane_R1_area']:.1f} um2"))
         if pid != "D1":
             wb = v["w_fp"] if fixed else v["w_streamed"]
-            area.append(line("sram_weights", "SRAM: full-precision tensors" if fixed else "SRAM: weights and full-precision tensors",
-                             wb * 8 / sram_bits_per_mm2, "mm2", "arithmetic", src("w_fp" if fixed else "w_streamed", "sram_bitcell"),
-                             f"{wb * 8:,} bit x {v['sram_bitcell']} um2/bit (bit cells only)"))
-            area.append(line("sram_kv_state", f"SRAM: KV cache at {ctx:,} tokens and DeltaNet state", (kv_bytes + state_bytes) * 8 / sram_bits_per_mm2,
-                             "mm2", "arithmetic", src("w_kv_tok", "w_state_bytes", "sram_bitcell"),
-                             f"{kv_bytes + state_bytes:,.0f} B x 8 x {v['sram_bitcell']} um2/bit"))
+            dens = f"{sram_b_per_mm2 / 1e6:.4g} MB/mm2 (shipped-product density)"
+            area.append(line("sram_weights", "SRAM: full-precision tensors only" if fixed else "SRAM: weights and full-precision tensors",
+                             wb / sram_b_per_mm2, "mm2", "arithmetic", src("w_fp" if fixed else "w_streamed", "sram_shipped"),
+                             f"{wb:,} B / {dens}", lower_bound=wb * 8 / sram_bits_per_mm2))
+            area.append(line("sram_embed", "SRAM: token embedding table", embed / sram_b_per_mm2, "mm2", "arithmetic",
+                             src("w_embed_bytes", "sram_shipped"), f"{embed:,} B / {dens}", lower_bound=embed * 8 / sram_bits_per_mm2))
+            area.append(line("sram_kv_state", f"SRAM: KV cache at {ctx:,} tokens and DeltaNet state", (kv_bytes + state_bytes) / sram_b_per_mm2,
+                             "mm2", "arithmetic", src("w_kv_tok", "w_state_bytes", "sram_shipped"),
+                             f"{kv_bytes + state_bytes:,.0f} B / {dens}", lower_bound=(kv_bytes + state_bytes) * 8 / sram_bits_per_mm2))
         area.append(line("hadamard", "Hadamard unit(s), N = 1024", n_had * v["fwht1024_pairs"] * v["fwht1024_area_per_pair"] * 1e-6, "mm2",
                          "estimated", src("fwht1024_area_per_pair", "fwht1024_pairs"), f"{n_had} x 512 pairs x {v['fwht1024_area_per_pair']:.1f} um2"))
         area.append(line("mult", "scale multipliers", n_mult * v["mult_area"] * 1e-6, "mm2", "arithmetic", src("w_scale", "mult_period", "mult_area"),
@@ -295,12 +315,15 @@ def build() -> dict:
                          src("w_att", "w_state", "mac_period", "mac_area"), f"({n_mac_att} + {n_mac_state}) x {v['mac_area']:.1f} um2"))
         e_total = sum(x["value"] for x in energy)
         a_total = sum(x["value"] for x in area)
+        a_lower = sum(x.get("lower_bound", x["value"]) for x in area)
         est_e = sum(x["value"] for x in energy if x["evidence"] == "estimated")
         est_a = sum(x["value"] for x in area if x["evidence"] == "estimated")
         on_die_e = e_total - (sum(x["value"] for x in energy if x["key"].startswith("mem_")) if pid == "D1" else 0)
         points[pid] = {"time": time, "energy": energy, "area": area,
                        "energy_total": {"value": e_total, "unit": "mJ/token", "evidence": "estimated" if est_e else "arithmetic"},
                        "area_total": {"value": a_total, "unit": "mm2", "evidence": "estimated" if est_a else "arithmetic"},
+                       "area_lower_bound": {"value": a_lower, "unit": "mm2", "evidence": "estimated" if est_a else "arithmetic",
+                                            "note": "the same lines with SRAM at the bit-cell area (no periphery, no logic)"},
                        "estimated_share": {"energy": est_e / e_total, "area": est_a / a_total},
                        "power_w": {"total": e_total * 1e-3 * T, "on_logic_dies": on_die_e * 1e-3 * T},
                        "_lanes": lanes, "_period": period}
@@ -324,12 +347,13 @@ def build() -> dict:
             "asap7": "Every measured block is laid out in ASAP7, a predictive 7 nm kit (asap7-2016), not a foundry process.",
             "power": "Power is from zero-delay gate-level simulation of the routed netlists: functional transitions only, no glitches.",
             "cell_area": "Logic area is cell area without fill and tap cells, at the utilization each layout reached; a die would be larger.",
-            "sram_area": "SRAM area is bit cells only (no periphery): a lower bound.",
+            "sram_area": ("SRAM area uses the density of a shipped product, Cerebras WSE-3 at 5 nm (44 GB of SRAM on 46,225 mm2, "
+                          "cores and fabric included, cerebras-wse3-hc2024). Bit cells alone (tsmc-n5-sram-isscc2020) give the lower bound shown beside each die count."),
         },
         "inputs": I,
         "points": {k: {kk: vv for kk, vv in p.items() if not kk.startswith("_")} for k, p in points.items()},
         "checks": checks,
-        "what_ifs": what_ifs(points, I, cfg, T, sram_bits_per_mm2),
+        "what_ifs": what_ifs(points, I, cfg, T, sram_b_per_mm2),
         "not_included": NOT_INCLUDED,
     }
     out["predictions"] = predictions(points, I, cfg)
@@ -345,9 +369,11 @@ def first_order_checks(points, I, cfg, T) -> dict:
     for pid, p in points.items():
         a = p["area_total"]["value"]
         dies = int(math.ceil(a / reticle))
+        a_lo = p["area_lower_bound"]["value"]
         pw = p["power_w"]["on_logic_dies"]
         dens = pw / a
         c = {"area_mm2": a, "dies": dies, "die_rule": "ceil(counted area / one exposure field); full fields, no yield, no spacing",
+             "area_lower_bound_mm2": a_lo, "dies_lower_bound": int(math.ceil(a_lo / reticle)),
              "power_on_logic_dies_w": pw, "power_density_w_per_mm2": dens}
         if pid == "D1":
             stacks = next(x["value"] for x in p["time"] if x["key"] == "hbm_stacks")
@@ -364,23 +390,25 @@ def first_order_checks(points, I, cfg, T) -> dict:
                 c["verdict"] = "plausible"
                 c["reason"] = f"One logic die and {stacks} HBM stacks"
         elif pid == "D2":
-            c["verdict"] = "plausible" if dies <= 4 and dens <= limit else "negative"
-            c["reason"] = (f"{dies} dies of SRAM and lanes at {dens:.3f} W/mm2. They need die-to-die links, which are not counted"
-                           if c["verdict"] == "plausible" else f"{dies} dies at {dens:.3f} W/mm2")
+            wse = v["wse3_area"]
+            c["verdict"] = "plausible" if a <= wse and dens <= limit else "negative"
+            c["reason"] = (f"{dies} reticle fields of SRAM and lanes ({a:,.0f} mm2, {a / wse:.2f} of the silicon of the largest chip shipped, "
+                           f"Cerebras WSE-3) at {dens:.3f} W/mm2: a multi-die or wafer-scale part. The links between the dies are not counted"
+                           if c["verdict"] == "plausible" else f"{dies} dies ({a:,.0f} mm2) at {dens:.3f} W/mm2")
         else:
             comb = statistics.mean(I[f"lane_{d}_comb_area"]["value"] for d in F_LANES)
             a_comb = a - p["area"][0]["value"] + p["_lanes"] * comb * 1e-6
             c.update({"dies_combinational_cells_only": int(math.ceil(a_comb / reticle)),
                       "combinational_cells_only_note": "the same count with the lanes' registers removed (each measured lane registers its own inputs and sums; an array could share some of them)"})
             c["verdict"] = "negative"
-            c["reason"] = (f"{dies} reticle-sized dies of fixed logic for one model; power density is low ({dens:.4f} W/mm2), "
-                           "but no package holds that many dies, and the idle leakage of the hard-wired lanes is "
-                           f"{next(x['value'] for x in p['energy'] if x['key'] == 'lane_leak') * 1e-3 * T:.0f} W at {T:,} tok/s")
+            c["reason"] = (f"{dies} reticle-sized dies of fixed logic for one model ({a:,.0f} mm2, {a / v['wse3_area']:.1f} times the silicon "
+                           f"of Cerebras WSE-3, the largest chip shipped); power density is low ({dens:.4f} W/mm2), and the idle leakage of "
+                           f"the hard-wired lanes is {next(x['value'] for x in p['energy'] if x['key'] == 'lane_leak') * 1e-3 * T:.0f} W whatever the rate")
         out[pid] = c
     return out
 
 
-def what_ifs(points, I, cfg, T, sram_bits_per_mm2) -> list:
+def what_ifs(points, I, cfg, T, sram_b_per_mm2) -> list:
     """The second source of a constant where two disagree, and layouts the table does not use. Never in the headline."""
     v = {k: x["value"] for k, x in I.items()}
     out = []
@@ -392,12 +420,12 @@ def what_ifs(points, I, cfg, T, sram_bits_per_mm2) -> list:
         alt = p["energy_total"]["value"] - mem + mem * hb[k]["value"] / hb["value"]
         out.append({"what": f"D1 with HBM at {hb[k]['value']} pJ/bit instead of {hb['value']}", "source": hb[k]["src"],
                     "note": hb[k]["note"], "line": "D1 energy total", "base": p["energy_total"]["value"], "what_if": alt, "unit": "mJ/token"})
-    # 3. SRAM macro density instead of bit cells
+    # 3. SRAM macro density (bit cells and periphery, no logic) instead of the shipped-product density
     sb = cfg["sram_bitcell_um2"]
     p = points["D2"]
     sram = sum(x["value"] for x in p["area"] if x["key"].startswith("sram_"))
-    alt = p["area_total"]["value"] - sram + sram * sram_bits_per_mm2 / (sb["what_if"]["value_mbit_per_mm2"] * 1e6)
-    out.append({"what": f"D2 with SRAM at the macro density {sb['what_if']['value_mbit_per_mm2']} Mbit/mm2 instead of bit cells only",
+    alt = p["area_total"]["value"] - sram + sram * sram_b_per_mm2 / (sb["what_if"]["value_mbit_per_mm2"] * 1e6 / 8)
+    out.append({"what": f"D2 with SRAM at the macro density {sb['what_if']['value_mbit_per_mm2']} Mbit/mm2 (no logic) instead of the shipped-product density",
                 "source": sb["what_if"]["src"], "note": sb["what_if"]["note"], "line": "D2 area total",
                 "base": p["area_total"]["value"], "what_if": alt, "unit": "mm2",
                 "dies_base": int(math.ceil(p["area_total"]["value"] / v["reticle"])), "dies_what_if": int(math.ceil(alt / v["reticle"]))})
@@ -416,8 +444,8 @@ NOT_INCLUDED = [
     {"what": "test", "why": "no scan or built-in self-test"},
     {"what": "the reduction of group sums across a row and the output accumulation", "why": "each lane gives four sums of 32 weights; adding them across the groups of a row was not laid out"},
     {"what": "normalization, softmax, SiLU, RoPE, the sigmoid gates and the 1.1M MLP gate multiplies", "why": "elementwise work, not laid out"},
-    {"what": "the DeltaNet convolution state and the embedding row read", "why": "small next to the lines shown (1.5M values; 1,120 bytes)"},
-    {"what": "SRAM leakage and SRAM periphery", "why": "no primary source read for leakage per bit; bit-cell area excludes periphery (what-if 2 shows a macro density)"},
+    {"what": "the DeltaNet convolution state", "why": "small next to the lines shown (1.5M values)"},
+    {"what": "SRAM leakage", "why": "we found no primary source for SRAM leakage per bit at 7 nm or 5 nm. Leaving it out favours D2, which holds far more SRAM than D3; D3's lane leakage is counted"},
     {"what": "leakage of idle multipliers and of the Hadamard unit", "why": "units are sized to be busy at the chosen rate; only the idle fixed lanes of D3 are costed"},
     {"what": "the draft head", "why": "plain decoding"},
 ]
@@ -469,8 +497,12 @@ def predictions(points, I, cfg) -> dict:
          "F max / R2": max(v[f"lane_{d}_area"] for d in F) / v["lane_R2_area"]})
     add("P29", 128 / f_area, "128 weights / mean cell area of F0..F7 (um2), = million weights per mm2", "measured",
         {"F0..F7 min": 128 / max(v[f"lane_{d}_area"] for d in F), "F0..F7 max": 128 / min(v[f"lane_{d}_area"] for d in F)})
-    add("P30", points["D2"]["area_total"]["value"] / points["D3"]["area_total"]["value"], "D2 area total / D3 area total", "estimated")
-    add("P31", int(math.ceil(points["D2"]["area_total"]["value"] / v["reticle"])), "ceil(D2 area total / one exposure field)", "estimated")
+    add("P30", points["D2"]["area_total"]["value"] / points["D3"]["area_total"]["value"],
+        "D2 area total / D3 area total, SRAM at the shipped-product density", "estimated",
+        {"SRAM at bit cells only": points["D2"]["area_lower_bound"]["value"] / points["D3"]["area_lower_bound"]["value"]})
+    add("P31", int(math.ceil(points["D2"]["area_total"]["value"] / v["reticle"])),
+        "ceil(D2 area total / one exposure field), SRAM at the shipped-product density", "estimated",
+        {"SRAM at bit cells only (lower bound)": int(math.ceil(points["D2"]["area_lower_bound"]["value"] / v["reticle"]))})
     add("P32", v["lane_R2_energy"], "R2 energy per weight, real activations", "measured", {"R1": v["lane_R1_energy"]})
     add("P33", statistics.mean(v[f"lane_{d}_energy"] for d in F), "mean of F0..F7 energy per weight, real activations", "measured",
         {"F0..F7 min": min(v[f"lane_{d}_energy"] for d in F), "F0..F7 max": max(v[f"lane_{d}_energy"] for d in F)})

@@ -22,7 +22,7 @@ table gives the lanes and units that this rate needs. D1 keeps the KV cache and 
 ## 2. The table
 
 **Read this first.** Every measured block is laid out in ASAP7, a predictive 7 nm kit (asap7-2016), not a foundry process. Power is from zero-delay gate-level simulation of the routed netlists: functional transitions only, no glitches.
-Logic area is cell area without fill and tap cells, at the utilization each layout reached; a die would be larger. SRAM area is bit cells only (no periphery): a lower bound.
+Logic area is cell area without fill and tap cells, at the utilization each layout reached; a die would be larger. SRAM area uses the density of a shipped product, Cerebras WSE-3 at 5 nm (44 GB of SRAM on 46,225 mm2, cores and fabric included, cerebras-wse3-hc2024). Bit cells alone (tsmc-n5-sram-isscc2020) give the lower bound shown beside each die count.
 
 **Time** (at 1,000 tok/s)
 
@@ -49,7 +49,8 @@ Logic area is cell area without fill and tap cells, at the utilization each layo
 | Hadamard, N = 1024 | 0.00596 | 0.00596 | 0.00596 | mJ/token | estimated |
 | attention MACs | 1.47 | 1.47 | 1.47 | mJ/token | arithmetic |
 | DeltaNet state multiplies | 0.138 | 0.138 | 0.138 | mJ/token | arithmetic |
-| memory: weights (D3: full-precision tensors only) | 181 | 9.98 | 0.184 | mJ/token | arithmetic |
+| memory: weights and full-precision tensors (D3: full-precision tensors only) | 181 | 9.98 | 0.184 | mJ/token | arithmetic |
+| memory: embedding row | 0.0000356 | 0.00000196 | 0.00000196 | mJ/token | arithmetic |
 | memory: KV cache | 17.1 | 0.94 | 0.94 | mJ/token | arithmetic |
 | memory: DeltaNet state | 9.59 | 0.528 | 0.528 | mJ/token | arithmetic |
 | fixed lanes leaking while idle |  |  | 80.3 (78.5 to 82.9) | mJ/token | arithmetic |
@@ -64,9 +65,10 @@ Logic area is cell area without fill and tap cells, at the utilization each layo
 | Hadamard, N = 1024 | 0.0415 | 0.0415 | 0.0415 | mm2 | estimated |
 | scale multipliers | 0.0273 | 0.0273 | 0.0273 | mm2 | arithmetic |
 | MAC units | 0.423 | 0.423 | 0.423 | mm2 | arithmetic |
-| SRAM: weights (D3: full-precision tensors only) |  | 958 | 17.6 | mm2 | arithmetic |
-| SRAM: KV cache and DeltaNet state |  | 116 | 116 | mm2 | arithmetic |
-| **total** | **0.973** | **1,075** | **111,862** | mm2 | sum of the lines |
+| SRAM: weights and full-precision tensors (D3: full-precision tensors only) |  | 5,993 | 110 | mm2 | arithmetic |
+| SRAM: token embedding table |  | 292 | 292 | mm2 | arithmetic |
+| SRAM: KV cache and DeltaNet state |  | 723 | 723 | mm2 | arithmetic |
+| **total** | **0.973** | **7,009** | **112,854** | mm2 | sum of the lines |
 
 D3's lane lines give the mean of F0..F7 and, in brackets, the lowest and highest of the eight lanes.
 Each line's formula and sources are in `results/budget.json`.
@@ -83,7 +85,7 @@ N = 256: 75.5) and 950 ps.
 | | D1 | D2 | D3 |
 |---|---:|---:|---:|
 | estimated share of the energy total | 0.003% | 0.040% | 0.007% |
-| estimated share of the area total | 4.26% | 0.0039% | 0.000037% |
+| estimated share of the area total | 4.26% | 0.0006% | 0.000037% |
 
 ## 4. Inputs
 
@@ -158,30 +160,33 @@ any total above.
 |---|---|---:|---:|---|---|
 | D1 with HBM at 6.24 pJ/bit instead of 3.97 | D1 energy total | 211 | 330 | mJ/token | `ayna-hbm-2026` |
 | D1 with HBM at 6.73 pJ/bit instead of 3.97 | D1 energy total | 211 | 356 | mJ/token | `ayna-hbm-2026` |
-| D2 with SRAM at the macro density 38.1 Mbit/mm2 instead of bit cells only | D2 area total | 1,075 | 1,343 | mm2 | `tsmc-n2-sram-isscc2025` |
+| D2 with SRAM at the macro density 38.1 Mbit/mm2 (no logic) instead of the shipped-product density | D2 area total | 7,009 | 1,402 | mm2 | `tsmc-n2-sram-isscc2025` |
 
-D2 needs 2 dies either way. The 8 KB array of the first version is gone: it implied a small bank next to each lane, which is not the layout here.
+D2 needs 9 dies either way. The 8 KB array of the first version is gone: it implied a small bank next to each lane, which is not the layout here.
 
 ## 7. First-order checks
 
 Die count: counted area / 858 mm2, one exposure field (asml-nxe3600d),
-rounded up; whole fields, no yield, no spacing. Power density: power on the logic dies at
+rounded up; whole fields, no yield, no spacing. The headline count takes SRAM at the density of a shipped
+product, Cerebras WSE-3 (0.952 MB/mm2 at 5 nm, logic included); the lower bound takes
+bit cells only. Power density: power on the logic dies at
 1,000 tok/s / counted area. We flag above 1 W/mm2,
 an **unsourced assumption**, used only as a flag.
 
 | | D1 | D2 | D3 |
 |---|---:|---:|---:|
-| counted area on the logic dies (mm2) | 0.973 | 1,075 | 111,862 |
-| dies | 1 | 2 | 131 |
+| counted area on the logic dies (mm2) | 0.973 | 7,009 | 112,854 |
+| dies, SRAM at the shipped-product density (headline) | **1** | **9** | **132** |
+| dies, SRAM at bit cells only (lower bound) | 1 | 2 | 131 |
 | power on the logic dies (W) | 3.42 | 14.9 | 84.3 |
-| power density (W/mm2) | 3.51 | 0.0138 | 0.000754 |
+| power density (W/mm2) | 3.51 | 0.00212 | 0.000747 |
 | power in the HBM stacks (W) | 208 (34.6 per stack) | | |
 | verdict | **flagged** | **plausible** | **negative** |
 
 - **D1, flagged.** The counted cells are 0.97 mm2 at 3.5 W/mm2, above the 1 W/mm2 assumption; spread over 3 mm2 or more they are not. The die of a chip with 6 HBM stacks is set by the HBM interfaces and I/O, which are not counted. Plausible to package as one logic die and 6 stacks, if the logic is spread out.
-- **D2, plausible.** 2 dies of SRAM and lanes at 0.014 W/mm2. They need die-to-die links, which are not counted.
-- **D3, negative result.** 131 reticle-sized dies of fixed logic for one model; power density is low (0.0008 W/mm2), but no package holds that many dies, and the idle leakage of the hard-wired lanes is 80 W at 1,000 tok/s. Each measured fixed lane registers its own 128 inputs
-  and its sums; with those registers removed the lanes still need 80
+- **D2, plausible.** 9 reticle fields of SRAM and lanes (7,009 mm2, 0.15 of the silicon of the largest chip shipped, Cerebras WSE-3) at 0.002 W/mm2: a multi-die or wafer-scale part. The links between the dies are not counted.
+- **D3, negative result.** 132 reticle-sized dies of fixed logic for one model (112,854 mm2, 2.4 times the silicon of Cerebras WSE-3, the largest chip shipped); power density is low (0.0007 W/mm2), and the idle leakage of the hard-wired lanes is 80 W whatever the rate. Each measured fixed lane registers its own 128 inputs
+  and its sums; with those registers removed the lanes still need 81
   dies. The leakage is from a predictive kit at its typical corner and 25 C.
 
 ## 8. Not included
@@ -197,14 +202,14 @@ an **unsourced assumption**, used only as a flag.
 - test: no scan or built-in self-test.
 - the reduction of group sums across a row and the output accumulation: each lane gives four sums of 32 weights; adding them across the groups of a row was not laid out.
 - normalization, softmax, SiLU, RoPE, the sigmoid gates and the 1.1M MLP gate multiplies: elementwise work, not laid out.
-- the DeltaNet convolution state and the embedding row read: small next to the lines shown (1.5M values; 1,120 bytes).
-- SRAM leakage and SRAM periphery: no primary source read for leakage per bit; bit-cell area excludes periphery (what-if 2 shows a macro density).
+- the DeltaNet convolution state: small next to the lines shown (1.5M values).
+- SRAM leakage: we found no primary source for SRAM leakage per bit at 7 nm or 5 nm. Leaving it out favours D2, which holds far more SRAM than D3; D3's lane leakage is counted.
 - leakage of idle multipliers and of the Hadamard unit: units are sized to be busy at the chosen rate; only the idle fixed lanes of D3 are costed.
 - the draft head: plain decoding.
 
 ## 9. Predictions
 
-8 of the 12 predictions this step can test are inside their range. The
+9 of the 12 predictions this step can test are inside their range. The
 predictions were frozen on 2026-11-24 and are not changed; `results/predictions.json` is not
 changed by this step either.
 
@@ -216,8 +221,8 @@ changed by this step either.
 | P25 | Hadamard transforms as a share of arithmetic energy per token, one request at 8K context | 0.01 (0.003 to 0.05) share | 0.00174 (with fixed lanes (D3): 0.0025) | **below** | Hadamard / arithmetic energy, lanes R1, 8,192 tokens; N = 1024 estimated (estimated) |
 | P28 | Area of a lane hard-wired to one real group of 128 weights, relative to a reloadable lane (both placed and routed on ASAP7, one group per clock) | 0.5 (0.3 to 0.8) ratio | 0.462 (against R1: 0.37; F min / R2: 0.457; F max / R2: 0.48) | **inside** | mean cell area of F0..F7 / cell area of R2 (measured) |
 | P29 | Fixed-weight store as logic on ASAP7: weights per mm2 of placed and routed cells | 35 (15 to 70) million weights per mm2 | 0.229 (F0..F7 min: 0.221; F0..F7 max: 0.231) | **below** | 128 weights / mean cell area of F0..F7 (um2), = million weights per mm2 (measured) |
-| P30 | Silicon area of D2 relative to D3 (cost of reloadable weights) | 3 (1.5 to 6) ratio | 0.00961 | **below** | D2 area total / D3 area total (estimated) |
-| P31 | Dies in D2 (all 26.9B weights reloadable on the die) | 6 (3 to 10) dies | 2 | **below** | ceil(D2 area total / one exposure field) (estimated) |
+| P30 | Silicon area of D2 relative to D3 (cost of reloadable weights) | 3 (1.5 to 6) ratio | 0.0621 (SRAM at bit cells only: 0.01) | **below** | D2 area total / D3 area total, SRAM at the shipped-product density (estimated) |
+| P31 | Dies in D2 (all 26.9B weights reloadable on the die) | 6 (3 to 10) dies | 9 (SRAM at bit cells only (lower bound): 2) | **inside** | ceil(D2 area total / one exposure field), SRAM at the shipped-product density (estimated) |
 | P32 | Energy of the reloadable ternary lane per weight, placed and routed on ASAP7, activity from real activations | 20 (8 to 60) fJ per weight | 55.2 (R1: 65.7) | **inside** | R2 energy per weight, real activations (measured) |
 | P33 | Energy of the fixed ternary lane per weight, same conditions | 10 (4 to 30) fJ per weight | 25.2 (F0..F7 min: 24; F0..F7 max: 26) | **inside** | mean of F0..F7 energy per weight, real activations (measured) |
 | P34 | Minimum clock period of the reloadable lane on ASAP7 (typical corner) | 1,100 (700 to 1,800) ps | 920 (R1: 1,590) | **inside** | R2 smallest closing clock period (measured) |
