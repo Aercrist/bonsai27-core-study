@@ -183,6 +183,20 @@ any total above.
 
 D2 needs 9 dies either way. The 8 KB array of the first version is gone: it implied a small bank next to each lane, which is not the layout here.
 
+**Batching.** The headline is batch 1 because the study is about single-stream decode: one request,
+one token at a time. If B requests are decoded together at the same total rate, they share one read of
+the weights (in D2, also the wires from the banks to the lanes); the KV cache, the state, the embedding
+row, the activations and the arithmetic stay per token. Plain arithmetic, not in any total above:
+
+| point | batch | shared weight energy per token (mJ) | energy total per token (mJ) |
+|---|---:|---:|---:|
+| D1 | 1 | 181 | 211 |
+| D1 | 8 | 22.6 | 52.7 |
+| D1 | 32 | 5.66 | 35.7 |
+| D2 | 1 | 12.9 | 18.6 |
+| D2 | 8 | 1.61 | 7.28 |
+| D2 | 32 | 0.403 | 6.07 |
+
 ## 7. First-order checks
 
 Die count: counted area / 858 mm2, one exposure field (asml-nxe3600d),

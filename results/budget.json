@@ -2732,6 +2732,75 @@
    "why": "plain decoding"
   }
  ],
+ "batching": {
+  "note": "the weight read (and in D2 the wires from the banks to the lanes) is shared by the batch; the KV cache, state, embedding row, activation broadcast and arithmetic are not. Same total rate, so the same lanes",
+  "why_batch_1": "the study is about single-stream decode: one request, one token at a time",
+  "rows": [
+   {
+    "point": "D1",
+    "batch": 1,
+    "shared_lines": [
+     "mem_weights"
+    ],
+    "weight_energy": 181.178,
+    "energy_total": 211.239,
+    "unit": "mJ/token"
+   },
+   {
+    "point": "D1",
+    "batch": 8,
+    "shared_lines": [
+     "mem_weights"
+    ],
+    "weight_energy": 22.6472,
+    "energy_total": 52.7087,
+    "unit": "mJ/token"
+   },
+   {
+    "point": "D1",
+    "batch": 32,
+    "shared_lines": [
+     "mem_weights"
+    ],
+    "weight_energy": 5.66181,
+    "energy_total": 35.7233,
+    "unit": "mJ/token"
+   },
+   {
+    "point": "D2",
+    "batch": 1,
+    "shared_lines": [
+     "mem_weights",
+     "dist_weights"
+    ],
+    "weight_energy": 12.8967,
+    "energy_total": 18.5598,
+    "unit": "mJ/token"
+   },
+   {
+    "point": "D2",
+    "batch": 8,
+    "shared_lines": [
+     "mem_weights",
+     "dist_weights"
+    ],
+    "weight_energy": 1.61209,
+    "energy_total": 7.27515,
+    "unit": "mJ/token"
+   },
+   {
+    "point": "D2",
+    "batch": 32,
+    "shared_lines": [
+     "mem_weights",
+     "dist_weights"
+    ],
+    "weight_energy": 0.403022,
+    "energy_total": 6.06609,
+    "unit": "mJ/token"
+   }
+  ]
+ },
  "predictions": {
   "note": "frozen predictions from data/preregistration.yaml; results/predictions.json is not changed by this step",
   "tested": [

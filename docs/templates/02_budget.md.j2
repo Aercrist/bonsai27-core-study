@@ -133,6 +133,17 @@ any total above.
 
 D2 needs {{ BU.what_ifs[2].dies_base }} dies either way. The 8 KB array of the first version is gone: it implied a small bank next to each lane, which is not the layout here.
 
+**Batching.** The headline is batch 1 because the study is about single-stream decode: one request,
+one token at a time. If B requests are decoded together at the same total rate, they share one read of
+the weights (in D2, also the wires from the banks to the lanes); the KV cache, the state, the embedding
+row, the activations and the arithmetic stay per token. Plain arithmetic, not in any total above:
+
+| point | batch | shared weight energy per token (mJ) | energy total per token (mJ) |
+|---|---:|---:|---:|
+{% for r in BU.batching.rows %}
+| {{ r.point }} | {{ r.batch }} | {{ sig(r.weight_energy, 3) }} | {{ sig(r.energy_total, 3) }} |
+{% endfor %}
+
 ## 7. First-order checks
 
 Die count: counted area / {{ n(C.reticle_mm2) }} mm2, one exposure field ({{ C.reticle_source | join(", ") }}),

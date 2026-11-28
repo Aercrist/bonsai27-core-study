@@ -427,6 +427,7 @@ def build() -> dict:
         "what_ifs": what_ifs(points, I, cfg, T, sram_b_per_mm2),
         "not_included": NOT_INCLUDED,
     }
+    out["batching"] = batching(points, cfg)
     out["predictions"] = predictions(points, I, cfg)
     return out
 
@@ -515,6 +516,24 @@ def what_ifs(points, I, cfg, T, sram_b_per_mm2) -> list:
                 "base": tiled, "what_if": central, "unit": "mJ/token",
                 "total_base": p["energy_total"]["value"], "total_what_if": p["energy_total"]["value"] - tiled + central})
     return out
+
+
+def batching(points, cfg) -> dict:
+    """What-if: B requests decoded together share one read of the weights (and its wires); the KV cache, the state,
+    the embedding row, the activations and the arithmetic are per token. Plain arithmetic; the headline stays at batch 1."""
+    shared = {"D1": ("mem_weights",), "D2": ("mem_weights", "dist_weights")}
+    rows = []
+    for pid, keys in shared.items():
+        p = points[pid]
+        w = sum(x["value"] for x in p["energy"] if x["key"] in keys)
+        tot = p["energy_total"]["value"]
+        for b in cfg["batch_what_if"]:
+            rows.append({"point": pid, "batch": b, "shared_lines": list(keys), "weight_energy": w / b,
+                         "energy_total": tot - w + w / b, "unit": "mJ/token"})
+    return {"note": "the weight read (and in D2 the wires from the banks to the lanes) is shared by the batch; the KV cache, "
+                    "state, embedding row, activation broadcast and arithmetic are not. Same total rate, so the same lanes",
+            "why_batch_1": "the study is about single-stream decode: one request, one token at a time",
+            "rows": rows}
 
 
 NOT_INCLUDED = [
