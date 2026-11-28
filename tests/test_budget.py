@@ -16,7 +16,7 @@ CLASSES = {"measured", "cited", "arithmetic", "estimated"}
 def all_lines():
     yield from B["inputs"].values()
     for p in B["points"].values():
-        for sec in ("time", "energy", "area"):
+        for sec in ("time", "geometry", "energy", "area"):
             yield from p[sec]
 
 
@@ -97,3 +97,71 @@ def test_no_forbidden_framing():
     text = (ROOT / "docs" / "02_budget.md").read_text().lower()
     for w in ("$", "dollar", "cost per token", "break-even", "times a gpu", "monte carlo"):
         assert w not in text, w
+
+
+def test_new_lines_are_in_the_totals():
+    """The wires, the embedding table and the reduced D3 lanes are lines of their points, and the totals add them."""
+    want = {"D1": {"energy": {"mem_embed"}},
+            "D2": {"energy": {"mem_embed", "dist_weights", "dist_act", "dist_kv_state"}, "area": {"sram_embed"}},
+            "D3": {"energy": {"mem_embed", "dist_act", "dist_kv_state", "lane_leak"}, "area": {"sram_embed", "lanes"}}}
+    for pid, secs in want.items():
+        p = B["points"][pid]
+        for sec, keys in secs.items():
+            have = {x["key"]: x["value"] for x in p[sec]}
+            assert keys <= set(have), (pid, sec, keys - set(have))
+            tot = p["energy_total" if sec == "energy" else "area_total"]["value"]
+            rest = sum(v for k, v in have.items() if k not in keys)
+            assert tot == pytest.approx(rest + sum(have[k] for k in keys), rel=1e-5), (pid, sec)
+            assert all(have[k] > 0 for k in keys), (pid, sec)
+
+
+def test_sram_area_and_die_counts():
+    """SRAM area at the shipped-product density; bit cells give a smaller lower bound; the headline die count uses the first."""
+    I = B["inputs"]
+    dens = I["sram_shipped"]["value"]
+    assert I["sram_shipped"]["evidence"] == "cited" and dens == pytest.approx(44e9 / 46225)
+    for pid in ("D2", "D3"):
+        p = B["points"][pid]
+        for ln in p["area"]:
+            if ln["key"].startswith("sram_"):
+                assert ln["lower_bound"] < ln["value"]
+        emb = next(x for x in p["area"] if x["key"] == "sram_embed")
+        assert emb["value"] == pytest.approx(I["w_embed_bytes"]["value"] / dens, rel=1e-5)
+        c = B["checks"][pid]
+        assert c["dies"] == -(-p["area_total"]["value"] // I["reticle"]["value"])
+        assert c["dies_lower_bound"] <= c["dies"]
+    assert I["w_embed_bytes"]["value"] == 1271398400 * 28 // 128
+
+
+def test_d3_lanes_without_input_registers():
+    I = B["inputs"]
+    F = [f"F{i}" for i in range(8)]
+    red = [I[f"lane_{d}_area"]["value"] - I[f"lane_{d}_seq_area"]["value"] for d in F]
+    lanes = next(x for x in B["points"]["D3"]["time"] if x["key"] == "lanes")["value"]
+    ln = next(x for x in B["points"]["D3"]["area"] if x["key"] == "lanes")
+    assert ln["value"] == pytest.approx(lanes * sum(red) / 8 * 1e-6, rel=1e-5)
+    assert ln["as_measured"] > ln["value"]
+    c = B["checks"]["D3"]
+    assert c["dies_as_measured"] > c["dies"]
+    lk = next(x for x in B["points"]["D3"]["energy"] if x["key"] == "lane_leak")
+    assert lk["value"] < lk["as_measured"]
+
+
+def test_wires_and_what_ifs():
+    I = B["inputs"]
+    assert I["wire_pj_bit_mm"]["value"] == pytest.approx(1.9 / 64)
+    d2 = B["points"]["D2"]
+    g = {x["key"]: x["value"] for x in d2["geometry"]}
+    e = {x["key"]: x["value"] for x in d2["energy"]}
+    assert e["dist_weights"] == pytest.approx(I["w_streamed"]["value"] * 8 * I["wire_pj_bit_mm"]["value"] * g["weight_distance"] * 1e-9, rel=1e-5)
+    central = next(w for w in B["what_ifs"] if "one place" in w["what"])
+    assert central["what_if"] > 5 * central["base"]
+    assert not any("8 KB" in w["what"] for w in B["what_ifs"])
+
+
+def test_batching_shares_only_the_weight_read():
+    for r in B["batching"]["rows"]:
+        p = B["points"][r["point"]]
+        w = sum(x["value"] for x in p["energy"] if x["key"] in r["shared_lines"])
+        assert r["energy_total"] == pytest.approx(p["energy_total"]["value"] - w + w / r["batch"], rel=1e-4)
+    assert sorted({r["batch"] for r in B["batching"]["rows"]}) == [1, 8, 32]
