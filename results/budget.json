@@ -779,7 +779,7 @@
     "fgdram-micro2017"
    ],
    "formula": "",
-   "note": "HBM2, whole access (activation, on-die data movement, I/O). No primary per-bit figure for HBM3E was found."
+   "note": "HBM2, whole access (activation, on-die data movement, I/O), so part of it is spent in the PHY on the logic die. A lower bound for HBM3E: the ETH Zurich model puts HBM3E higher (what-ifs 1 and 2)"
   },
   "hbm_bw": {
    "key": "hbm_bw",
@@ -803,7 +803,7 @@
     "tsmc-n5-sram-isscc2020"
    ],
    "formula": "",
-   "note": "N5 high-density 6T bit cell; bit cell only, no periphery, so the area it gives is a lower bound"
+   "note": "N5 high-density 6T bit cell; bit cell only, no periphery: used only for the lower bound on SRAM area"
   },
   "sram_pj_64": {
    "key": "sram_pj_64",
@@ -815,7 +815,7 @@
     "tpuv4i-isca2021"
    ],
    "formula": "",
-   "note": "7 nm, 1 MB SRAM, pJ per 64-bit access (Table 2); the paper says a 7 nm 1 MB array would use several banks"
+   "note": "7 nm, 1 MB SRAM, pJ per 64-bit access (Table 2); the paper says a 7 nm 1 MB array would use several banks. A lane's tile in D2 (about 17.6 MB) is built from about 18 such arrays"
   },
   "reticle": {
    "key": "reticle",
@@ -1942,10 +1942,19 @@
   {
    "what": "D1 with HBM at 6.24 pJ/bit instead of 3.97",
    "source": "ayna-hbm-2026",
-   "note": "the lowest modeled HBM4 read energy in the paper (4.8 Gb/s per pin); the paper puts HBM4 below HBM3E at 6.4 Gb/s per pin, so modeled HBM3E is above it. A model validated against H200 HBM3E power, standby power included",
+   "note": "HBM4 at 4.8 Gb/s per pin, the lowest modelled HBM4 read energy in the paper; the paper puts HBM3E above HBM4 at equal pin speed. A model validated against H200 HBM3E power, standby power included",
    "line": "D1 energy total",
    "base": 211.239,
    "what_if": 330.07,
+   "unit": "mJ/token"
+  },
+  {
+   "what": "D1 with HBM at 6.73 pJ/bit instead of 3.97",
+   "source": "ayna-hbm-2026",
+   "note": "HBM4 at 8.0 Gb/s per pin, which the paper puts within 0.1% of HBM3E at 6.4 Gb/s per pin: modelled HBM3E at 6.4 Gb/s is about this figure (arithmetic on two quoted sentences; no HBM3E pJ/bit is printed in the text or captions)",
+   "line": "D1 energy total",
+   "base": 211.239,
+   "what_if": 355.72,
    "unit": "mJ/token"
   },
   {
@@ -1958,15 +1967,6 @@
    "unit": "mm2",
    "dies_base": 2,
    "dies_what_if": 2
-  },
-  {
-   "what": "D2 with SRAM reads at 7.5 pJ per 64 bits (8 KB array) instead of 14.0 (1 MB)",
-   "source": "tpuv4i-isca2021",
-   "note": "7 nm, 8 KB SRAM, the same table: the best case of a small bank next to each lane",
-   "line": "D2 energy total",
-   "base": 14.8683,
-   "what_if": 9.55168,
-   "unit": "mJ/token"
   }
  ],
  "not_included": [

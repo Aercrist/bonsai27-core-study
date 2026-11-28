@@ -6,11 +6,15 @@
 hbm_energy_pj_per_bit:
   value: 3.97
   src: fgdram-micro2017
-  note: "HBM2, whole access (activation, on-die data movement, I/O). No primary per-bit figure for HBM3E was found."
+  note: "HBM2, whole access (activation, on-die data movement, I/O), so part of it is spent in the PHY on the logic die. A lower bound for HBM3E: the ETH Zurich model puts HBM3E higher (what-ifs 1 and 2)"
   what_if:
     value: 6.24
     src: ayna-hbm-2026
-    note: "the lowest modeled HBM4 read energy in the paper (4.8 Gb/s per pin); the paper puts HBM4 below HBM3E at 6.4 Gb/s per pin, so modeled HBM3E is above it. A model validated against H200 HBM3E power, standby power included"
+    note: "HBM4 at 4.8 Gb/s per pin, the lowest modelled HBM4 read energy in the paper; the paper puts HBM3E above HBM4 at equal pin speed. A model validated against H200 HBM3E power, standby power included"
+  what_if_2:
+    value: 6.73
+    src: ayna-hbm-2026
+    note: "HBM4 at 8.0 Gb/s per pin, which the paper puts within 0.1% of HBM3E at 6.4 Gb/s per pin: modelled HBM3E at 6.4 Gb/s is about this figure (arithmetic on two quoted sentences; no HBM3E pJ/bit is printed in the text or captions)"
 
 hbm_bandwidth_bytes_per_s_per_stack:
   value: 1.2e12
@@ -20,20 +24,29 @@ hbm_bandwidth_bytes_per_s_per_stack:
 sram_bitcell_um2:
   value: 0.021
   src: tsmc-n5-sram-isscc2020
-  note: "N5 high-density 6T bit cell; bit cell only, no periphery, so the area it gives is a lower bound"
+  note: "N5 high-density 6T bit cell; bit cell only, no periphery: used only for the lower bound on SRAM area"
   what_if:
     value_mbit_per_mm2: 38.1
     src: tsmc-n2-sram-isscc2025
     note: "macro density of a 0.021 um2 bit cell with its periphery, in N2; an N5 macro with the same cell is no denser"
 
+sram_shipped_density:
+  sram_bytes: 44.0e9
+  die_area_mm2: 46225
+  node: "TSMC 5 nm"
+  src: cerebras-wse3-hc2024
+  note: "Cerebras WSE-3: on-die SRAM bytes / die area, cores and fabric included; the table's SRAM area. GB read as 10^9 bytes"
+
 sram_read_pj_per_64bit:
   value: 14.0
   src: tpuv4i-isca2021
-  note: "7 nm, 1 MB SRAM, pJ per 64-bit access (Table 2); the paper says a 7 nm 1 MB array would use several banks"
-  what_if:
-    value: 7.5
-    src: tpuv4i-isca2021
-    note: "7 nm, 8 KB SRAM, the same table: the best case of a small bank next to each lane"
+  note: "7 nm, 1 MB SRAM, pJ per 64-bit access (Table 2); the paper says a 7 nm 1 MB array would use several banks. A lane's tile in D2 (about 17.6 MB) is built from about 18 such arrays"
+
+on_chip_wire:
+  value_pj_per_64bit_per_mm: 1.9
+  src: dally-cacm2022
+  note: "1.9 pJ to move 64 bits 1 mm; no node stated. Taken as node-independent on the argument of dally-vlsi2018 (20 to 40 fJ/bit-mm, capacitance per mm does not scale)"
+  basis_src: dally-vlsi2018
 
 reticle_mm:
   value: [26.0, 33.0]
@@ -54,4 +67,7 @@ framing:
 power_density_limit_w_per_mm2:
   value: 1.0
   src: assumption
-  note: "assumption, used only to flag a check; no point is close to it except where stated"
+  note: "an unsourced assumption, used only to flag a check"
+
+# What-ifs of this file's own, plain arithmetic: never in the headline.
+batch_what_if: [1, 8, 32]

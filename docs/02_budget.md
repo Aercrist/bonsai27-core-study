@@ -157,17 +157,17 @@ any total above.
 | what-if | line | table | what-if | unit | source |
 |---|---|---:|---:|---|---|
 | D1 with HBM at 6.24 pJ/bit instead of 3.97 | D1 energy total | 211 | 330 | mJ/token | `ayna-hbm-2026` |
+| D1 with HBM at 6.73 pJ/bit instead of 3.97 | D1 energy total | 211 | 356 | mJ/token | `ayna-hbm-2026` |
 | D2 with SRAM at the macro density 38.1 Mbit/mm2 instead of bit cells only | D2 area total | 1,075 | 1,343 | mm2 | `tsmc-n2-sram-isscc2025` |
-| D2 with SRAM reads at 7.5 pJ per 64 bits (8 KB array) instead of 14.0 (1 MB) | D2 energy total | 14.9 | 9.55 | mJ/token | `tpuv4i-isca2021` |
 
-D2 needs 2 dies either way.
+D2 needs 2 dies either way. The 8 KB array of the first version is gone: it implied a small bank next to each lane, which is not the layout here.
 
 ## 7. First-order checks
 
 Die count: counted area / 858 mm2, one exposure field (asml-nxe3600d),
 rounded up; whole fields, no yield, no spacing. Power density: power on the logic dies at
 1,000 tok/s / counted area. We flag above 1 W/mm2,
-an **assumption** with no source.
+an **unsourced assumption**, used only as a flag.
 
 | | D1 | D2 | D3 |
 |---|---:|---:|---:|

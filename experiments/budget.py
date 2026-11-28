@@ -381,17 +381,18 @@ def first_order_checks(points, I, cfg, T) -> dict:
 
 
 def what_ifs(points, I, cfg, T, sram_bits_per_mm2) -> list:
-    """At most three: the second source of each constant where two disagree. Never in the headline."""
+    """The second source of a constant where two disagree, and layouts the table does not use. Never in the headline."""
     v = {k: x["value"] for k, x in I.items()}
     out = []
-    # 1. HBM energy per bit
+    # 1 and 2. HBM energy per bit: the ETH Zurich model instead of the HBM2 figure
     hb = cfg["hbm_energy_pj_per_bit"]
     p = points["D1"]
     mem = sum(x["value"] for x in p["energy"] if x["key"].startswith("mem_"))
-    alt = p["energy_total"]["value"] - mem + mem * hb["what_if"]["value"] / hb["value"]
-    out.append({"what": f"D1 with HBM at {hb['what_if']['value']} pJ/bit instead of {hb['value']}", "source": hb["what_if"]["src"],
-                "note": hb["what_if"]["note"], "line": "D1 energy total", "base": p["energy_total"]["value"], "what_if": alt, "unit": "mJ/token"})
-    # 2. SRAM macro density instead of bit cells
+    for k in ("what_if", "what_if_2"):
+        alt = p["energy_total"]["value"] - mem + mem * hb[k]["value"] / hb["value"]
+        out.append({"what": f"D1 with HBM at {hb[k]['value']} pJ/bit instead of {hb['value']}", "source": hb[k]["src"],
+                    "note": hb[k]["note"], "line": "D1 energy total", "base": p["energy_total"]["value"], "what_if": alt, "unit": "mJ/token"})
+    # 3. SRAM macro density instead of bit cells
     sb = cfg["sram_bitcell_um2"]
     p = points["D2"]
     sram = sum(x["value"] for x in p["area"] if x["key"].startswith("sram_"))
@@ -400,14 +401,6 @@ def what_ifs(points, I, cfg, T, sram_bits_per_mm2) -> list:
                 "source": sb["what_if"]["src"], "note": sb["what_if"]["note"], "line": "D2 area total",
                 "base": p["area_total"]["value"], "what_if": alt, "unit": "mm2",
                 "dies_base": int(math.ceil(p["area_total"]["value"] / v["reticle"])), "dies_what_if": int(math.ceil(alt / v["reticle"]))})
-    # 3. SRAM read energy: small bank instead of 1 MB array
-    sr = cfg["sram_read_pj_per_64bit"]
-    p = points["D2"]
-    mem = sum(x["value"] for x in p["energy"] if x["key"].startswith("mem_"))
-    alt = p["energy_total"]["value"] - mem + mem * sr["what_if"]["value"] / sr["value"]
-    out.append({"what": f"D2 with SRAM reads at {sr['what_if']['value']} pJ per 64 bits (8 KB array) instead of {sr['value']} (1 MB)",
-                "source": sr["what_if"]["src"], "note": sr["what_if"]["note"], "line": "D2 energy total",
-                "base": p["energy_total"]["value"], "what_if": alt, "unit": "mJ/token"})
     return out
 
 
