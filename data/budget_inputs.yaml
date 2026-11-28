@@ -6,11 +6,11 @@
 hbm_energy_pj_per_bit:
   value: 3.97
   src: fgdram-micro2017
-  note: "HBM2, whole access (activation, on-die data movement, I/O), so part of it is spent in the PHY on the logic die. A lower bound for HBM3E: the ETH Zurich model puts HBM3E higher (what-ifs 1 and 2)"
+  note: "HBM2, whole access (activation, on-die data movement, I/O), so part of it is spent in the PHY on the logic die. Probably low for HBM3E: the ETH Zurich model puts HBM3E above HBM4 at 6.4 Gb/s per pin (what-ifs 1 and 2). The energy figures are at 8.0 Gb/s per pin or below, while the 1.2 TB/s per stack assumes more than 9.2 Gb/s"
   what_if:
     value: 6.24
     src: ayna-hbm-2026
-    note: "HBM4 at 4.8 Gb/s per pin, the lowest modelled HBM4 read energy in the paper; the paper puts HBM3E above HBM4 at equal pin speed. A model validated against H200 HBM3E power, standby power included"
+    note: "HBM4 at 4.8 Gb/s per pin, the lowest modelled HBM4 read energy in the paper; the paper's comparison of HBM4 against HBM3E is stated at 6.4 Gb/s per pin, where it puts HBM3E higher. A model validated against H200 HBM3E power, standby power included"
   what_if_2:
     value: 6.73
     src: ayna-hbm-2026

@@ -18,12 +18,23 @@
  "inputs": {
   "lane_R1_period": {
    "key": "lane_R1_period",
-   "name": "lane R1: smallest closing clock period",
+   "name": "lane R1: clock period, the smallest that closed among those tried (10 ps grid, at most 5 runs)",
    "value": 1590.0,
    "unit": "ps",
    "evidence": "measured",
    "source": [
     "results/lane.json:designs.R1.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "lane_R1_fail": {
+   "key": "lane_R1_fail",
+   "name": "lane R1: nearest period tried below it that failed",
+   "value": 1550.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.R1.clock_search.nearest_failing_period_ps"
    ],
    "formula": ""
   },
@@ -73,12 +84,23 @@
   },
   "lane_R2_period": {
    "key": "lane_R2_period",
-   "name": "lane R2: smallest closing clock period",
+   "name": "lane R2: clock period, the smallest that closed among those tried (10 ps grid, at most 5 runs)",
    "value": 920.0,
    "unit": "ps",
    "evidence": "measured",
    "source": [
     "results/lane.json:designs.R2.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "lane_R2_fail": {
+   "key": "lane_R2_fail",
+   "name": "lane R2: nearest period tried below it that failed",
+   "value": 910.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.R2.clock_search.nearest_failing_period_ps"
    ],
    "formula": ""
   },
@@ -128,12 +150,23 @@
   },
   "lane_F0_period": {
    "key": "lane_F0_period",
-   "name": "lane F0: smallest closing clock period",
+   "name": "lane F0: clock period, the smallest that closed among those tried (10 ps grid, at most 4 runs)",
    "value": 740.0,
    "unit": "ps",
    "evidence": "measured",
    "source": [
     "results/lane.json:designs.F0.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "lane_F0_fail": {
+   "key": "lane_F0_fail",
+   "name": "lane F0: nearest period tried below it that failed",
+   "value": 670.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F0.clock_search.nearest_failing_period_ps"
    ],
    "formula": ""
   },
@@ -216,12 +249,23 @@
   },
   "lane_F1_period": {
    "key": "lane_F1_period",
-   "name": "lane F1: smallest closing clock period",
+   "name": "lane F1: clock period, the smallest that closed among those tried (10 ps grid, at most 4 runs)",
    "value": 750.0,
    "unit": "ps",
    "evidence": "measured",
    "source": [
     "results/lane.json:designs.F1.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "lane_F1_fail": {
+   "key": "lane_F1_fail",
+   "name": "lane F1: nearest period tried below it that failed",
+   "value": 740.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F1.clock_search.nearest_failing_period_ps"
    ],
    "formula": ""
   },
@@ -304,12 +348,23 @@
   },
   "lane_F2_period": {
    "key": "lane_F2_period",
-   "name": "lane F2: smallest closing clock period",
+   "name": "lane F2: clock period, the smallest that closed among those tried (10 ps grid, at most 4 runs)",
    "value": 760.0,
    "unit": "ps",
    "evidence": "measured",
    "source": [
     "results/lane.json:designs.F2.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "lane_F2_fail": {
+   "key": "lane_F2_fail",
+   "name": "lane F2: nearest period tried below it that failed",
+   "value": 740.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F2.clock_search.nearest_failing_period_ps"
    ],
    "formula": ""
   },
@@ -392,12 +447,23 @@
   },
   "lane_F3_period": {
    "key": "lane_F3_period",
-   "name": "lane F3: smallest closing clock period",
+   "name": "lane F3: clock period, the smallest that closed among those tried (10 ps grid, at most 4 runs)",
    "value": 720.0,
    "unit": "ps",
    "evidence": "measured",
    "source": [
     "results/lane.json:designs.F3.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "lane_F3_fail": {
+   "key": "lane_F3_fail",
+   "name": "lane F3: nearest period tried below it that failed",
+   "value": 660.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F3.clock_search.nearest_failing_period_ps"
    ],
    "formula": ""
   },
@@ -480,12 +546,23 @@
   },
   "lane_F4_period": {
    "key": "lane_F4_period",
-   "name": "lane F4: smallest closing clock period",
+   "name": "lane F4: clock period, the smallest that closed among those tried (10 ps grid, at most 4 runs)",
    "value": 720.0,
    "unit": "ps",
    "evidence": "measured",
    "source": [
     "results/lane.json:designs.F4.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "lane_F4_fail": {
+   "key": "lane_F4_fail",
+   "name": "lane F4: nearest period tried below it that failed",
+   "value": 660.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F4.clock_search.nearest_failing_period_ps"
    ],
    "formula": ""
   },
@@ -568,12 +645,23 @@
   },
   "lane_F5_period": {
    "key": "lane_F5_period",
-   "name": "lane F5: smallest closing clock period",
+   "name": "lane F5: clock period, the smallest that closed among those tried (10 ps grid, at most 4 runs)",
    "value": 730.0,
    "unit": "ps",
    "evidence": "measured",
    "source": [
     "results/lane.json:designs.F5.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "lane_F5_fail": {
+   "key": "lane_F5_fail",
+   "name": "lane F5: nearest period tried below it that failed",
+   "value": 680.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F5.clock_search.nearest_failing_period_ps"
    ],
    "formula": ""
   },
@@ -656,12 +744,23 @@
   },
   "lane_F6_period": {
    "key": "lane_F6_period",
-   "name": "lane F6: smallest closing clock period",
+   "name": "lane F6: clock period, the smallest that closed among those tried (10 ps grid, at most 4 runs)",
    "value": 800.0,
    "unit": "ps",
    "evidence": "measured",
    "source": [
     "results/lane.json:designs.F6.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "lane_F6_fail": {
+   "key": "lane_F6_fail",
+   "name": "lane F6: nearest period tried below it that failed",
+   "value": 730.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F6.clock_search.nearest_failing_period_ps"
    ],
    "formula": ""
   },
@@ -744,12 +843,23 @@
   },
   "lane_F7_period": {
    "key": "lane_F7_period",
-   "name": "lane F7: smallest closing clock period",
+   "name": "lane F7: clock period, the smallest that closed among those tried (10 ps grid, at most 4 runs)",
    "value": 730.0,
    "unit": "ps",
    "evidence": "measured",
    "source": [
     "results/lane.json:designs.F7.clock_period_ps"
+   ],
+   "formula": ""
+  },
+  "lane_F7_fail": {
+   "key": "lane_F7_fail",
+   "name": "lane F7: nearest period tried below it that failed",
+   "value": 670.0,
+   "unit": "ps",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F7.clock_search.nearest_failing_period_ps"
    ],
    "formula": ""
   },
@@ -832,7 +942,7 @@
   },
   "mult_period": {
    "key": "mult_period",
-   "name": "mult_s16x16: smallest closing clock period",
+   "name": "mult_s16x16: clock period, the smallest that closed among those tried",
    "value": 780.0,
    "unit": "ps",
    "evidence": "measured",
@@ -876,7 +986,7 @@
   },
   "mac_period": {
    "key": "mac_period",
-   "name": "mac_s16x16: smallest closing clock period",
+   "name": "mac_s16x16: clock period, the smallest that closed among those tried",
    "value": 1070.0,
    "unit": "ps",
    "evidence": "measured",
@@ -932,7 +1042,7 @@
   },
   "fwht64_period": {
    "key": "fwht64_period",
-   "name": "Hadamard N = 64: smallest closing clock period",
+   "name": "Hadamard N = 64: clock period, the smallest that closed among those tried",
    "value": 530.0,
    "unit": "ps",
    "evidence": "measured",
@@ -966,7 +1076,7 @@
   },
   "fwht256_period": {
    "key": "fwht256_period",
-   "name": "Hadamard N = 256: smallest closing clock period",
+   "name": "Hadamard N = 256: clock period, the smallest that closed among those tried",
    "value": 740.0,
    "unit": "ps",
    "evidence": "measured",
@@ -1035,7 +1145,7 @@
   },
   "hbm_pj_bit": {
    "key": "hbm_pj_bit",
-   "name": "HBM energy per bit (HBM2: a lower bound for HBM3E)",
+   "name": "HBM energy per bit (HBM2: probably low for HBM3E)",
    "value": 3.97,
    "unit": "pJ/bit",
    "evidence": "cited",
@@ -1043,7 +1153,7 @@
     "fgdram-micro2017"
    ],
    "formula": "",
-   "note": "HBM2, whole access (activation, on-die data movement, I/O), so part of it is spent in the PHY on the logic die. A lower bound for HBM3E: the ETH Zurich model puts HBM3E higher (what-ifs 1 and 2)"
+   "note": "HBM2, whole access (activation, on-die data movement, I/O), so part of it is spent in the PHY on the logic die. Probably low for HBM3E: the ETH Zurich model puts HBM3E above HBM4 at 6.4 Gb/s per pin (what-ifs 1 and 2). The energy figures are at 8.0 Gb/s per pin or below, while the 1.2 TB/s per stack assumes more than 9.2 Gb/s"
   },
   "hbm_bw": {
    "key": "hbm_bw",
@@ -2341,7 +2451,8 @@
       "min": 47.6796,
       "max": 50.5575
      },
-     "as_measured": 80.3001
+     "as_measured": 80.3001,
+     "evidence_detail": "measured, adjusted (scaled by area share)"
     },
     {
      "key": "scale_block",
@@ -2528,7 +2639,8 @@
       }
      },
      "as_measured": 111729.0,
-     "sum_registers": 3265.71
+     "sum_registers": 3265.71,
+     "evidence_detail": "D3: measured, adjusted (registers removed)"
     },
     {
      "key": "sram_weights",
@@ -2697,7 +2809,7 @@
   {
    "what": "D1 with HBM at 6.24 pJ/bit instead of 3.97",
    "source": "ayna-hbm-2026",
-   "note": "HBM4 at 4.8 Gb/s per pin, the lowest modelled HBM4 read energy in the paper; the paper puts HBM3E above HBM4 at equal pin speed. A model validated against H200 HBM3E power, standby power included",
+   "note": "HBM4 at 4.8 Gb/s per pin, the lowest modelled HBM4 read energy in the paper; the paper's comparison of HBM4 against HBM3E is stated at 6.4 Gb/s per pin, where it puts HBM3E higher. A model validated against H200 HBM3E power, standby power included",
    "line": "D1 energy total",
    "base": 211.725,
    "what_if": 330.556,
@@ -2791,6 +2903,14 @@
   {
    "what": "the DeltaNet convolution state",
    "why": "small next to the lines shown (1.5M values)"
+  },
+  {
+   "what": "the shared column registers that D3 assumes",
+   "why": "the headline D3 lane drops its own input registers on the assumption that registers shared by each column of lanes hold the inputs; those shared registers are neither laid out nor counted in area, energy or leakage"
+  },
+  {
+   "what": "the multiplies of the full-precision ssm_alpha and ssm_beta matrices",
+   "why": "48 of each, 5120 x 48, F32: 23.6M weights multiplied every token. Their bytes are read in the memory lines, but their multiplies are not costed"
   },
   {
    "what": "SRAM leakage",
@@ -2890,7 +3010,12 @@
     "evidence": "estimated",
     "also": {
      "with fixed lanes (D3)": 0.77511
-    }
+    },
+    "estimate_test": {
+     "x0": "inside",
+     "x10": "inside"
+    },
+    "depends_on_estimate": false
    },
    {
     "id": "P23",
@@ -2920,7 +3045,12 @@
     "evidence": "estimated",
     "also": {
      "with fixed lanes (D3)": 0.0480962
-    }
+    },
+    "estimate_test": {
+     "x0": "inside",
+     "x10": "inside"
+    },
+    "depends_on_estimate": false
    },
    {
     "id": "P25",
@@ -2935,7 +3065,12 @@
     "evidence": "estimated",
     "also": {
      "with fixed lanes (D3)": 0.00207933
-    }
+    },
+    "estimate_test": {
+     "x0": "below",
+     "x10": "inside"
+    },
+    "depends_on_estimate": true
    },
    {
     "id": "P28",
@@ -2984,7 +3119,12 @@
     "evidence": "estimated",
     "also": {
      "SRAM at bit cells only": 0.0164264
-    }
+    },
+    "estimate_test": {
+     "x0": "below",
+     "x10": "below"
+    },
+    "depends_on_estimate": false
    },
    {
     "id": "P31",
@@ -2999,7 +3139,12 @@
     "evidence": "estimated",
     "also": {
      "SRAM at bit cells only (lower bound)": 2
-    }
+    },
+    "estimate_test": {
+     "x0": "inside",
+     "x10": "inside"
+    },
+    "depends_on_estimate": false
    },
    {
     "id": "P32",
@@ -3041,7 +3186,7 @@
     "high": 1800.0,
     "obtained": 920.0,
     "verdict": "inside",
-    "how": "R2 smallest closing clock period",
+    "how": "R2 clock period: the smallest that closed among those tried (10 ps grid, at most 5 runs)",
     "evidence": "measured",
     "also": {
      "R1": 1590.0

@@ -56,8 +56,12 @@ def inputs() -> dict:
     # --- measured: lanes
     for d in ["R1", "R2"] + F_LANES:
         r = lane["designs"][d]
-        add(f"lane_{d}_period", f"lane {d}: smallest closing clock period", r["clock_period_ps"], "ps", "measured",
+        cs = r["clock_search"]
+        add(f"lane_{d}_period", f"lane {d}: clock period, the smallest that closed among those tried "
+            f"({cs['grid_ps']} ps grid, at most {cs['max_runs']} runs)", r["clock_period_ps"], "ps", "measured",
             [f"{L}:designs.{d}.clock_period_ps"])
+        add(f"lane_{d}_fail", f"lane {d}: nearest period tried below it that failed", cs["nearest_failing_period_ps"], "ps", "measured",
+            [f"{L}:designs.{d}.clock_search.nearest_failing_period_ps"])
         add(f"lane_{d}_area", f"lane {d}: cell area (no fill, no tap cells)", r["cell_area_um2"], "um2", "measured",
             [f"{L}:designs.{d}.cell_area_um2"])
         add(f"lane_{d}_energy", f"lane {d}: energy per weight, real activations", r["energy_vcd_real"]["per_weight_fj"],
@@ -75,7 +79,7 @@ def inputs() -> dict:
                 "weights", "arithmetic", [f"{L}:designs.{d}.weights"])
     # --- measured: multipliers
     m = mult["designs"]
-    add("mult_period", "mult_s16x16: smallest closing clock period", m["mult_s16x16"]["clock_period_ps"], "ps", "measured",
+    add("mult_period", "mult_s16x16: clock period, the smallest that closed among those tried", m["mult_s16x16"]["clock_period_ps"], "ps", "measured",
         [f"{M}:designs.mult_s16x16.clock_period_ps"])
     add("mult_area", "mult_s16x16: cell area", m["mult_s16x16"]["cell_area_um2"], "um2", "measured",
         [f"{M}:designs.mult_s16x16.cell_area_um2"])
@@ -85,7 +89,7 @@ def inputs() -> dict:
     add("mult_energy_uniform", "mult_s16x16: energy per multiply, uniform random operands",
         m["mult_s16x16"]["stimuli"]["uniform"]["energy_vcd"]["per_operation_fj"], "fJ/op", "measured",
         [f"{M}:designs.mult_s16x16.stimuli.uniform.energy_vcd.per_operation_fj"])
-    add("mac_period", "mac_s16x16: smallest closing clock period", m["mac_s16x16"]["clock_period_ps"], "ps", "measured",
+    add("mac_period", "mac_s16x16: clock period, the smallest that closed among those tried", m["mac_s16x16"]["clock_period_ps"], "ps", "measured",
         [f"{M}:designs.mac_s16x16.clock_period_ps"])
     add("mac_area", "mac_s16x16: cell area", m["mac_s16x16"]["cell_area_um2"], "um2", "measured",
         [f"{M}:designs.mac_s16x16.cell_area_um2"])
@@ -104,7 +108,7 @@ def inputs() -> dict:
             [f"{src}.stimuli.gaussian.energy_vcd.per_add_or_subtract_fj"])
         add(f"fwht{n}_area_per_pair", f"Hadamard N = {n}: cell area per add/subtract pair in hardware", per_pair_area,
             "um2/pair", "measured", [f"{src}.cell_area_um2", f"{src}.add_subtract_pairs_in_hardware"])
-        add(f"fwht{n}_period", f"Hadamard N = {n}: smallest closing clock period", d["clock_period_ps"], "ps", "measured",
+        add(f"fwht{n}_period", f"Hadamard N = {n}: clock period, the smallest that closed among those tried", d["clock_period_ps"], "ps", "measured",
             [f"{src}.clock_period_ps"])
 
     def lin(i):  # straight line in log2 N through N = 64 and N = 256, read at N = 1024
@@ -120,7 +124,7 @@ def inputs() -> dict:
     add("fwht1024_clocks", "Hadamard N = 1024: clocks per transform (load + log2 N passes)", 11, "clocks", "arithmetic",
         ["results/fwht.json:stimulus.energy"], "log2(1024) + 1")
     # --- cited
-    add("hbm_pj_bit", "HBM energy per bit (HBM2: a lower bound for HBM3E)", cfg["hbm_energy_pj_per_bit"]["value"], "pJ/bit", "cited",
+    add("hbm_pj_bit", "HBM energy per bit (HBM2: probably low for HBM3E)", cfg["hbm_energy_pj_per_bit"]["value"], "pJ/bit", "cited",
         [cfg["hbm_energy_pj_per_bit"]["src"]], note=cfg["hbm_energy_pj_per_bit"]["note"])
     add("hbm_bw", "HBM3E bandwidth per stack", cfg["hbm_bandwidth_bytes_per_s_per_stack"]["value"], "B/s", "cited",
         [cfg["hbm_bandwidth_bytes_per_s_per_stack"]["src"]], note=cfg["hbm_bandwidth_bytes_per_s_per_stack"]["note"])
@@ -290,7 +294,8 @@ def build() -> dict:
                                f"lanes x {leak * 1e9:.0f} nW x (1/tok/s - one period): measured leakage x (cell area - sequential area) / cell area, "
                                "mean F0..F7; no power gating designed",
                                spread={"min": lanes * min(F_lr) * idle_t * 1e3, "max": lanes * max(F_lr) * idle_t * 1e3},
-                               as_measured=lanes * statistics.mean(F_l) * idle_t * 1e3))
+                               as_measured=lanes * statistics.mean(F_l) * idle_t * 1e3,
+                               evidence_detail="measured, adjusted (scaled by area share)"))
         else:
             energy.append(line("lanes", "ternary lanes R1", v["w_ops"] * v["lane_R1_energy"] * 1e-12, "mJ/token", "arithmetic",
                                src("w_ops", "lane_R1_energy"), f"weight terms x {v['lane_R1_energy']:.2f} fJ/weight"))
@@ -372,7 +377,8 @@ def build() -> dict:
                              spread={"min": lanes * min(F_r) * 1e-6, "max": lanes * max(F_r) * 1e-6,
                                      "per_weight_um2": {"min": min(F_r) / 128, "mean": a_mean / 128, "max": max(F_r) / 128}},
                              as_measured=lanes * statistics.mean(F_a) * 1e-6,
-                             sum_registers=lanes * statistics.mean(n * a for n, a in zip(F_sum_ff, F_ff_area)) * 1e-6))
+                             sum_registers=lanes * statistics.mean(n * a for n, a in zip(F_sum_ff, F_ff_area)) * 1e-6,
+                             evidence_detail="D3: measured, adjusted (registers removed)"))
         else:
             area.append(line("lanes", "lanes R1", lanes * v["lane_R1_area"] * 1e-6, "mm2", "arithmetic", src("w_ops", "lane_R1_period", "lane_R1_area"),
                              f"{lanes} x {v['lane_R1_area']:.1f} um2"))
@@ -563,6 +569,8 @@ NOT_INCLUDED = [
     {"what": "the reduction of group sums across a row and the output accumulation", "why": "each lane gives four sums of 32 weights; adding them across the groups of a row was not laid out"},
     {"what": "normalization, softmax, SiLU, RoPE, the sigmoid gates and the 1.1M MLP gate multiplies", "why": "elementwise work, not laid out"},
     {"what": "the DeltaNet convolution state", "why": "small next to the lines shown (1.5M values)"},
+    {"what": "the shared column registers that D3 assumes", "why": "the headline D3 lane drops its own input registers on the assumption that registers shared by each column of lanes hold the inputs; those shared registers are neither laid out nor counted in area, energy or leakage"},
+    {"what": "the multiplies of the full-precision ssm_alpha and ssm_beta matrices", "why": "48 of each, 5120 x 48, F32: 23.6M weights multiplied every token. Their bytes are read in the memory lines, but their multiplies are not costed"},
     {"what": "SRAM leakage", "why": "we found no primary source for SRAM leakage per bit at 7 nm or 5 nm. Leaving it out favours D2, which holds about six times as many SRAM bytes as D3; D3's lane leakage is counted"},
     {"what": "leakage of idle multipliers and of the Hadamard unit", "why": "units are sized to be busy at the chosen rate; only the idle fixed lanes of D3 are costed"},
     {"what": "the draft head", "why": "plain decoding"},
@@ -625,9 +633,36 @@ def predictions(points, I, cfg) -> dict:
     add("P32", v["lane_R2_energy"], "R2 energy per weight, real activations", "measured", {"R1": v["lane_R1_energy"]})
     add("P33", statistics.mean(v[f"lane_{d}_energy"] for d in F), "mean of F0..F7 energy per weight, real activations", "measured",
         {"F0..F7 min": min(v[f"lane_{d}_energy"] for d in F), "F0..F7 max": max(v[f"lane_{d}_energy"] for d in F)})
-    add("P34", v["lane_R2_period"], "R2 smallest closing clock period", "measured", {"R1": v["lane_R1_period"]})
+    add("P34", v["lane_R2_period"], "R2 clock period: the smallest that closed among those tried (10 ps grid, at most 5 runs)", "measured", {"R1": v["lane_R1_period"]})
     add("P35", v["mult_energy_uniform"] / v["lane_R2_energy"], "mult_s16x16 energy, uniform operands / R2 energy per weight", "measured",
         {"real scale operands / R2": v["mult_energy_scale"] / v["lane_R2_energy"]})
+    # Does a verdict depend on the N = 1024 Hadamard estimate? Recompute with the estimated part removed (x0)
+    # and ten times larger (x10); a verdict that holds at both cannot be changed by the estimate.
+    def had_area(pid):
+        return next(x["value"] for x in points[pid]["area"] if x["key"] == "hadamard")
+
+    def with_h(pid_, h):
+        def eh(pid, key):
+            return e(pid, key) * (h if key == "hadamard" else 1)
+
+        def ah(pid):
+            return sum(eh(pid, k) for k in ARITH)
+
+        def area(pid):
+            return points[pid]["area_total"]["value"] + (h - 1) * had_area(pid)
+        return {"P22": lambda: 1 - eh("D2", "lanes") / ah("D2"), "P24": lambda: eh("D2", "state") / ah("D2"),
+                "P25": lambda: eh("D2", "hadamard") / ah("D2"), "P30": lambda: area("D2") / area("D3"),
+                "P31": lambda: int(math.ceil(area("D2") / v["reticle"]))}[pid_]()
+
+    for r in rows:
+        if r["evidence"] != "estimated":
+            continue
+        test = {}
+        for h in (0, 10):
+            o = with_h(r["id"], h)
+            test[f"x{h}"] = "inside" if r["low"] <= o <= r["high"] else ("above" if o > r["high"] else "below")
+        r["estimate_test"] = test
+        r["depends_on_estimate"] = any(x != r["verdict"] for x in test.values())
     tested = {r["id"] for r in rows}
     why = {
         "P13": "the table fixes tokens/s and sizes the HBM to it; an achieved speed needs an efficiency we do not model",

@@ -165,3 +165,20 @@ def test_batching_shares_only_the_weight_read():
         w = sum(x["value"] for x in p["energy"] if x["key"] in r["shared_lines"])
         assert r["energy_total"] == pytest.approx(p["energy_total"]["value"] - w + w / r["batch"], rel=1e-4)
     assert sorted({r["batch"] for r in B["batching"]["rows"]}) == [1, 8, 32]
+
+
+def test_scale_multiplies_are_five_per_group():
+    I = B["inputs"]
+    assert I["w_scale_block"]["value"] == 4 * I["w_scale_group"]["value"]
+    assert I["w_scale"]["value"] == I["w_scale_block"]["value"] + I["w_scale_group"]["value"]
+    assert I["w_scale_group"]["value"] * 128 == I["w_ops"]["value"]
+    for p in B["points"].values():
+        keys = {x["key"] for x in p["energy"]}
+        assert {"scale_block", "scale_group"} <= keys and "scale" not in keys
+
+
+def test_only_p25_depends_on_the_estimate():
+    dep = {r["id"] for r in B["predictions"]["tested"] if r.get("depends_on_estimate")}
+    assert dep == {"P25"}
+    for r in B["predictions"]["tested"]:
+        assert ("estimate_test" in r) == (r["evidence"] == "estimated")

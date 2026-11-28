@@ -128,8 +128,9 @@ def budget_rows(bu: dict, section: str) -> list:
         for ln in p[section]:
             r = rows.setdefault(ln["key"], {"key": ln["key"], "label": BUDGET_LABEL[ln["key"]], "unit": ln["unit"], "ev": [], "vals": {}})
             r["vals"][pid] = ln
-            if ln["evidence"] not in r["ev"]:
-                r["ev"].append(ln["evidence"])
+            ev = ln.get("evidence_detail", ln["evidence"])
+            if ev not in r["ev"]:
+                r["ev"].append(ev)
     return list(rows.values())
 
 
