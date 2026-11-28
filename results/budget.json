@@ -1142,12 +1142,37 @@
   },
   "w_scale": {
    "key": "w_scale",
-   "name": "scale multiplies per token",
+   "name": "scale multiplies per token: 5 per group of 128 weights, as the runtime's dot product does them",
+   "value": 999936000,
+   "unit": "ops",
+   "evidence": "arithmetic",
+   "source": [
+    "results/workload.json:per_token.scale_multiplies",
+    "prism-llama-cpp"
+   ],
+   "formula": "ggml_vec_dot_ptq1_0_q8_0_generic (ggml/src/ggml-cpu/quants.c, prism-b12178-03ec600): 4 x d1 * sumi_block + 1 x d0 per group"
+  },
+  "w_scale_block": {
+   "key": "w_scale_block",
+   "name": "scale multiplies by an activation-block scale (4 per group: one per Q8_0 block of 32)",
+   "value": 799948800,
+   "unit": "ops",
+   "evidence": "arithmetic",
+   "source": [
+    "results/workload.json:per_token.scale_multiplies_activation_block",
+    "prism-llama-cpp"
+   ],
+   "formula": ""
+  },
+  "w_scale_group": {
+   "key": "w_scale_group",
+   "name": "scale multiplies by the weight scale (1 per group of 128)",
    "value": 199987200,
    "unit": "ops",
    "evidence": "arithmetic",
    "source": [
-    "results/workload.json:per_token.scale_multiplies"
+    "results/workload.json:per_token.scale_multiplies_group",
+    "prism-llama-cpp"
    ],
    "formula": ""
   },
@@ -1391,14 +1416,15 @@
     {
      "key": "n_mult",
      "name": "scale multipliers (mult_s16x16)",
-     "value": 156,
+     "value": 780,
      "unit": "units",
      "evidence": "arithmetic",
      "source": [
       "results/workload.json:per_token.scale_multiplies",
+      "prism-llama-cpp",
       "results/mult.json:designs.mult_s16x16.clock_period_ps"
      ],
-     "formula": "ceil(scale multiplies x tok/s x period)"
+     "formula": "ceil(scale multiplies (5 per group) x tok/s x period)"
     },
     {
      "key": "n_mac_att",
@@ -1453,16 +1479,30 @@
      "formula": "weight terms x 65.69 fJ/weight"
     },
     {
-     "key": "scale",
-     "name": "scale multiplies",
+     "key": "scale_block",
+     "name": "scale multiplies by the activation-block scales (4 per group)",
+     "value": 0.485888,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.scale_multiplies_activation_block",
+      "prism-llama-cpp",
+      "results/mult.json:designs.mult_s16x16.stimuli.scale.energy_vcd.per_operation_fj"
+     ],
+     "formula": "799,948,800 multiplies x 607.4 fJ (the same measured 16x16 multiplier for both)"
+    },
+    {
+     "key": "scale_group",
+     "name": "scale multiplies by the weight scale (1 per group)",
      "value": 0.121472,
      "unit": "mJ/token",
      "evidence": "arithmetic",
      "source": [
-      "results/workload.json:per_token.scale_multiplies",
+      "results/workload.json:per_token.scale_multiplies_group",
+      "prism-llama-cpp",
       "results/mult.json:designs.mult_s16x16.stimuli.scale.energy_vcd.per_operation_fj"
      ],
-     "formula": "scale multiplies x 607.4 fJ"
+     "formula": "199,987,200 multiplies x 607.4 fJ (the same measured 16x16 multiplier for both)"
     },
     {
      "key": "hadamard",
@@ -1580,15 +1620,16 @@
     {
      "key": "mult",
      "name": "scale multipliers",
-     "value": 0.0273393,
+     "value": 0.136696,
      "unit": "mm2",
      "evidence": "arithmetic",
      "source": [
       "results/workload.json:per_token.scale_multiplies",
+      "prism-llama-cpp",
       "results/mult.json:designs.mult_s16x16.clock_period_ps",
       "results/mult.json:designs.mult_s16x16.cell_area_um2"
      ],
-     "formula": "156 x 175.3 um2"
+     "formula": "780 x 175.3 um2"
     },
     {
      "key": "mac",
@@ -1606,28 +1647,28 @@
     }
    ],
    "energy_total": {
-    "value": 211.239,
+    "value": 211.725,
     "unit": "mJ/token",
     "evidence": "estimated"
    },
    "area_total": {
-    "value": 0.97278,
+    "value": 1.08214,
     "unit": "mm2",
     "evidence": "estimated"
    },
    "area_lower_bound": {
-    "value": 0.97278,
+    "value": 1.08214,
     "unit": "mm2",
     "evidence": "estimated",
     "note": "the same lines with SRAM at the bit-cell area (no periphery, no logic)"
    },
    "estimated_share": {
-    "energy": 2.8213e-05,
-    "area": 0.0426342
+    "energy": 2.81482e-05,
+    "area": 0.0383258
    },
    "power_w": {
-    "total": 211.239,
-    "on_logic_dies": 3.41713
+    "total": 211.725,
+    "on_logic_dies": 3.90302
    },
    "name": "weights in HBM",
    "lane_choice": "R1, because HBM holds the PTQ1_0 bytes as the file stores them (28 bytes per 128 weights) and R1 takes those bytes and unpacks them in its measured area and energy. R2 takes two-bit codes, which would need 34 bytes per group (PQ2_0) from HBM, or an unpacker that was not laid out."
@@ -1660,14 +1701,15 @@
     {
      "key": "n_mult",
      "name": "scale multipliers (mult_s16x16)",
-     "value": 156,
+     "value": 780,
      "unit": "units",
      "evidence": "arithmetic",
      "source": [
       "results/workload.json:per_token.scale_multiplies",
+      "prism-llama-cpp",
       "results/mult.json:designs.mult_s16x16.clock_period_ps"
      ],
-     "formula": "ceil(scale multiplies x tok/s x period)"
+     "formula": "ceil(scale multiplies (5 per group) x tok/s x period)"
     },
     {
      "key": "n_mac_att",
@@ -1812,16 +1854,30 @@
      "formula": "weight terms x 65.69 fJ/weight"
     },
     {
-     "key": "scale",
-     "name": "scale multiplies",
+     "key": "scale_block",
+     "name": "scale multiplies by the activation-block scales (4 per group)",
+     "value": 0.485888,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.scale_multiplies_activation_block",
+      "prism-llama-cpp",
+      "results/mult.json:designs.mult_s16x16.stimuli.scale.energy_vcd.per_operation_fj"
+     ],
+     "formula": "799,948,800 multiplies x 607.4 fJ (the same measured 16x16 multiplier for both)"
+    },
+    {
+     "key": "scale_group",
+     "name": "scale multiplies by the weight scale (1 per group)",
      "value": 0.121472,
      "unit": "mJ/token",
      "evidence": "arithmetic",
      "source": [
-      "results/workload.json:per_token.scale_multiplies",
+      "results/workload.json:per_token.scale_multiplies_group",
+      "prism-llama-cpp",
       "results/mult.json:designs.mult_s16x16.stimuli.scale.energy_vcd.per_operation_fj"
      ],
-     "formula": "scale multiplies x 607.4 fJ"
+     "formula": "199,987,200 multiplies x 607.4 fJ (the same measured 16x16 multiplier for both)"
     },
     {
      "key": "hadamard",
@@ -2024,15 +2080,16 @@
     {
      "key": "mult",
      "name": "scale multipliers",
-     "value": 0.0273393,
+     "value": 0.136696,
      "unit": "mm2",
      "evidence": "arithmetic",
      "source": [
       "results/workload.json:per_token.scale_multiplies",
+      "prism-llama-cpp",
       "results/mult.json:designs.mult_s16x16.clock_period_ps",
       "results/mult.json:designs.mult_s16x16.cell_area_um2"
      ],
-     "formula": "156 x 175.3 um2"
+     "formula": "780 x 175.3 um2"
     },
     {
      "key": "mac",
@@ -2050,28 +2107,28 @@
     }
    ],
    "energy_total": {
-    "value": 18.5598,
+    "value": 19.0456,
     "unit": "mJ/token",
     "evidence": "estimated"
    },
    "area_total": {
-    "value": 7008.87,
+    "value": 7008.98,
     "unit": "mm2",
     "evidence": "estimated"
    },
    "area_lower_bound": {
-    "value": 1121.63,
+    "value": 1121.74,
     "unit": "mm2",
     "evidence": "estimated",
     "note": "the same lines with SRAM at the bit-cell area (no periphery, no logic)"
    },
    "estimated_share": {
-    "energy": 0.000321108,
-    "area": 5.91732e-06
+    "energy": 0.000312916,
+    "area": 5.91723e-06
    },
    "power_w": {
-    "total": 18.5598,
-    "on_logic_dies": 18.5598
+    "total": 19.0456,
+    "on_logic_dies": 19.0456
    },
    "name": "weights in on-die SRAM",
    "lane_choice": "R1, for the same reason: SRAM holding PTQ1_0 bytes needs 1.75 bits per weight against 2.125 for two-bit codes, and SRAM is almost all of the area. The lanes are spread over the SRAM, each reading its own share of the weights from nearby banks."
@@ -2129,14 +2186,15 @@
     {
      "key": "n_mult",
      "name": "scale multipliers (mult_s16x16)",
-     "value": 156,
+     "value": 780,
      "unit": "units",
      "evidence": "arithmetic",
      "source": [
       "results/workload.json:per_token.scale_multiplies",
+      "prism-llama-cpp",
       "results/mult.json:designs.mult_s16x16.clock_period_ps"
      ],
-     "formula": "ceil(scale multiplies x tok/s x period)"
+     "formula": "ceil(scale multiplies (5 per group) x tok/s x period)"
     },
     {
      "key": "n_mac_att",
@@ -2286,16 +2344,30 @@
      "as_measured": 80.3001
     },
     {
-     "key": "scale",
-     "name": "scale multiplies",
+     "key": "scale_block",
+     "name": "scale multiplies by the activation-block scales (4 per group)",
+     "value": 0.485888,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.scale_multiplies_activation_block",
+      "prism-llama-cpp",
+      "results/mult.json:designs.mult_s16x16.stimuli.scale.energy_vcd.per_operation_fj"
+     ],
+     "formula": "799,948,800 multiplies x 607.4 fJ (the same measured 16x16 multiplier for both)"
+    },
+    {
+     "key": "scale_group",
+     "name": "scale multiplies by the weight scale (1 per group)",
      "value": 0.121472,
      "unit": "mJ/token",
      "evidence": "arithmetic",
      "source": [
-      "results/workload.json:per_token.scale_multiplies",
+      "results/workload.json:per_token.scale_multiplies_group",
+      "prism-llama-cpp",
       "results/mult.json:designs.mult_s16x16.stimuli.scale.energy_vcd.per_operation_fj"
      ],
-     "formula": "scale multiplies x 607.4 fJ"
+     "formula": "199,987,200 multiplies x 607.4 fJ (the same measured 16x16 multiplier for both)"
     },
     {
      "key": "hadamard",
@@ -2515,15 +2587,16 @@
     {
      "key": "mult",
      "name": "scale multipliers",
-     "value": 0.0273393,
+     "value": 0.136696,
      "unit": "mm2",
      "evidence": "arithmetic",
      "source": [
       "results/workload.json:per_token.scale_multiplies",
+      "prism-llama-cpp",
       "results/mult.json:designs.mult_s16x16.clock_period_ps",
       "results/mult.json:designs.mult_s16x16.cell_area_um2"
      ],
-     "formula": "156 x 175.3 um2"
+     "formula": "780 x 175.3 um2"
     },
     {
      "key": "mac",
@@ -2541,28 +2614,28 @@
     }
    ],
    "energy_total": {
-    "value": 53.1659,
+    "value": 53.6518,
     "unit": "mJ/token",
     "evidence": "estimated"
    },
    "area_total": {
-    "value": 69233.9,
+    "value": 69234.0,
     "unit": "mm2",
     "evidence": "estimated"
    },
    "area_lower_bound": {
-    "value": 68288.7,
+    "value": 68288.8,
     "unit": "mm2",
     "evidence": "estimated",
     "note": "the same lines with SRAM at the bit-cell area (no periphery, no logic)"
    },
    "estimated_share": {
-    "energy": 0.000112096,
-    "area": 5.99039e-07
+    "energy": 0.000111081,
+    "area": 5.99038e-07
    },
    "power_w": {
-    "total": 53.1659,
-    "on_logic_dies": 53.1659
+    "total": 53.6518,
+    "on_logic_dies": 53.6518
    },
    "name": "weights fixed as logic",
    "lane_choice": "F0..F7: eight lanes each hard-wired to one real group of 128 weights; the table uses their mean and gives the spread, with each lane's own input registers removed from its area and leakage."
@@ -2576,39 +2649,39 @@
   "power_density_limit_w_per_mm2": 1.0,
   "power_density_limit_source": "assumption",
   "D1": {
-   "area_mm2": 0.97278,
+   "area_mm2": 1.08214,
    "dies": 1,
    "die_rule": "ceil(counted area / one exposure field); full fields, no yield, no spacing",
-   "area_lower_bound_mm2": 0.97278,
+   "area_lower_bound_mm2": 1.08214,
    "dies_lower_bound": 1,
-   "power_on_logic_dies_w": 3.41713,
-   "power_density_w_per_mm2": 3.51275,
+   "power_on_logic_dies_w": 3.90302,
+   "power_density_w_per_mm2": 3.60677,
    "hbm_stacks": 6,
    "power_in_hbm_w": 207.822,
    "power_per_stack_w": 34.637,
-   "spread_area_for_limit_mm2": 3.41713,
+   "spread_area_for_limit_mm2": 3.90302,
    "verdict": "flagged",
-   "reason": "The counted cells are 0.97 mm2 at 3.5 W/mm2, above the 1 W/mm2 assumption; spread over 3 mm2 or more they are not. The die of a chip with 6 HBM stacks is set by the HBM interfaces and I/O, which are not counted. Plausible to package as one logic die and 6 stacks, if the logic is spread out."
+   "reason": "The counted cells are 1.08 mm2 at 3.6 W/mm2, above the 1 W/mm2 assumption; spread over 4 mm2 or more they are not. The die of a chip with 6 HBM stacks is set by the HBM interfaces and I/O, which are not counted. Plausible to package as one logic die and 6 stacks, if the logic is spread out."
   },
   "D2": {
-   "area_mm2": 7008.87,
+   "area_mm2": 7008.98,
    "dies": 9,
    "die_rule": "ceil(counted area / one exposure field); full fields, no yield, no spacing",
-   "area_lower_bound_mm2": 1121.63,
+   "area_lower_bound_mm2": 1121.74,
    "dies_lower_bound": 2,
-   "power_on_logic_dies_w": 18.5598,
-   "power_density_w_per_mm2": 0.00264804,
+   "power_on_logic_dies_w": 19.0456,
+   "power_density_w_per_mm2": 0.00271732,
    "verdict": "plausible",
    "reason": "9 reticle fields of SRAM and lanes (7,009 mm2, 0.15 of the silicon of the largest chip shipped, Cerebras WSE-3) at 0.003 W/mm2: a multi-die or wafer-scale part. The links between the dies are not counted"
   },
   "D3": {
-   "area_mm2": 69233.9,
+   "area_mm2": 69234.0,
    "dies": 81,
    "die_rule": "ceil(counted area / one exposure field); full fields, no yield, no spacing",
-   "area_lower_bound_mm2": 68288.7,
+   "area_lower_bound_mm2": 68288.8,
    "dies_lower_bound": 80,
-   "power_on_logic_dies_w": 53.1659,
-   "power_density_w_per_mm2": 0.000767918,
+   "power_on_logic_dies_w": 53.6518,
+   "power_density_w_per_mm2": 0.000774935,
    "area_as_measured_mm2": 112854.0,
    "dies_as_measured": 132,
    "as_measured_note": "the same count with the lanes as laid out, each registering its own inputs and sums",
@@ -2626,8 +2699,8 @@
    "source": "ayna-hbm-2026",
    "note": "HBM4 at 4.8 Gb/s per pin, the lowest modelled HBM4 read energy in the paper; the paper puts HBM3E above HBM4 at equal pin speed. A model validated against H200 HBM3E power, standby power included",
    "line": "D1 energy total",
-   "base": 211.239,
-   "what_if": 330.07,
+   "base": 211.725,
+   "what_if": 330.556,
    "unit": "mJ/token"
   },
   {
@@ -2635,8 +2708,8 @@
    "source": "ayna-hbm-2026",
    "note": "HBM4 at 8.0 Gb/s per pin, which the paper puts within 0.1% of HBM3E at 6.4 Gb/s per pin: modelled HBM3E at 6.4 Gb/s is about this figure (arithmetic on two quoted sentences; no HBM3E pJ/bit is printed in the text or captions)",
    "line": "D1 energy total",
-   "base": 211.239,
-   "what_if": 355.72,
+   "base": 211.725,
+   "what_if": 356.206,
    "unit": "mJ/token"
   },
   {
@@ -2644,8 +2717,8 @@
    "source": "tsmc-n2-sram-isscc2025",
    "note": "macro density of a 0.021 um2 bit cell with its periphery, in N2; an N5 macro with the same cell is no denser",
    "line": "D2 area total",
-   "base": 7008.87,
-   "what_if": 1401.62,
+   "base": 7008.98,
+   "what_if": 1401.73,
    "unit": "mm2",
    "dies_base": 9,
    "dies_what_if": 2
@@ -2658,8 +2731,8 @@
    "base": 2.91365,
    "what_if": 34.9616,
    "unit": "mJ/token",
-   "total_base": 18.5598,
-   "total_what_if": 50.6077
+   "total_base": 19.0456,
+   "total_what_if": 51.0936
   }
  ],
  "not_included": [
@@ -2743,7 +2816,7 @@
      "mem_weights"
     ],
     "weight_energy": 181.178,
-    "energy_total": 211.239,
+    "energy_total": 211.725,
     "unit": "mJ/token"
    },
    {
@@ -2753,7 +2826,7 @@
      "mem_weights"
     ],
     "weight_energy": 22.6472,
-    "energy_total": 52.7087,
+    "energy_total": 53.1946,
     "unit": "mJ/token"
    },
    {
@@ -2763,7 +2836,7 @@
      "mem_weights"
     ],
     "weight_energy": 5.66181,
-    "energy_total": 35.7233,
+    "energy_total": 36.2092,
     "unit": "mJ/token"
    },
    {
@@ -2774,7 +2847,7 @@
      "dist_weights"
     ],
     "weight_energy": 12.8967,
-    "energy_total": 18.5598,
+    "energy_total": 19.0456,
     "unit": "mJ/token"
    },
    {
@@ -2785,7 +2858,7 @@
      "dist_weights"
     ],
     "weight_energy": 1.61209,
-    "energy_total": 7.27515,
+    "energy_total": 7.76104,
     "unit": "mJ/token"
    },
    {
@@ -2796,7 +2869,7 @@
      "dist_weights"
     ],
     "weight_energy": 0.403022,
-    "energy_total": 6.06609,
+    "energy_total": 6.55197,
     "unit": "mJ/token"
    }
   ]
@@ -2811,12 +2884,12 @@
     "central": 0.6,
     "low": 0.35,
     "high": 0.85,
-    "obtained": 0.50794,
+    "obtained": 0.569196,
     "verdict": "inside",
-    "how": "(scale + Hadamard + attention + state) / (those + ternary lanes R1), 8,192 tokens; memory and leakage excluded",
+    "how": "(scale, 5 per group, + Hadamard + attention + state) / (those + ternary lanes R1), 8,192 tokens; memory and leakage excluded",
     "evidence": "estimated",
     "also": {
-     "with fixed lanes (D3)": 0.729202
+     "with fixed lanes (D3)": 0.77511
     }
    },
    {
@@ -2841,12 +2914,12 @@
     "central": 0.08,
     "low": 0.03,
     "high": 0.2,
-    "obtained": 0.0403412,
+    "obtained": 0.0353191,
     "verdict": "inside",
     "how": "state / arithmetic energy, lanes R1, 8,192 tokens",
     "evidence": "estimated",
     "also": {
-     "with fixed lanes (D3)": 0.0579142
+     "with fixed lanes (D3)": 0.0480962
     }
    },
    {
@@ -2856,12 +2929,12 @@
     "central": 0.01,
     "low": 0.003,
     "high": 0.05,
-    "obtained": 0.00174406,
+    "obtained": 0.00152694,
     "verdict": "below",
     "how": "Hadamard / arithmetic energy, lanes R1, 8,192 tokens; N = 1024 estimated",
     "evidence": "estimated",
     "also": {
-     "with fixed lanes (D3)": 0.00250379
+     "with fixed lanes (D3)": 0.00207933
     }
    },
    {
@@ -2905,12 +2978,12 @@
     "central": 3.0,
     "low": 1.5,
     "high": 6.0,
-    "obtained": 0.101235,
+    "obtained": 0.101236,
     "verdict": "below",
     "how": "D2 area total / D3 area total, SRAM at the shipped-product density",
     "evidence": "estimated",
     "also": {
-     "SRAM at bit cells only": 0.0164248
+     "SRAM at bit cells only": 0.0164264
     }
    },
    {

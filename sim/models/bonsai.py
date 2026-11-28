@@ -20,6 +20,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 TERNARY_TYPES = {"PTQ1_0", "PQ2_0", "Q2_0", "TQ1_0", "TQ2_0"}
 GROUP = {"PTQ1_0": 128, "PQ2_0": 128, "Q2_0": 64, "TQ1_0": 256, "TQ2_0": 256}  # weights per FP16 scale
+ACT_BLOCK = 32  # activations per Q8_0 block, each with its own scale (QK8_0 in the runtime)
 FLOAT_BYTES = {"F32": 4, "F16": 2, "BF16": 2}
 KV_BYTES_PER_VALUE = {"f16": 2.0, "q8_0": 34 / 32, "q4_0": 18 / 32}  # llama.cpp cache types, with block scales
 
@@ -166,9 +167,23 @@ class BonsaiSpec:
         because a zero weight needs none."""
         return sum(t.n for t in self.decode_ternary())
 
-    def decode_scale_multiplies(self) -> int:
-        """One multiply by an FP16 scale per group of weights."""
+    # The scale multiplies follow the runtime's dot product, ggml_vec_dot_ptq1_0_q8_0_generic in
+    # ggml/src/ggml-cpu/quants.c of github.com/PrismML-Eng/llama.cpp at tag prism-b12178-03ec600
+    # (commit 03ec600). For each 128-weight group it sums each Q8_0 block of 32 activations in integers
+    # and multiplies that sum by the block's activation scale (`sumi += d1 * sumi_block`, four times),
+    # then multiplies the group's sum by the weight scale once (`sumf += d0 * sumi`): 4 + 1 = 5.
+
+    def decode_scale_multiplies_activation_block(self) -> int:
+        """One multiply by the activation scale `d1` per Q8_0 block of 32 activations: 4 per 128-weight group."""
+        return sum(t.n // ACT_BLOCK for t in self.decode_ternary())
+
+    def decode_scale_multiplies_group(self) -> int:
+        """One multiply by the FP16 weight scale `d0` per group of weights."""
         return sum(t.n // GROUP[t.type_name] for t in self.decode_ternary())
+
+    def decode_scale_multiplies(self) -> int:
+        """All scale multiplies of the dot products: 5 per 128-weight group (4 activation-block + 1 group)."""
+        return self.decode_scale_multiplies_activation_block() + self.decode_scale_multiplies_group()
 
     def decode_weight_bytes(self) -> int:
         return sum(t.nbytes for t in self.decode_ternary())

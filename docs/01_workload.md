@@ -133,10 +133,17 @@ output matrix once. It reads one row of the embedding.
 | | per token |
 |---|---|
 | weight terms (weight times activation) | 25,598,361,600 |
-| multiplies by a group scale | 199,987,200 |
+| scale multiplies, total | 999,936,000 |
+| of which by an activation-block scale (4 per group of 128) | 799,948,800 |
+| of which by a weight (group) scale (1 per group) | 199,987,200 |
 | ternary bytes read (PTQ1_0) | 5,599,641,600 |
 | full-precision bytes read | 104,953,856 |
 | **bytes read, total** | **5,704,595,456** (5.70 GB) |
+
+The scale multiplies follow the runtime's dot product, `ggml_vec_dot_ptq1_0_q8_0_generic` in
+`ggml/src/ggml-cpu/quants.c` at `prism-b12178-03ec600` (prism-llama-cpp): for each group of 128
+weights it multiplies the integer sum of each Q8_0 block of 32 activations by that block's scale
+(`d1 * sumi_block`, four times) and the group's sum by the weight scale (`d0`, once).
 
 The count of weight terms is an upper bound on additions and subtractions. A zero weight needs none,
 and section 7 shows that 32.8% of the weights are zero.
@@ -210,7 +217,7 @@ the context. Each token reads and writes all of it, with 4 multiplies per value:
 | KV cache bytes per token equal the weight bytes per token, FP16 cache | 87,000 tokens |
 | the same with the state traffic counted | 82,400 tokens |
 | the same with a 4-bit cache | 309,500 tokens, above the limit of 262,144 |
-| attention multiply-adds equal the scale multiplies | 1,017 tokens |
+| attention multiply-adds equal the scale multiplies | 5,086 tokens |
 | attention multiply-adds equal the weight terms | 130,200 tokens |
 
 A multiply costs many additions. Thus attention passes the weights in energy at a much shorter

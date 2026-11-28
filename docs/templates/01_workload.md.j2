@@ -110,10 +110,17 @@ output matrix once. It reads one row of the embedding.
 | | per token |
 |---|---|
 | weight terms (weight times activation) | {{ n(PT.weight_ops_upper_bound) }} |
-| multiplies by a group scale | {{ n(PT.scale_multiplies) }} |
+| scale multiplies, total | {{ n(PT.scale_multiplies) }} |
+| of which by an activation-block scale (4 per group of 128) | {{ n(PT.scale_multiplies_activation_block) }} |
+| of which by a weight (group) scale (1 per group) | {{ n(PT.scale_multiplies_group) }} |
 | ternary bytes read (PTQ1_0) | {{ n(PT.weight_bytes) }} |
 | full-precision bytes read | {{ n(PT.full_precision_bytes) }} |
 | **bytes read, total** | **{{ n(PT.streamed_bytes) }}** ({{ gb(PT.streamed_bytes, 2) }}) |
+
+The scale multiplies follow the runtime's dot product, `ggml_vec_dot_ptq1_0_q8_0_generic` in
+`ggml/src/ggml-cpu/quants.c` at `prism-b12178-03ec600` (prism-llama-cpp): for each group of 128
+weights it multiplies the integer sum of each Q8_0 block of 32 activations by that block's scale
+(`d1 * sumi_block`, four times) and the group's sum by the weight scale (`d0`, once).
 
 The count of weight terms is an upper bound on additions and subtractions. A zero weight needs none,
 and section 7 shows that {{ pct(B.share.zero, 1) }} of the weights are zero.

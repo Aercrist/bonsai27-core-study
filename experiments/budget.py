@@ -21,7 +21,7 @@ import statistics
 from experiments.common import RESULTS, ROOT, read_yaml, save_json
 
 F_LANES = [f"F{i}" for i in range(8)]
-ARITH = ("lanes", "scale", "hadamard", "attention", "state")     # arithmetic energy lines (prediction P22-P25)
+ARITH = ("lanes", "scale_block", "scale_group", "hadamard", "attention", "state")     # arithmetic energy lines (prediction P22-P25)
 
 
 def _load(name: str) -> dict:
@@ -144,7 +144,13 @@ def inputs() -> dict:
     ctx = str(cfg["framing"]["context_tokens"])
     add("w_ops", "weight terms per token (upper bound on add/subtract)", pt["weight_ops_upper_bound"], "ops", "arithmetic",
         [f"{W}.weight_ops_upper_bound"])
-    add("w_scale", "scale multiplies per token", pt["scale_multiplies"], "ops", "arithmetic", [f"{W}.scale_multiplies"])
+    add("w_scale", "scale multiplies per token: 5 per group of 128 weights, as the runtime's dot product does them",
+        pt["scale_multiplies"], "ops", "arithmetic", [f"{W}.scale_multiplies", "prism-llama-cpp"],
+        "ggml_vec_dot_ptq1_0_q8_0_generic (ggml/src/ggml-cpu/quants.c, prism-b12178-03ec600): 4 x d1 * sumi_block + 1 x d0 per group")
+    add("w_scale_block", "scale multiplies by an activation-block scale (4 per group: one per Q8_0 block of 32)",
+        pt["scale_multiplies_activation_block"], "ops", "arithmetic", [f"{W}.scale_multiplies_activation_block", "prism-llama-cpp"])
+    add("w_scale_group", "scale multiplies by the weight scale (1 per group of 128)", pt["scale_multiplies_group"], "ops", "arithmetic",
+        [f"{W}.scale_multiplies_group", "prism-llama-cpp"])
     add("w_had", "Hadamard add/subtracts per token, transforms shared by tensors with one input", pt["hadamard"]["addsub_shared"],
         "ops", "arithmetic", [f"{W}.hadamard.addsub_shared"])
     add("w_had_blocks", "Hadamard transforms per token (shared)", pt["hadamard"]["blocks_shared"], "transforms", "arithmetic",
@@ -259,7 +265,7 @@ def build() -> dict:
         had_busy = v["w_had_blocks"] * T * v["fwht1024_clocks"] * v["fwht1024_period"] * 1e-12
         n_had = ceil(had_busy)
         time.append(line("n_mult", "scale multipliers (mult_s16x16)", n_mult, "units", "arithmetic", src("w_scale", "mult_period"),
-                         "ceil(scale multiplies x tok/s x period)"))
+                         "ceil(scale multiplies (5 per group) x tok/s x period)"))
         time.append(line("n_mac_att", "attention multiply-accumulate units (mac_s16x16)", n_mac_att, "units", "arithmetic",
                          src("w_att", "mac_period"), "ceil(MACs x tok/s x period)"))
         time.append(line("n_mac_state", "DeltaNet state multiply-accumulate units (mac_s16x16)", n_mac_state, "units", "arithmetic",
@@ -288,8 +294,11 @@ def build() -> dict:
         else:
             energy.append(line("lanes", "ternary lanes R1", v["w_ops"] * v["lane_R1_energy"] * 1e-12, "mJ/token", "arithmetic",
                                src("w_ops", "lane_R1_energy"), f"weight terms x {v['lane_R1_energy']:.2f} fJ/weight"))
-        energy.append(line("scale", "scale multiplies", v["w_scale"] * v["mult_energy_scale"] * 1e-12, "mJ/token", "arithmetic",
-                           src("w_scale", "mult_energy_scale"), f"scale multiplies x {v['mult_energy_scale']:.1f} fJ"))
+        for k, nm in (("block", "scale multiplies by the activation-block scales (4 per group)"),
+                      ("group", "scale multiplies by the weight scale (1 per group)")):
+            energy.append(line(f"scale_{k}", nm, v[f"w_scale_{k}"] * v["mult_energy_scale"] * 1e-12, "mJ/token", "arithmetic",
+                               src(f"w_scale_{k}", "mult_energy_scale"),
+                               f"{v[f'w_scale_{k}']:,} multiplies x {v['mult_energy_scale']:.1f} fJ (the same measured 16x16 multiplier for both)"))
         energy.append(line("hadamard", "Hadamard add/subtracts, N = 1024", v["w_had"] * v["fwht1024_energy"] * 1e-12, "mJ/token",
                            "estimated", src("w_had", "fwht1024_energy"), f"add/subtracts x {v['fwht1024_energy']:.1f} fJ (estimated)"))
         energy.append(line("attention", f"attention MACs at {ctx:,} tokens", v["w_att"] * v["mac_energy"] * 1e-12, "mJ/token",
@@ -593,7 +602,7 @@ def predictions(points, I, cfg) -> dict:
         return {"with fixed lanes (D3)": share("D3", key)}
 
     nonter = lambda pid: 1 - e(pid, "lanes") / arith(pid)                                  # noqa: E731
-    add("P22", nonter("D2"), "(scale + Hadamard + attention + state) / (those + ternary lanes R1), 8,192 tokens; memory and leakage excluded",
+    add("P22", nonter("D2"), "(scale, 5 per group, + Hadamard + attention + state) / (those + ternary lanes R1), 8,192 tokens; memory and leakage excluded",
         "estimated", {"with fixed lanes (D3)": nonter("D3")})
     cross = lambda pid: e(pid, "lanes") * 1e-3 / (v["w_att_per_ctx"] * v["mac_energy"] * 1e-15)  # noqa: E731
     add("P23", cross("D2"), "ternary lane energy R1 / (attention MACs per context token x MAC energy)", "arithmetic",

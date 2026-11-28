@@ -79,7 +79,12 @@ def test_rotation_metadata():
 def test_per_token_counts():
     pt, p = W["per_token"], W["params"]
     assert pt["weight_ops_upper_bound"] == p["ternary_blocks"] + p["ternary_head"]
-    assert pt["scale_multiplies"] * 128 == pt["weight_ops_upper_bound"]
+    # 5 scale multiplies per 128-weight group, as the runtime's ggml_vec_dot_ptq1_0_q8_0_generic does them:
+    # 4 by the activation scale of each Q8_0 block of 32, 1 by the weight scale. (This pinned 1 per group
+    # until the second claim audit found the activation-block multiplies missing.)
+    assert pt["scale_multiplies_group"] * 128 == pt["weight_ops_upper_bound"]
+    assert pt["scale_multiplies_activation_block"] * 32 == pt["weight_ops_upper_bound"]
+    assert pt["scale_multiplies"] * 128 == 5 * pt["weight_ops_upper_bound"]
     assert pt["weight_bytes"] * 128 == pt["weight_ops_upper_bound"] * 28          # PTQ1_0: 28 bytes per 128 weights
     assert sum(e["weights"] for e in pt["weight_ops_by_tensor"].values()) == pt["weight_ops_upper_bound"]
     assert pt["state"]["values"] == 48 * 48 * 128 * 128

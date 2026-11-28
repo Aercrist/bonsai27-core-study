@@ -80,7 +80,7 @@ Four facts from the workload page are the most important. We render all of them 
    per decoded token pass the weights at about 87,000 tokens
    of context (napkin).
 4. Attention does 196,608 multiply-adds per token of context
-   (derived). That count equals the count of scale multiplies at 1,017
+   (derived). That count equals the count of scale multiplies at 5,086
    tokens and the count of weight terms at 130,000 tokens (napkin).
 
 ## Predictions

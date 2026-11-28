@@ -33,8 +33,8 @@ What was laid out and measured:
   For R2 that gives 55.2 fJ per weight.
 - **A budget per token** for three ways to hold the weights, by arithmetic on those blocks and on
   cited constants: weights in HBM, in on-die SRAM, and fixed as logic. At 1,000 tok/s
-  and 8,192 tokens of context it comes to 211,
-  18.6 and 53.2 mJ per token.
+  and 8,192 tokens of context it comes to 212,
+  19 and 53.7 mJ per token.
   Weights in SRAM need 9 reticle-sized dies at a shipped product's SRAM density
   (2 at bit cells only). Weights fixed as logic need 81
   with each lane's input registers removed (132 as laid out): a negative result.

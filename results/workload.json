@@ -286,7 +286,10 @@
     "bytes": 311951360
    }
   },
-  "scale_multiplies": 199987200,
+  "scale_multiplies": 999936000,
+  "scale_multiplies_activation_block": 799948800,
+  "scale_multiplies_group": 199987200,
+  "scale_multiplies_source": "ggml_vec_dot_ptq1_0_q8_0_generic, ggml/src/ggml-cpu/quants.c, PrismML-Eng/llama.cpp at prism-b12178-03ec600: per 128-weight group, 4 multiplies by an activation-block scale (d1 * sumi_block) and 1 by the weight scale (d0)",
   "weight_bytes": 5599641600,
   "full_precision_bytes": 104953856,
   "streamed_bytes": 5704595456,
@@ -502,7 +505,7 @@
   "kv_bytes_equal_weight_bytes_q4_0": 309494.0,
   "kv_plus_state_bytes_equal_weight_bytes_f16": 82437.2,
   "attention_macs_equal_weight_ops": 130200.0,
-  "attention_macs_equal_scale_multiplies": 1017.19,
+  "attention_macs_equal_scale_multiplies": 5085.94,
   "max_context": 262144
  },
  "ceilings": {

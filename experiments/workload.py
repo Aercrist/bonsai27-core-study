@@ -106,6 +106,11 @@ def per_token(s: BonsaiSpec) -> dict:
         "weight_ops_upper_bound": s.decode_weight_ops(),
         "weight_ops_by_tensor": by_kind,
         "scale_multiplies": s.decode_scale_multiplies(),
+        "scale_multiplies_activation_block": s.decode_scale_multiplies_activation_block(),
+        "scale_multiplies_group": s.decode_scale_multiplies_group(),
+        "scale_multiplies_source": ("ggml_vec_dot_ptq1_0_q8_0_generic, ggml/src/ggml-cpu/quants.c, PrismML-Eng/llama.cpp at "
+                                    "prism-b12178-03ec600: per 128-weight group, 4 multiplies by an activation-block scale "
+                                    "(d1 * sumi_block) and 1 by the weight scale (d0)"),
         "weight_bytes": w_bytes, "full_precision_bytes": f_bytes, "streamed_bytes": w_bytes + f_bytes,
         "embedding_row_bytes": s.embedding_row_bytes(),
         "hadamard": {

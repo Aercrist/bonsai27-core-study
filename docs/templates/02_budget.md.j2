@@ -113,7 +113,9 @@ The fixed lanes, all measured (`results/lane.json`, real activations):
   measured period, to keep up with the rate; the same for all three points.
 - **Energy.** Each count from `results/workload.json` times the measured energy per operation: lanes
   per weight term (zero weights included), the 16x16 multiplier per scale multiply (with the operands
-  of the real scale multiplies), the 16-bit MAC per attention and per DeltaNet state multiply, the
+  of the real scale multiplies), five per group of 128 weights as the runtime's
+  `ggml_vec_dot_ptq1_0_q8_0_generic` does them (`ggml/src/ggml-cpu/quants.c` at `prism-b12178-03ec600`):
+  four by the activation scale of each Q8_0 block of 32 and one by the weight scale. The 16-bit MAC per attention and per DeltaNet state multiply, the
   Hadamard unit per add or subtract. Memory is bytes x 8 x the cited energy per bit, with a write
   costed as a read; the embedding table is looked up, so a token reads one row of it.
 - **Wires.** Bits per token x the cited wire energy per bit per mm x an average distance from the
