@@ -154,9 +154,17 @@ an **unsourced assumption**, used only as a flag.
 
 - **D1, {{ C.D1.verdict }}.** {{ C.D1.reason }}
 - **D2, {{ C.D2.verdict }}.** {{ C.D2.reason }}.
-- **D3, negative result.** {{ C.D3.reason }}. Each measured fixed lane registers its own 128 inputs
-  and its sums; with those registers removed the lanes still need {{ C.D3.dies_combinational_cells_only }}
-  dies. The leakage is from a predictive kit at its typical corner and 25 C.
+- **D3, negative result.** {{ C.D3.reason }}. The headline lane is the measured fixed lane with its
+  registers removed: cell area minus sequential area. Each measured lane registers its own inputs and
+  its sums, and an array of 200 million would not; its inputs would come from registers shared across
+  the lanes, which the broadcast line covers. No sum registers are added, since a lane computes once
+  per token and nothing in the data needs them; they would add {{ n(C.D3.sum_registers_mm2) }} mm2
+  ({{ C.D3.dies_with_sum_registers }} dies). The lanes **as measured**, registers and all, need
+  **{{ C.D3.dies_as_measured }} dies** and leak {{ sig(C.D3.leak_as_measured_w, 2) }} W. The energy per weight
+  is kept as measured, registers included, because the power report charges an input net's switching to
+  the register that drives it. Leakage is the measured idle leakage of a lane times its area share
+  without registers, from a predictive kit at its typical corner and 25 C. Power gating is not
+  designed, and we give no gated figure.
 
 ## 8. Not included
 

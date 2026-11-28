@@ -181,6 +181,39 @@
    ],
    "formula": ""
   },
+  "lane_F0_seq_area": {
+   "key": "lane_F0_seq_area",
+   "name": "lane F0: sequential cell area (its registers)",
+   "value": 216.95,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F0.sequential_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F0_seq_cells": {
+   "key": "lane_F0_seq_cells",
+   "name": "lane F0: flip-flops",
+   "value": 744,
+   "unit": "cells",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F0.sequential_cells"
+   ],
+   "formula": ""
+  },
+  "lane_F0_nonzero": {
+   "key": "lane_F0_nonzero",
+   "name": "lane F0: nonzero weights of its group (inputs it registers)",
+   "value": 86,
+   "unit": "weights",
+   "evidence": "arithmetic",
+   "source": [
+    "results/lane.json:designs.F0.weights"
+   ],
+   "formula": ""
+  },
   "lane_F1_period": {
    "key": "lane_F1_period",
    "name": "lane F1: smallest closing clock period",
@@ -233,6 +266,39 @@
    "evidence": "measured",
    "source": [
     "results/lane.json:designs.F1.power_vcd_real_w.leakage"
+   ],
+   "formula": ""
+  },
+  "lane_F1_seq_area": {
+   "key": "lane_F1_seq_area",
+   "name": "lane F1: sequential cell area (its registers)",
+   "value": 216.95,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F1.sequential_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F1_seq_cells": {
+   "key": "lane_F1_seq_cells",
+   "name": "lane F1: flip-flops",
+   "value": 744,
+   "unit": "cells",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F1.sequential_cells"
+   ],
+   "formula": ""
+  },
+  "lane_F1_nonzero": {
+   "key": "lane_F1_nonzero",
+   "name": "lane F1: nonzero weights of its group (inputs it registers)",
+   "value": 86,
+   "unit": "weights",
+   "evidence": "arithmetic",
+   "source": [
+    "results/lane.json:designs.F1.weights"
    ],
    "formula": ""
   },
@@ -291,6 +357,39 @@
    ],
    "formula": ""
   },
+  "lane_F2_seq_area": {
+   "key": "lane_F2_seq_area",
+   "name": "lane F2: sequential cell area (its registers)",
+   "value": 226.282,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F2.sequential_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F2_seq_cells": {
+   "key": "lane_F2_seq_cells",
+   "name": "lane F2: flip-flops",
+   "value": 776,
+   "unit": "cells",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F2.sequential_cells"
+   ],
+   "formula": ""
+  },
+  "lane_F2_nonzero": {
+   "key": "lane_F2_nonzero",
+   "name": "lane F2: nonzero weights of its group (inputs it registers)",
+   "value": 90,
+   "unit": "weights",
+   "evidence": "arithmetic",
+   "source": [
+    "results/lane.json:designs.F2.weights"
+   ],
+   "formula": ""
+  },
   "lane_F3_period": {
    "key": "lane_F3_period",
    "name": "lane F3: smallest closing clock period",
@@ -343,6 +442,39 @@
    "evidence": "measured",
    "source": [
     "results/lane.json:designs.F3.power_vcd_real_w.leakage"
+   ],
+   "formula": ""
+  },
+  "lane_F3_seq_area": {
+   "key": "lane_F3_seq_area",
+   "name": "lane F3: sequential cell area (its registers)",
+   "value": 216.95,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F3.sequential_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F3_seq_cells": {
+   "key": "lane_F3_seq_cells",
+   "name": "lane F3: flip-flops",
+   "value": 744,
+   "unit": "cells",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F3.sequential_cells"
+   ],
+   "formula": ""
+  },
+  "lane_F3_nonzero": {
+   "key": "lane_F3_nonzero",
+   "name": "lane F3: nonzero weights of its group (inputs it registers)",
+   "value": 86,
+   "unit": "weights",
+   "evidence": "arithmetic",
+   "source": [
+    "results/lane.json:designs.F3.weights"
    ],
    "formula": ""
   },
@@ -401,6 +533,39 @@
    ],
    "formula": ""
   },
+  "lane_F4_seq_area": {
+   "key": "lane_F4_seq_area",
+   "name": "lane F4: sequential cell area (its registers)",
+   "value": 216.95,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F4.sequential_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F4_seq_cells": {
+   "key": "lane_F4_seq_cells",
+   "name": "lane F4: flip-flops",
+   "value": 744,
+   "unit": "cells",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F4.sequential_cells"
+   ],
+   "formula": ""
+  },
+  "lane_F4_nonzero": {
+   "key": "lane_F4_nonzero",
+   "name": "lane F4: nonzero weights of its group (inputs it registers)",
+   "value": 86,
+   "unit": "weights",
+   "evidence": "arithmetic",
+   "source": [
+    "results/lane.json:designs.F4.weights"
+   ],
+   "formula": ""
+  },
   "lane_F5_period": {
    "key": "lane_F5_period",
    "name": "lane F5: smallest closing clock period",
@@ -453,6 +618,39 @@
    "evidence": "measured",
    "source": [
     "results/lane.json:designs.F5.power_vcd_real_w.leakage"
+   ],
+   "formula": ""
+  },
+  "lane_F5_seq_area": {
+   "key": "lane_F5_seq_area",
+   "name": "lane F5: sequential cell area (its registers)",
+   "value": 216.95,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F5.sequential_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F5_seq_cells": {
+   "key": "lane_F5_seq_cells",
+   "name": "lane F5: flip-flops",
+   "value": 744,
+   "unit": "cells",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F5.sequential_cells"
+   ],
+   "formula": ""
+  },
+  "lane_F5_nonzero": {
+   "key": "lane_F5_nonzero",
+   "name": "lane F5: nonzero weights of its group (inputs it registers)",
+   "value": 86,
+   "unit": "weights",
+   "evidence": "arithmetic",
+   "source": [
+    "results/lane.json:designs.F5.weights"
    ],
    "formula": ""
   },
@@ -511,6 +709,39 @@
    ],
    "formula": ""
   },
+  "lane_F6_seq_area": {
+   "key": "lane_F6_seq_area",
+   "name": "lane F6: sequential cell area (its registers)",
+   "value": 216.95,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F6.sequential_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F6_seq_cells": {
+   "key": "lane_F6_seq_cells",
+   "name": "lane F6: flip-flops",
+   "value": 744,
+   "unit": "cells",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F6.sequential_cells"
+   ],
+   "formula": ""
+  },
+  "lane_F6_nonzero": {
+   "key": "lane_F6_nonzero",
+   "name": "lane F6: nonzero weights of its group (inputs it registers)",
+   "value": 86,
+   "unit": "weights",
+   "evidence": "arithmetic",
+   "source": [
+    "results/lane.json:designs.F6.weights"
+   ],
+   "formula": ""
+  },
   "lane_F7_period": {
    "key": "lane_F7_period",
    "name": "lane F7: smallest closing clock period",
@@ -563,6 +794,39 @@
    "evidence": "measured",
    "source": [
     "results/lane.json:designs.F7.power_vcd_real_w.leakage"
+   ],
+   "formula": ""
+  },
+  "lane_F7_seq_area": {
+   "key": "lane_F7_seq_area",
+   "name": "lane F7: sequential cell area (its registers)",
+   "value": 216.95,
+   "unit": "um2",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F7.sequential_area_um2"
+   ],
+   "formula": ""
+  },
+  "lane_F7_seq_cells": {
+   "key": "lane_F7_seq_cells",
+   "name": "lane F7: flip-flops",
+   "value": 744,
+   "unit": "cells",
+   "evidence": "measured",
+   "source": [
+    "results/lane.json:designs.F7.sequential_cells"
+   ],
+   "formula": ""
+  },
+  "lane_F7_nonzero": {
+   "key": "lane_F7_nonzero",
+   "name": "lane F7: nonzero weights of its group (inputs it registers)",
+   "value": 86,
+   "unit": "weights",
+   "evidence": "arithmetic",
+   "source": [
+    "results/lane.json:designs.F7.weights"
    ],
    "formula": ""
   },
@@ -1916,7 +2180,7 @@
     {
      "key": "lane_pitch",
      "name": "pitch of one fixed lane (square)",
-     "value": 0.0236364,
+     "value": 0.0184544,
      "unit": "mm",
      "evidence": "arithmetic",
      "source": [
@@ -1929,7 +2193,7 @@
       "results/lane.json:designs.F6.cell_area_um2",
       "results/lane.json:designs.F7.cell_area_um2"
      ],
-     "formula": "sqrt(558.7 um2)"
+     "formula": "sqrt(340.6 um2)"
     },
     {
      "key": "dist_kv",
@@ -1963,7 +2227,7 @@
    "energy": [
     {
      "key": "lanes",
-     "name": "ternary lanes, fixed (mean of F0..F7)",
+     "name": "ternary lanes, fixed (mean of F0..F7), energy as measured, registers included",
      "value": 0.644571,
      "unit": "mJ/token",
      "evidence": "arithmetic",
@@ -1978,7 +2242,7 @@
       "results/lane.json:designs.F6.energy_vcd_real.per_weight_fj",
       "results/lane.json:designs.F7.energy_vcd_real.per_weight_fj"
      ],
-     "formula": "weight terms x 25.18 fJ/weight",
+     "formula": "weight terms x 25.18 fJ/weight; kept as measured: the power report charges an input net's switching to the register that drives it, so the data cannot split off the registers without also dropping the inputs' charging",
      "spread": {
       "min": 0.614459,
       "max": 0.664836,
@@ -1991,8 +2255,8 @@
     },
     {
      "key": "lane_leak",
-     "name": "fixed lanes leaking while idle, 1,000 tok/s",
-     "value": 80.3001,
+     "name": "fixed lanes without input registers leaking while idle, 1,000 tok/s",
+     "value": 48.9497,
      "unit": "mJ/token",
      "evidence": "arithmetic",
      "source": [
@@ -2004,13 +2268,22 @@
       "results/lane.json:designs.F4.power_vcd_real_w.leakage",
       "results/lane.json:designs.F5.power_vcd_real_w.leakage",
       "results/lane.json:designs.F6.power_vcd_real_w.leakage",
-      "results/lane.json:designs.F7.power_vcd_real_w.leakage"
+      "results/lane.json:designs.F7.power_vcd_real_w.leakage",
+      "results/lane.json:designs.F0.sequential_area_um2",
+      "results/lane.json:designs.F1.sequential_area_um2",
+      "results/lane.json:designs.F2.sequential_area_um2",
+      "results/lane.json:designs.F3.sequential_area_um2",
+      "results/lane.json:designs.F4.sequential_area_um2",
+      "results/lane.json:designs.F5.sequential_area_um2",
+      "results/lane.json:designs.F6.sequential_area_um2",
+      "results/lane.json:designs.F7.sequential_area_um2"
      ],
-     "formula": "lanes x 402 nW (mean F0..F7) x (1/tok/s - one period); no power gating",
+     "formula": "lanes x 245 nW x (1/tok/s - one period): measured leakage x (cell area - sequential area) / cell area, mean F0..F7; no power gating designed",
      "spread": {
-      "min": 78.4525,
-      "max": 82.8902
-     }
+      "min": 47.6796,
+      "max": 50.5575
+     },
+     "as_measured": 80.3001
     },
     {
      "key": "scale",
@@ -2112,7 +2385,7 @@
     {
      "key": "dist_act",
      "name": "activations run past the fixed lanes (int8): each column of lanes takes its 128 inputs",
-     "value": 0.1437,
+     "value": 0.112195,
      "unit": "mJ/token",
      "evidence": "arithmetic",
      "source": [
@@ -2128,7 +2401,7 @@
       "results/lane.json:designs.F6.cell_area_um2",
       "results/lane.json:designs.F7.cell_area_um2"
      ],
-     "formula": "weight terms x 8 bit x 29.7 fJ/bit/mm x 23.6 um: a bundle of 128 x 8 wires runs the length of a column of lanes, one lane pitch per lane"
+     "formula": "weight terms x 8 bit x 29.7 fJ/bit/mm x 18.5 um: a bundle of 128 x 8 wires runs the length of a column of lanes, one lane pitch per lane"
     },
     {
      "key": "dist_kv_state",
@@ -2149,8 +2422,8 @@
    "area": [
     {
      "key": "lanes",
-     "name": "fixed lanes (mean of F0..F7)",
-     "value": 111729.0,
+     "name": "fixed lanes without input registers (mean of F0..F7)",
+     "value": 68108.3,
      "unit": "mm2",
      "evidence": "arithmetic",
      "source": [
@@ -2162,18 +2435,28 @@
       "results/lane.json:designs.F4.cell_area_um2",
       "results/lane.json:designs.F5.cell_area_um2",
       "results/lane.json:designs.F6.cell_area_um2",
-      "results/lane.json:designs.F7.cell_area_um2"
+      "results/lane.json:designs.F7.cell_area_um2",
+      "results/lane.json:designs.F0.sequential_area_um2",
+      "results/lane.json:designs.F1.sequential_area_um2",
+      "results/lane.json:designs.F2.sequential_area_um2",
+      "results/lane.json:designs.F3.sequential_area_um2",
+      "results/lane.json:designs.F4.sequential_area_um2",
+      "results/lane.json:designs.F5.sequential_area_um2",
+      "results/lane.json:designs.F6.sequential_area_um2",
+      "results/lane.json:designs.F7.sequential_area_um2"
      ],
-     "formula": "lanes x 558.7 um2",
+     "formula": "lanes x 340.6 um2: measured cell area - sequential area; the inputs come from registers shared across the lanes, and no sum registers are added (nothing in the data needs them: a lane computes once per token)",
      "spread": {
-      "min": 110611.0,
-      "max": 116015.0,
+      "min": 67224.0,
+      "max": 70761.0,
       "per_weight_um2": {
-       "min": 4.32103,
-       "mean": 4.36468,
-       "max": 4.53211
+       "min": 2.62611,
+       "mean": 2.66065,
+       "max": 2.76428
       }
-     }
+     },
+     "as_measured": 111729.0,
+     "sum_registers": 3265.71
     },
     {
      "key": "sram_weights",
@@ -2258,28 +2541,28 @@
     }
    ],
    "energy_total": {
-    "value": 84.5479,
+    "value": 53.1659,
     "unit": "mJ/token",
     "evidence": "estimated"
    },
    "area_total": {
-    "value": 112854.0,
+    "value": 69233.9,
     "unit": "mm2",
     "evidence": "estimated"
    },
    "area_lower_bound": {
-    "value": 111909.0,
+    "value": 68288.7,
     "unit": "mm2",
     "evidence": "estimated",
     "note": "the same lines with SRAM at the bit-cell area (no periphery, no logic)"
    },
    "estimated_share": {
-    "energy": 7.0489e-05,
-    "area": 3.67498e-07
+    "energy": 0.000112096,
+    "area": 5.99039e-07
    },
    "power_w": {
-    "total": 84.5479,
-    "on_logic_dies": 84.5479
+    "total": 53.1659,
+    "on_logic_dies": 53.1659
    },
    "name": "weights fixed as logic",
    "lane_choice": "F0..F7: eight lanes each hard-wired to one real group of 128 weights; the table uses their mean and gives the spread."
@@ -2319,17 +2602,22 @@
    "reason": "9 reticle fields of SRAM and lanes (7,009 mm2, 0.15 of the silicon of the largest chip shipped, Cerebras WSE-3) at 0.003 W/mm2: a multi-die or wafer-scale part. The links between the dies are not counted"
   },
   "D3": {
-   "area_mm2": 112854.0,
-   "dies": 132,
+   "area_mm2": 69233.9,
+   "dies": 81,
    "die_rule": "ceil(counted area / one exposure field); full fields, no yield, no spacing",
-   "area_lower_bound_mm2": 111909.0,
-   "dies_lower_bound": 131,
-   "power_on_logic_dies_w": 84.5479,
-   "power_density_w_per_mm2": 0.000749177,
-   "dies_combinational_cells_only": 81,
-   "combinational_cells_only_note": "the same count with the lanes' registers removed (each measured lane registers its own inputs and sums; an array could share some of them)",
+   "area_lower_bound_mm2": 68288.7,
+   "dies_lower_bound": 80,
+   "power_on_logic_dies_w": 53.1659,
+   "power_density_w_per_mm2": 0.000767918,
+   "area_as_measured_mm2": 112854.0,
+   "dies_as_measured": 132,
+   "as_measured_note": "the same count with the lanes as laid out, each registering its own inputs and sums",
+   "dies_with_sum_registers": 85,
+   "sum_registers_mm2": 3265.71,
+   "leak_w": 48.9497,
+   "leak_as_measured_w": 80.3001,
    "verdict": "negative",
-   "reason": "132 reticle-sized dies of fixed logic for one model (112,854 mm2, 2.4 times the silicon of Cerebras WSE-3, the largest chip shipped); power density is low (0.0007 W/mm2), and the idle leakage of the hard-wired lanes is 80 W whatever the rate"
+   "reason": "81 reticle-sized dies of fixed logic for one model (69,234 mm2, 1.5 times the silicon of Cerebras WSE-3, the largest chip shipped); power density is low (0.0008 W/mm2), and the idle leakage of the hard-wired lanes is 49 W whatever the rate"
   }
  },
  "what_ifs": [
@@ -2537,7 +2825,8 @@
     "evidence": "measured",
     "also": {
      "F0..F7 min": 0.220648,
-     "F0..F7 max": 0.231426
+     "F0..F7 max": 0.231426,
+     "without input registers": 0.375848
     }
    },
    {
@@ -2547,12 +2836,12 @@
     "central": 3.0,
     "low": 1.5,
     "high": 6.0,
-    "obtained": 0.0621055,
+    "obtained": 0.101235,
     "verdict": "below",
     "how": "D2 area total / D3 area total, SRAM at the shipped-product density",
     "evidence": "estimated",
     "also": {
-     "SRAM at bit cells only": 0.0100227
+     "SRAM at bit cells only": 0.0164248
     }
    },
    {

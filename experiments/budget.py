@@ -66,6 +66,13 @@ def inputs() -> dict:
             [f"{L}:designs.{d}.combinational_area_um2"])
         add(f"lane_{d}_leak", f"lane {d}: leakage power, real activations", r["power_vcd_real_w"]["leakage"], "W",
             "measured", [f"{L}:designs.{d}.power_vcd_real_w.leakage"])
+        if d.startswith("F"):
+            add(f"lane_{d}_seq_area", f"lane {d}: sequential cell area (its registers)", r["sequential_area_um2"], "um2", "measured",
+                [f"{L}:designs.{d}.sequential_area_um2"])
+            add(f"lane_{d}_seq_cells", f"lane {d}: flip-flops", r["sequential_cells"], "cells", "measured",
+                [f"{L}:designs.{d}.sequential_cells"])
+            add(f"lane_{d}_nonzero", f"lane {d}: nonzero weights of its group (inputs it registers)", r["weights"]["plus"] + r["weights"]["minus"],
+                "weights", "arithmetic", [f"{L}:designs.{d}.weights"])
     # --- measured: multipliers
     m = mult["designs"]
     add("mult_period", "mult_s16x16: smallest closing clock period", m["mult_s16x16"]["clock_period_ps"], "ps", "measured",
@@ -181,6 +188,11 @@ def build() -> dict:
     F_a = [v[f"lane_{d}_area"] for d in F_LANES]
     F_p = [v[f"lane_{d}_period"] for d in F_LANES]
     F_l = [v[f"lane_{d}_leak"] for d in F_LANES]
+    F_r = [v[f"lane_{d}_area"] - v[f"lane_{d}_seq_area"] for d in F_LANES]              # lane without its registers
+    F_lr = [v[f"lane_{d}_leak"] * r / v[f"lane_{d}_area"] for d, r in zip(F_LANES, F_r)]  # its leakage, by area share
+    # flip-flops that hold the sums: all flip-flops minus 8 per registered (nonzero) input
+    F_sum_ff = [v[f"lane_{d}_seq_cells"] - 8 * v[f"lane_{d}_nonzero"] for d in F_LANES]
+    F_ff_area = [v[f"lane_{d}_seq_area"] / v[f"lane_{d}_seq_cells"] for d in F_LANES]
     sram_pj_bit = v["sram_pj_64"] / 64
     sram_bits_per_mm2 = 1e6 / v["sram_bitcell"]            # bit cells only: the lower bound
     sram_b_per_mm2 = v["sram_shipped"]                      # shipped product: the table's value
@@ -254,22 +266,25 @@ def build() -> dict:
                          src("w_state", "mac_period"), "ceil(multiplies x tok/s x period)"))
         time.append(line("n_had", "Hadamard units, N = 1024", n_had, "units", "estimated",
                          src("w_had_blocks", "fwht1024_period"), f"ceil(transforms x tok/s x 11 clocks x period) = ceil({had_busy:.4f})"))
-        a_lane_used = statistics.mean(F_a) if fixed else v["lane_R1_area"]
+        a_lane_used = statistics.mean(F_r) if fixed else v["lane_R1_area"]
         # ------------------------------------------------------------------ energy (mJ per token)
         if fixed:
             e_mean = statistics.mean(F_e)
-            energy.append(line("lanes", "ternary lanes, fixed (mean of F0..F7)", v["w_ops"] * e_mean * 1e-12, "mJ/token", "arithmetic",
-                               src("w_ops", *[f"lane_{d}_energy" for d in F_LANES]),
-                               f"weight terms x {e_mean:.2f} fJ/weight",
+            energy.append(line("lanes", "ternary lanes, fixed (mean of F0..F7), energy as measured, registers included", v["w_ops"] * e_mean * 1e-12,
+                               "mJ/token", "arithmetic", src("w_ops", *[f"lane_{d}_energy" for d in F_LANES]),
+                               f"weight terms x {e_mean:.2f} fJ/weight; kept as measured: the power report charges an input net's switching "
+                               "to the register that drives it, so the data cannot split off the registers without also dropping the inputs' charging",
                                spread={"min": v["w_ops"] * min(F_e) * 1e-12, "max": v["w_ops"] * max(F_e) * 1e-12,
                                        "per_weight_fj": {"min": min(F_e), "mean": e_mean, "max": max(F_e)}}))
-            leak = statistics.mean(F_l)
-            idle = lanes * leak * (1 / T - period * 1e-12) * 1e3
-            energy.append(line("lane_leak", f"fixed lanes leaking while idle, {T:,} tok/s", idle, "mJ/token", "arithmetic",
-                               src("w_ops", *[f"lane_{d}_leak" for d in F_LANES]),
-                               f"lanes x {leak * 1e9:.0f} nW (mean F0..F7) x (1/tok/s - one period); no power gating",
-                               spread={"min": lanes * min(F_l) * (1 / T - period * 1e-12) * 1e3,
-                                       "max": lanes * max(F_l) * (1 / T - period * 1e-12) * 1e3}))
+            leak = statistics.mean(F_lr)
+            idle_t = 1 / T - period * 1e-12
+            energy.append(line("lane_leak", f"fixed lanes without input registers leaking while idle, {T:,} tok/s", lanes * leak * idle_t * 1e3,
+                               "mJ/token", "arithmetic",
+                               src("w_ops", *[f"lane_{d}_leak" for d in F_LANES], *[f"lane_{d}_seq_area" for d in F_LANES]),
+                               f"lanes x {leak * 1e9:.0f} nW x (1/tok/s - one period): measured leakage x (cell area - sequential area) / cell area, "
+                               "mean F0..F7; no power gating designed",
+                               spread={"min": lanes * min(F_lr) * idle_t * 1e3, "max": lanes * max(F_lr) * idle_t * 1e3},
+                               as_measured=lanes * statistics.mean(F_l) * idle_t * 1e3))
         else:
             energy.append(line("lanes", "ternary lanes R1", v["w_ops"] * v["lane_R1_energy"] * 1e-12, "mJ/token", "arithmetic",
                                src("w_ops", "lane_R1_energy"), f"weight terms x {v['lane_R1_energy']:.2f} fJ/weight"))
@@ -340,11 +355,15 @@ def build() -> dict:
                                f"({kv_traffic:,.0f} B x {kv_side / 2:.3f} mm + {v['w_state_rw']:,} B x {st_side / 2:.3f} mm) x 8 x {wire * 1e3:.1f} fJ/bit/mm"))
         # ------------------------------------------------------------------ area (mm2, on the logic dies)
         if fixed:
-            a_mean = statistics.mean(F_a)
-            area.append(line("lanes", "fixed lanes (mean of F0..F7)", lanes * a_mean * 1e-6, "mm2", "arithmetic",
-                             src("w_ops", *[f"lane_{d}_area" for d in F_LANES]), f"lanes x {a_mean:.1f} um2",
-                             spread={"min": lanes * min(F_a) * 1e-6, "max": lanes * max(F_a) * 1e-6,
-                                     "per_weight_um2": {"min": min(F_a) / 128, "mean": a_mean / 128, "max": max(F_a) / 128}}))
+            a_mean = statistics.mean(F_r)
+            area.append(line("lanes", "fixed lanes without input registers (mean of F0..F7)", lanes * a_mean * 1e-6, "mm2", "arithmetic",
+                             src("w_ops", *[f"lane_{d}_area" for d in F_LANES], *[f"lane_{d}_seq_area" for d in F_LANES]),
+                             f"lanes x {a_mean:.1f} um2: measured cell area - sequential area; the inputs come from registers shared "
+                             "across the lanes, and no sum registers are added (nothing in the data needs them: a lane computes once per token)",
+                             spread={"min": lanes * min(F_r) * 1e-6, "max": lanes * max(F_r) * 1e-6,
+                                     "per_weight_um2": {"min": min(F_r) / 128, "mean": a_mean / 128, "max": max(F_r) / 128}},
+                             as_measured=lanes * statistics.mean(F_a) * 1e-6,
+                             sum_registers=lanes * statistics.mean(n * a for n, a in zip(F_sum_ff, F_ff_area)) * 1e-6))
         else:
             area.append(line("lanes", "lanes R1", lanes * v["lane_R1_area"] * 1e-6, "mm2", "arithmetic", src("w_ops", "lane_R1_period", "lane_R1_area"),
                              f"{lanes} x {v['lane_R1_area']:.1f} um2"))
@@ -448,10 +467,14 @@ def first_order_checks(points, I, cfg, T) -> dict:
                            f"Cerebras WSE-3) at {dens:.3f} W/mm2: a multi-die or wafer-scale part. The links between the dies are not counted"
                            if c["verdict"] == "plausible" else f"{dies} dies ({a:,.0f} mm2) at {dens:.3f} W/mm2")
         else:
-            comb = statistics.mean(I[f"lane_{d}_comb_area"]["value"] for d in F_LANES)
-            a_comb = a - p["area"][0]["value"] + p["_lanes"] * comb * 1e-6
-            c.update({"dies_combinational_cells_only": int(math.ceil(a_comb / reticle)),
-                      "combinational_cells_only_note": "the same count with the lanes' registers removed (each measured lane registers its own inputs and sums; an array could share some of them)"})
+            ln = next(x for x in p["area"] if x["key"] == "lanes")
+            lk = next(x for x in p["energy"] if x["key"] == "lane_leak")
+            a_meas = a - ln["value"] + ln["as_measured"]
+            c.update({"area_as_measured_mm2": a_meas, "dies_as_measured": int(math.ceil(a_meas / reticle)),
+                      "as_measured_note": "the same count with the lanes as laid out, each registering its own inputs and sums",
+                      "dies_with_sum_registers": int(math.ceil((a + ln["sum_registers"]) / reticle)),
+                      "sum_registers_mm2": ln["sum_registers"],
+                      "leak_w": lk["value"] * 1e-3 * T, "leak_as_measured_w": lk["as_measured"] * 1e-3 * T})
             c["verdict"] = "negative"
             c["reason"] = (f"{dies} reticle-sized dies of fixed logic for one model ({a:,.0f} mm2, {a / v['wse3_area']:.1f} times the silicon "
                            f"of Cerebras WSE-3, the largest chip shipped); power density is low ({dens:.4f} W/mm2), and the idle leakage of "
@@ -560,7 +583,8 @@ def predictions(points, I, cfg) -> dict:
         {"against R1": f_area / v["lane_R1_area"], "F min / R2": min(v[f"lane_{d}_area"] for d in F) / v["lane_R2_area"],
          "F max / R2": max(v[f"lane_{d}_area"] for d in F) / v["lane_R2_area"]})
     add("P29", 128 / f_area, "128 weights / mean cell area of F0..F7 (um2), = million weights per mm2", "measured",
-        {"F0..F7 min": 128 / max(v[f"lane_{d}_area"] for d in F), "F0..F7 max": 128 / min(v[f"lane_{d}_area"] for d in F)})
+        {"F0..F7 min": 128 / max(v[f"lane_{d}_area"] for d in F), "F0..F7 max": 128 / min(v[f"lane_{d}_area"] for d in F),
+         "without input registers": 128 / statistics.mean(v[f"lane_{d}_area"] - v[f"lane_{d}_seq_area"] for d in F)})
     add("P30", points["D2"]["area_total"]["value"] / points["D3"]["area_total"]["value"],
         "D2 area total / D3 area total, SRAM at the shipped-product density", "estimated",
         {"SRAM at bit cells only": points["D2"]["area_lower_bound"]["value"] / points["D3"]["area_lower_bound"]["value"]})

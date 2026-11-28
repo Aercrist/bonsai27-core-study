@@ -53,7 +53,7 @@ the weights; D3: each column of fixed lanes takes its 128 inputs on a bundle tha
 | one broadcast tree over all tiles |  | 1,368 |  | mm | arithmetic |
 | average distance, KV cache |  | 0.286 | 0.286 | mm | arithmetic |
 | average distance, DeltaNet state |  | 0.495 | 0.495 | mm | arithmetic |
-| fixed lane pitch |  |  | 0.0236 | mm | arithmetic |
+| fixed lane pitch |  |  | 0.0185 | mm | arithmetic |
 
 **Energy per token** (at 8,192 tokens of context)
 
@@ -69,24 +69,24 @@ the weights; D3: each column of fixed lanes takes its 128 inputs on a bundle tha
 | memory: KV cache | 17.1 | 0.94 | 0.94 | mJ/token | arithmetic |
 | memory: DeltaNet state | 9.59 | 0.528 | 0.528 | mJ/token | arithmetic |
 | on-chip wires: weights to the lanes |  | 2.91 |  | mJ/token | arithmetic |
-| on-chip wires: activations to the lanes |  | 0.706 | 0.144 | mJ/token | arithmetic |
+| on-chip wires: activations to the lanes |  | 0.706 | 0.112 | mJ/token | arithmetic |
 | on-chip wires: KV cache and state to the MAC units |  | 0.072 | 0.072 | mJ/token | arithmetic |
-| fixed lanes leaking while idle |  |  | 80.3 (78.5 to 82.9) | mJ/token | arithmetic |
-| **total** | **211** | **18.6** | **84.5** | mJ/token | sum of the lines |
-| of which on the logic dies | 3.42 | 18.6 | 84.5 | mJ/token | D1: the HBM energy is spent in the stacks |
+| fixed lanes leaking while idle |  |  | 48.9 (47.7 to 50.6) | mJ/token | arithmetic |
+| **total** | **211** | **18.6** | **53.2** | mJ/token | sum of the lines |
+| of which on the logic dies | 3.42 | 18.6 | 53.2 | mJ/token | D1: the HBM energy is spent in the stacks |
 
 **Area** (on the logic dies; D1's weights are in HBM stacks beside it)
 
 | line | D1 | D2 | D3 | unit | evidence |
 |---|---:|---:|---:|---|---|
-| ternary lanes | 0.481 | 0.481 | 111,729 (110,611 to 116,015) | mm2 | arithmetic |
+| ternary lanes | 0.481 | 0.481 | 68,108 (67,224 to 70,761) | mm2 | arithmetic |
 | Hadamard, N = 1024 | 0.0415 | 0.0415 | 0.0415 | mm2 | estimated |
 | scale multipliers | 0.0273 | 0.0273 | 0.0273 | mm2 | arithmetic |
 | MAC units | 0.423 | 0.423 | 0.423 | mm2 | arithmetic |
 | SRAM: weights and full-precision tensors (D3: full-precision tensors only) |  | 5,993 | 110 | mm2 | arithmetic |
 | SRAM: token embedding table |  | 292 | 292 | mm2 | arithmetic |
 | SRAM: KV cache and DeltaNet state |  | 723 | 723 | mm2 | arithmetic |
-| **total** | **0.973** | **7,009** | **112,854** | mm2 | sum of the lines |
+| **total** | **0.973** | **7,009** | **69,234** | mm2 | sum of the lines |
 
 D3's lane lines give the mean of F0..F7 and, in brackets, the lowest and highest of the eight lanes.
 Each line's formula and sources are in `results/budget.json`.
@@ -102,8 +102,8 @@ N = 256: 75.5) and 950 ps.
 
 | | D1 | D2 | D3 |
 |---|---:|---:|---:|
-| estimated share of the energy total | 0.003% | 0.032% | 0.007% |
-| estimated share of the area total | 4.26% | 0.0006% | 0.000037% |
+| estimated share of the energy total | 0.003% | 0.032% | 0.011% |
+| estimated share of the area total | 4.26% | 0.0006% | 0.000060% |
 
 ## 4. Inputs
 
@@ -194,19 +194,27 @@ an **unsourced assumption**, used only as a flag.
 
 | | D1 | D2 | D3 |
 |---|---:|---:|---:|
-| counted area on the logic dies (mm2) | 0.973 | 7,009 | 112,854 |
-| dies, SRAM at the shipped-product density (headline) | **1** | **9** | **132** |
-| dies, SRAM at bit cells only (lower bound) | 1 | 2 | 131 |
-| power on the logic dies (W) | 3.42 | 18.6 | 84.5 |
-| power density (W/mm2) | 3.51 | 0.00265 | 0.000749 |
+| counted area on the logic dies (mm2) | 0.973 | 7,009 | 69,234 |
+| dies, SRAM at the shipped-product density (headline) | **1** | **9** | **81** |
+| dies, SRAM at bit cells only (lower bound) | 1 | 2 | 80 |
+| power on the logic dies (W) | 3.42 | 18.6 | 53.2 |
+| power density (W/mm2) | 3.51 | 0.00265 | 0.000768 |
 | power in the HBM stacks (W) | 208 (34.6 per stack) | | |
 | verdict | **flagged** | **plausible** | **negative** |
 
 - **D1, flagged.** The counted cells are 0.97 mm2 at 3.5 W/mm2, above the 1 W/mm2 assumption; spread over 3 mm2 or more they are not. The die of a chip with 6 HBM stacks is set by the HBM interfaces and I/O, which are not counted. Plausible to package as one logic die and 6 stacks, if the logic is spread out.
 - **D2, plausible.** 9 reticle fields of SRAM and lanes (7,009 mm2, 0.15 of the silicon of the largest chip shipped, Cerebras WSE-3) at 0.003 W/mm2: a multi-die or wafer-scale part. The links between the dies are not counted.
-- **D3, negative result.** 132 reticle-sized dies of fixed logic for one model (112,854 mm2, 2.4 times the silicon of Cerebras WSE-3, the largest chip shipped); power density is low (0.0007 W/mm2), and the idle leakage of the hard-wired lanes is 80 W whatever the rate. Each measured fixed lane registers its own 128 inputs
-  and its sums; with those registers removed the lanes still need 81
-  dies. The leakage is from a predictive kit at its typical corner and 25 C.
+- **D3, negative result.** 81 reticle-sized dies of fixed logic for one model (69,234 mm2, 1.5 times the silicon of Cerebras WSE-3, the largest chip shipped); power density is low (0.0008 W/mm2), and the idle leakage of the hard-wired lanes is 49 W whatever the rate. The headline lane is the measured fixed lane with its
+  registers removed: cell area minus sequential area. Each measured lane registers its own inputs and
+  its sums, and an array of 200 million would not; its inputs would come from registers shared across
+  the lanes, which the broadcast line covers. No sum registers are added, since a lane computes once
+  per token and nothing in the data needs them; they would add 3,266 mm2
+  (85 dies). The lanes **as measured**, registers and all, need
+  **132 dies** and leak 80 W. The energy per weight
+  is kept as measured, registers included, because the power report charges an input net's switching to
+  the register that drives it. Leakage is the measured idle leakage of a lane times its area share
+  without registers, from a predictive kit at its typical corner and 25 C. Power gating is not
+  designed, and we give no gated figure.
 
 ## 8. Not included
 
@@ -241,8 +249,8 @@ changed by this step either.
 | P24 | DeltaNet state arithmetic as a share of arithmetic energy per token, one request at 8K context | 0.08 (0.03 to 0.2) share | 0.0403 (with fixed lanes (D3): 0.0579) | **inside** | state / arithmetic energy, lanes R1, 8,192 tokens (estimated) |
 | P25 | Hadamard transforms as a share of arithmetic energy per token, one request at 8K context | 0.01 (0.003 to 0.05) share | 0.00174 (with fixed lanes (D3): 0.0025) | **below** | Hadamard / arithmetic energy, lanes R1, 8,192 tokens; N = 1024 estimated (estimated) |
 | P28 | Area of a lane hard-wired to one real group of 128 weights, relative to a reloadable lane (both placed and routed on ASAP7, one group per clock) | 0.5 (0.3 to 0.8) ratio | 0.462 (against R1: 0.37; F min / R2: 0.457; F max / R2: 0.48) | **inside** | mean cell area of F0..F7 / cell area of R2 (measured) |
-| P29 | Fixed-weight store as logic on ASAP7: weights per mm2 of placed and routed cells | 35 (15 to 70) million weights per mm2 | 0.229 (F0..F7 min: 0.221; F0..F7 max: 0.231) | **below** | 128 weights / mean cell area of F0..F7 (um2), = million weights per mm2 (measured) |
-| P30 | Silicon area of D2 relative to D3 (cost of reloadable weights) | 3 (1.5 to 6) ratio | 0.0621 (SRAM at bit cells only: 0.01) | **below** | D2 area total / D3 area total, SRAM at the shipped-product density (estimated) |
+| P29 | Fixed-weight store as logic on ASAP7: weights per mm2 of placed and routed cells | 35 (15 to 70) million weights per mm2 | 0.229 (F0..F7 min: 0.221; F0..F7 max: 0.231; without input registers: 0.376) | **below** | 128 weights / mean cell area of F0..F7 (um2), = million weights per mm2 (measured) |
+| P30 | Silicon area of D2 relative to D3 (cost of reloadable weights) | 3 (1.5 to 6) ratio | 0.101 (SRAM at bit cells only: 0.0164) | **below** | D2 area total / D3 area total, SRAM at the shipped-product density (estimated) |
 | P31 | Dies in D2 (all 26.9B weights reloadable on the die) | 6 (3 to 10) dies | 9 (SRAM at bit cells only (lower bound): 2) | **inside** | ceil(D2 area total / one exposure field), SRAM at the shipped-product density (estimated) |
 | P32 | Energy of the reloadable ternary lane per weight, placed and routed on ASAP7, activity from real activations | 20 (8 to 60) fJ per weight | 55.2 (R1: 65.7) | **inside** | R2 energy per weight, real activations (measured) |
 | P33 | Energy of the fixed ternary lane per weight, same conditions | 10 (4 to 30) fJ per weight | 25.2 (F0..F7 min: 24; F0..F7 max: 26) | **inside** | mean of F0..F7 energy per weight, real activations (measured) |
