@@ -34,7 +34,7 @@ What was laid out and measured:
 - **A budget per token** for three ways to hold the weights, by arithmetic on those blocks and on
   cited constants: weights in HBM, in on-die SRAM, and fixed as logic. At 1,000 tok/s
   and 8,192 tokens of context it comes to 211,
-  14.9 and 84.3 mJ per token.
+  18.6 and 84.5 mJ per token.
   Weights fixed as logic need 132 reticle-sized dies: a negative result.
 
 What was not:

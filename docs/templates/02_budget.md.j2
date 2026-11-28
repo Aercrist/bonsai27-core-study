@@ -36,6 +36,16 @@ table gives the lanes and units that this rate needs. {{ FR.memory_placement }}.
 | {{ r.label }} | {% for pid in ["D1", "D2", "D3"] %}{{ bval(r.vals[pid]) if pid in r.vals else "" }} | {% endfor %}{{ r.unit }} | {{ r.ev | join(", ") }} |
 {% endfor %}
 
+**Geometry** of the on-chip wires (D2 tiled: each lane sits at the centre of the SRAM tile that holds its share of
+the weights; D3: each column of fixed lanes takes its 128 inputs on a bundle that runs its length). Wire energy is
+{{ sig(I.wire_pj_bit_mm.value * 1000, 3) }} fJ per bit per mm ({{ I.wire_pj_bit_mm.source | join(", ") }}).
+
+| line | D1 | D2 | D3 | unit | evidence |
+|---|---:|---:|---:|---|---|
+{% for r in budget_rows(BU, "geometry") %}
+| {{ r.label }} | {% for pid in ["D1", "D2", "D3"] %}{{ bval(r.vals[pid]) if pid in r.vals else "" }} | {% endfor %}{{ r.unit }} | {{ r.ev | join(", ") }} |
+{% endfor %}
+
 **Energy per token** (at {{ n(FR.context_tokens) }} tokens of context)
 
 | line | D1 | D2 | D3 | unit | evidence |

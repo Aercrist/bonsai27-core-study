@@ -40,6 +40,21 @@ Logic area is cell area without fill and tap cells, at the utilization each layo
 | Hadamard units, N = 1024 | 1 | 1 | 1 | units | estimated |
 | share of clocks a fixed lane is busy |  |  | 0.0000008 | share | arithmetic |
 
+**Geometry** of the on-chip wires (D2 tiled: each lane sits at the centre of the SRAM tile that holds its share of
+the weights; D3: each column of fixed lanes takes its 128 inputs on a bundle that runs its length). Wire energy is
+29.7 fJ per bit per mm (dally-cacm2022, dally-vlsi2018).
+
+| line | D1 | D2 | D3 | unit | evidence |
+|---|---:|---:|---:|---|---|
+| SRAM tile per lane |  | 17,608,900 |  | B | arithmetic |
+| tile area |  | 18.5 |  | mm2 | arithmetic |
+| tile side |  | 4.3 |  | mm | arithmetic |
+| average distance, weights |  | 2.15 |  | mm | arithmetic |
+| one broadcast tree over all tiles |  | 1,368 |  | mm | arithmetic |
+| average distance, KV cache |  | 0.286 | 0.286 | mm | arithmetic |
+| average distance, DeltaNet state |  | 0.495 | 0.495 | mm | arithmetic |
+| fixed lane pitch |  |  | 0.0236 | mm | arithmetic |
+
 **Energy per token** (at 8,192 tokens of context)
 
 | line | D1 | D2 | D3 | unit | evidence |
@@ -53,9 +68,12 @@ Logic area is cell area without fill and tap cells, at the utilization each layo
 | memory: embedding row | 0.0000356 | 0.00000196 | 0.00000196 | mJ/token | arithmetic |
 | memory: KV cache | 17.1 | 0.94 | 0.94 | mJ/token | arithmetic |
 | memory: DeltaNet state | 9.59 | 0.528 | 0.528 | mJ/token | arithmetic |
+| on-chip wires: weights to the lanes |  | 2.91 |  | mJ/token | arithmetic |
+| on-chip wires: activations to the lanes |  | 0.706 | 0.144 | mJ/token | arithmetic |
+| on-chip wires: KV cache and state to the MAC units |  | 0.072 | 0.072 | mJ/token | arithmetic |
 | fixed lanes leaking while idle |  |  | 80.3 (78.5 to 82.9) | mJ/token | arithmetic |
-| **total** | **211** | **14.9** | **84.3** | mJ/token | sum of the lines |
-| of which on the logic dies | 3.42 | 14.9 | 84.3 | mJ/token | D1: the HBM energy is spent in the stacks |
+| **total** | **211** | **18.6** | **84.5** | mJ/token | sum of the lines |
+| of which on the logic dies | 3.42 | 18.6 | 84.5 | mJ/token | D1: the HBM energy is spent in the stacks |
 
 **Area** (on the logic dies; D1's weights are in HBM stacks beside it)
 
@@ -84,7 +102,7 @@ N = 256: 75.5) and 950 ps.
 
 | | D1 | D2 | D3 |
 |---|---:|---:|---:|
-| estimated share of the energy total | 0.003% | 0.040% | 0.007% |
+| estimated share of the energy total | 0.003% | 0.032% | 0.007% |
 | estimated share of the area total | 4.26% | 0.0006% | 0.000037% |
 
 ## 4. Inputs
@@ -161,6 +179,7 @@ any total above.
 | D1 with HBM at 6.24 pJ/bit instead of 3.97 | D1 energy total | 211 | 330 | mJ/token | `ayna-hbm-2026` |
 | D1 with HBM at 6.73 pJ/bit instead of 3.97 | D1 energy total | 211 | 356 | mJ/token | `ayna-hbm-2026` |
 | D2 with SRAM at the macro density 38.1 Mbit/mm2 (no logic) instead of the shipped-product density | D2 area total | 7,009 | 1,402 | mm2 | `tsmc-n2-sram-isscc2025` |
+| D2 with all lanes in one place: weights travel a third of the side of the square that holds them (25.8 mm), not half a tile side | D2 weight distribution | 2.91 | 35 | mJ/token | `dally-cacm2022` |
 
 D2 needs 9 dies either way. The 8 KB array of the first version is gone: it implied a small bank next to each lane, which is not the layout here.
 
@@ -178,13 +197,13 @@ an **unsourced assumption**, used only as a flag.
 | counted area on the logic dies (mm2) | 0.973 | 7,009 | 112,854 |
 | dies, SRAM at the shipped-product density (headline) | **1** | **9** | **132** |
 | dies, SRAM at bit cells only (lower bound) | 1 | 2 | 131 |
-| power on the logic dies (W) | 3.42 | 14.9 | 84.3 |
-| power density (W/mm2) | 3.51 | 0.00212 | 0.000747 |
+| power on the logic dies (W) | 3.42 | 18.6 | 84.5 |
+| power density (W/mm2) | 3.51 | 0.00265 | 0.000749 |
 | power in the HBM stacks (W) | 208 (34.6 per stack) | | |
 | verdict | **flagged** | **plausible** | **negative** |
 
 - **D1, flagged.** The counted cells are 0.97 mm2 at 3.5 W/mm2, above the 1 W/mm2 assumption; spread over 3 mm2 or more they are not. The die of a chip with 6 HBM stacks is set by the HBM interfaces and I/O, which are not counted. Plausible to package as one logic die and 6 stacks, if the logic is spread out.
-- **D2, plausible.** 9 reticle fields of SRAM and lanes (7,009 mm2, 0.15 of the silicon of the largest chip shipped, Cerebras WSE-3) at 0.002 W/mm2: a multi-die or wafer-scale part. The links between the dies are not counted.
+- **D2, plausible.** 9 reticle fields of SRAM and lanes (7,009 mm2, 0.15 of the silicon of the largest chip shipped, Cerebras WSE-3) at 0.003 W/mm2: a multi-die or wafer-scale part. The links between the dies are not counted.
 - **D3, negative result.** 132 reticle-sized dies of fixed logic for one model (112,854 mm2, 2.4 times the silicon of Cerebras WSE-3, the largest chip shipped); power density is low (0.0007 W/mm2), and the idle leakage of the hard-wired lanes is 80 W whatever the rate. Each measured fixed lane registers its own 128 inputs
   and its sums; with those registers removed the lanes still need 81
   dies. The leakage is from a predictive kit at its typical corner and 25 C.
@@ -195,7 +214,9 @@ an **unsourced assumption**, used only as a flag.
 - whole-model numerics: no check that 16-bit integer MACs and the integer Hadamard unit keep the model's output.
 - the vision tower: text only.
 - prefill: decode only, batch 1.
-- interconnect between dies: not designed; D2 and D3 need it.
+- interconnect between dies: not designed; D2 and D3 need it, and the distribution and broadcast lines count no die crossings.
+- gathering the output vectors from the lanes: the reduction across a row is not laid out, so the width and place of the outputs are not fixed.
+- wires from the HBM interface to the lanes in D1: the logic die is sized by its HBM interfaces, which are not laid out, so the distance is unknown.
 - control: no sequencer, address generation or scheduling logic was laid out.
 - clock tree beyond the lane layouts: only the clock buffers inside each measured block are counted.
 - I/O: no HBM interface, pads or chip-to-chip links; the HBM energy per bit is the memory's own.

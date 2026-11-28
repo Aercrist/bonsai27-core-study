@@ -126,6 +126,9 @@ def inputs() -> dict:
     add("wse3_area", "silicon area of the largest chip shipped (Cerebras WSE-3)", sd["die_area_mm2"], "mm2", "cited", [sd["src"]])
     add("sram_pj_64", "SRAM read energy, 7 nm, 1 MB array", cfg["sram_read_pj_per_64bit"]["value"], "pJ/64 bit", "cited",
         [cfg["sram_read_pj_per_64bit"]["src"]], note=cfg["sram_read_pj_per_64bit"]["note"])
+    wi = cfg["on_chip_wire"]
+    add("wire_pj_bit_mm", "on-chip wire energy per bit per mm", wi["value_pj_per_64bit_per_mm"] / 64, "pJ/bit/mm", "cited",
+        [wi["src"], wi["basis_src"]], f"{wi['value_pj_per_64bit_per_mm']} pJ per 64 bits per mm / 64", note=wi["note"])
     rw, rh = cfg["reticle_mm"]["value"]
     add("reticle", "largest die: one exposure field", rw * rh, "mm2", "cited", [cfg["reticle_mm"]["src"]],
         f"{rw:g} mm x {rh:g} mm", note=cfg["reticle_mm"]["note"])
@@ -139,6 +142,9 @@ def inputs() -> dict:
         "ops", "arithmetic", [f"{W}.hadamard.addsub_shared"])
     add("w_had_blocks", "Hadamard transforms per token (shared)", pt["hadamard"]["blocks_shared"], "transforms", "arithmetic",
         [f"{W}.hadamard.blocks_shared"])
+    add("w_act_values", "activation values a token feeds to the ternary matrices (one per input of each distinct input vector)",
+        pt["hadamard"]["blocks_shared"] * pt["hadamard"]["block"], "values", "arithmetic",
+        [f"{W}.hadamard.blocks_shared", f"{W}.hadamard.block"], "shared transforms x 1024: tensors that share an input share its vector")
     add("w_att", f"attention multiply-accumulates per token at {int(ctx):,} tokens of context", pt["attention"]["macs_at"][ctx],
         "ops", "arithmetic", [f"{W}.attention.macs_at.{ctx}"])
     add("w_att_per_ctx", "attention multiply-accumulates per token of context", pt["attention"]["macs_per_context_token"], "ops",
@@ -197,10 +203,12 @@ def build() -> dict:
     def ceil(x):
         return int(math.ceil(x - 1e-9))
 
+    wire = v["wire_pj_bit_mm"]
+
     points = {}
     for pid in ("D1", "D2", "D3"):
         fixed = pid == "D3"
-        time, energy, area = [], [], []
+        time, energy, area, geometry = [], [], [], []
         # ------------------------------------------------------------------ time
         if fixed:
             period = max(F_p)
@@ -246,6 +254,7 @@ def build() -> dict:
                          src("w_state", "mac_period"), "ceil(multiplies x tok/s x period)"))
         time.append(line("n_had", "Hadamard units, N = 1024", n_had, "units", "estimated",
                          src("w_had_blocks", "fwht1024_period"), f"ceil(transforms x tok/s x 11 clocks x period) = ceil({had_busy:.4f})"))
+        a_lane_used = statistics.mean(F_a) if fixed else v["lane_R1_area"]
         # ------------------------------------------------------------------ energy (mJ per token)
         if fixed:
             e_mean = statistics.mean(F_e)
@@ -286,6 +295,49 @@ def build() -> dict:
                            "mJ/token", "arithmetic", src("w_kv_tok", mk), f"{kv_traffic:,.0f} B x 8 x {pj:.4g} pJ/bit; a write costs a read"))
         energy.append(line("mem_state", f"DeltaNet state read and written, {where}", v["w_state_rw"] * 8 * pj * 1e-9, "mJ/token",
                            "arithmetic", src("w_state_rw", mk), f"{v['w_state_rw']:,} B x 8 x {pj:.4g} pJ/bit; a write costs a read"))
+        # ------------------------------------------------------------------ moving bits on chip (mJ per token)
+        if pid != "D1":
+            g = geometry
+            if not fixed:
+                tile_b = v["w_wbytes"] / lanes
+                tile_a = tile_b / sram_b_per_mm2
+                side = math.sqrt(tile_a)
+                g.append(line("tile_bytes", "SRAM tile per lane: its share of the ternary weights", tile_b, "B", "arithmetic",
+                              src("w_wbytes", "w_ops", "lane_R1_period"), f"weight bytes / {lanes} lanes"))
+                g.append(line("tile_area", "area of one tile", tile_a, "mm2", "arithmetic", src("w_wbytes", "sram_shipped"),
+                              "tile bytes / shipped-product density"))
+                g.append(line("tile_side", "side of one tile (square)", side, "mm", "arithmetic", src("w_wbytes", "sram_shipped"), "sqrt(tile area)"))
+                g.append(line("weight_distance", "average distance a weight bit travels to its lane", side / 2, "mm", "arithmetic",
+                              src("w_wbytes", "sram_shipped"), "half the side of one tile, the lane at its centre"))
+                g.append(line("bcast_len", "wire length of one broadcast tree over all tiles", lanes * side, "mm", "arithmetic",
+                              src("w_wbytes", "sram_shipped"), f"{lanes} tiles x one tile side"))
+                energy.append(line("dist_weights", "weights and full-precision tensors moved from the banks of a tile to its lane",
+                                   v["w_streamed"] * 8 * wire * side / 2 * 1e-9, "mJ/token", "arithmetic",
+                                   src("w_streamed", "wire_pj_bit_mm", "sram_shipped"),
+                                   f"{v['w_streamed']:,} B x 8 x {wire * 1e3:.1f} fJ/bit/mm x {side / 2:.2f} mm"))
+                energy.append(line("dist_act", "activation vectors broadcast to every lane (int8)",
+                                   v["w_act_values"] * 8 * wire * lanes * side * 1e-9, "mJ/token", "arithmetic",
+                                   src("w_act_values", "wire_pj_bit_mm", "sram_shipped"),
+                                   f"{v['w_act_values']:,} values x 8 bit x {wire * 1e3:.1f} fJ/bit/mm x {lanes * side:,.0f} mm of tree"))
+            else:
+                pitch = math.sqrt(a_lane_used) * 1e-3
+                g.append(line("lane_pitch", "pitch of one fixed lane (square)", pitch, "mm", "arithmetic",
+                              src(*[f"lane_{d}_area" for d in F_LANES]), f"sqrt({a_lane_used:.1f} um2)"))
+                energy.append(line("dist_act", "activations run past the fixed lanes (int8): each column of lanes takes its 128 inputs",
+                                   v["w_ops"] * 8 * wire * pitch * 1e-9, "mJ/token", "arithmetic",
+                                   src("w_ops", "wire_pj_bit_mm", *[f"lane_{d}_area" for d in F_LANES]),
+                                   f"weight terms x 8 bit x {wire * 1e3:.1f} fJ/bit/mm x {pitch * 1e3:.1f} um: a bundle of 128 x 8 wires runs "
+                                   "the length of a column of lanes, one lane pitch per lane"))
+            kv_side = math.sqrt(kv_bytes / n_mac_att / sram_b_per_mm2)
+            st_side = math.sqrt(state_bytes / n_mac_state / sram_b_per_mm2)
+            g.append(line("dist_kv", "average distance a KV bit travels: half the side of the KV tile of one attention MAC unit", kv_side / 2,
+                          "mm", "arithmetic", src("w_kv_tok", "w_att", "mac_period", "sram_shipped"), f"KV bytes / {n_mac_att} units, square, half side"))
+            g.append(line("dist_state", "average distance a state bit travels: half the side of the state tile of one state MAC unit", st_side / 2,
+                          "mm", "arithmetic", src("w_state_bytes", "w_state", "mac_period", "sram_shipped"), f"state bytes / {n_mac_state} units, square, half side"))
+            energy.append(line("dist_kv_state", "KV cache and DeltaNet state moved between their tiles and their MAC units",
+                               (kv_traffic * kv_side / 2 + v["w_state_rw"] * st_side / 2) * 8 * wire * 1e-9, "mJ/token", "arithmetic",
+                               src("w_kv_tok", "w_state_rw", "wire_pj_bit_mm", "sram_shipped"),
+                               f"({kv_traffic:,.0f} B x {kv_side / 2:.3f} mm + {v['w_state_rw']:,} B x {st_side / 2:.3f} mm) x 8 x {wire * 1e3:.1f} fJ/bit/mm"))
         # ------------------------------------------------------------------ area (mm2, on the logic dies)
         if fixed:
             a_mean = statistics.mean(F_a)
@@ -319,7 +371,7 @@ def build() -> dict:
         est_e = sum(x["value"] for x in energy if x["evidence"] == "estimated")
         est_a = sum(x["value"] for x in area if x["evidence"] == "estimated")
         on_die_e = e_total - (sum(x["value"] for x in energy if x["key"].startswith("mem_")) if pid == "D1" else 0)
-        points[pid] = {"time": time, "energy": energy, "area": area,
+        points[pid] = {"time": time, "geometry": geometry, "energy": energy, "area": area,
                        "energy_total": {"value": e_total, "unit": "mJ/token", "evidence": "estimated" if est_e else "arithmetic"},
                        "area_total": {"value": a_total, "unit": "mm2", "evidence": "estimated" if est_a else "arithmetic"},
                        "area_lower_bound": {"value": a_lower, "unit": "mm2", "evidence": "estimated" if est_a else "arithmetic",
@@ -429,6 +481,16 @@ def what_ifs(points, I, cfg, T, sram_b_per_mm2) -> list:
                 "source": sb["what_if"]["src"], "note": sb["what_if"]["note"], "line": "D2 area total",
                 "base": p["area_total"]["value"], "what_if": alt, "unit": "mm2",
                 "dies_base": int(math.ceil(p["area_total"]["value"] / v["reticle"])), "dies_what_if": int(math.ceil(alt / v["reticle"]))})
+    # 4. D2 with the lanes in one place instead of tiled
+    p = points["D2"]
+    wl_b = v["w_streamed"]
+    side = math.sqrt(wl_b / sram_b_per_mm2)
+    tiled = next(x["value"] for x in p["energy"] if x["key"] == "dist_weights")
+    central = wl_b * 8 * v["wire_pj_bit_mm"] * side / 3 * 1e-9
+    out.append({"what": f"D2 with all lanes in one place: weights travel a third of the side of the square that holds them ({side / 3:.1f} mm), not half a tile side",
+                "source": "dally-cacm2022", "note": "die crossings not counted; shows why D2 has to be tiled", "line": "D2 weight distribution",
+                "base": tiled, "what_if": central, "unit": "mJ/token",
+                "total_base": p["energy_total"]["value"], "total_what_if": p["energy_total"]["value"] - tiled + central})
     return out
 
 
@@ -437,7 +499,9 @@ NOT_INCLUDED = [
     {"what": "whole-model numerics", "why": "no check that 16-bit integer MACs and the integer Hadamard unit keep the model's output"},
     {"what": "the vision tower", "why": "text only"},
     {"what": "prefill", "why": "decode only, batch 1"},
-    {"what": "interconnect between dies", "why": "not designed; D2 and D3 need it"},
+    {"what": "interconnect between dies", "why": "not designed; D2 and D3 need it, and the distribution and broadcast lines count no die crossings"},
+    {"what": "gathering the output vectors from the lanes", "why": "the reduction across a row is not laid out, so the width and place of the outputs are not fixed"},
+    {"what": "wires from the HBM interface to the lanes in D1", "why": "the logic die is sized by its HBM interfaces, which are not laid out, so the distance is unknown"},
     {"what": "control", "why": "no sequencer, address generation or scheduling logic was laid out"},
     {"what": "clock tree beyond the lane layouts", "why": "only the clock buffers inside each measured block are counted"},
     {"what": "I/O", "why": "no HBM interface, pads or chip-to-chip links; the HBM energy per bit is the memory's own"},

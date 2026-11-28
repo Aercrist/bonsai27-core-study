@@ -113,7 +113,11 @@ BUDGET_LABEL = {
     "attention": "attention MACs", "state": "DeltaNet state multiplies", "mem_weights": "memory: weights and full-precision tensors (D3: full-precision tensors only)",
     "mem_embed": "memory: embedding row", "sram_embed": "SRAM: token embedding table",
     "mem_kv": "memory: KV cache", "mem_state": "memory: DeltaNet state", "sram_weights": "SRAM: weights and full-precision tensors (D3: full-precision tensors only)",
-    "sram_kv_state": "SRAM: KV cache and DeltaNet state", "mult": "scale multipliers", "mac": "MAC units",
+    "sram_kv_state": "SRAM: KV cache and DeltaNet state", "dist_weights": "on-chip wires: weights to the lanes", "dist_act": "on-chip wires: activations to the lanes",
+    "dist_kv_state": "on-chip wires: KV cache and state to the MAC units",
+    "tile_bytes": "SRAM tile per lane", "tile_area": "tile area", "tile_side": "tile side", "weight_distance": "average distance, weights",
+    "bcast_len": "one broadcast tree over all tiles", "lane_pitch": "fixed lane pitch",
+    "dist_kv": "average distance, KV cache", "dist_state": "average distance, DeltaNet state", "mult": "scale multipliers", "mac": "MAC units",
 }
 
 

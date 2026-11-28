@@ -840,6 +840,19 @@
    "formula": "",
    "note": "7 nm, 1 MB SRAM, pJ per 64-bit access (Table 2); the paper says a 7 nm 1 MB array would use several banks. A lane's tile in D2 (about 17.6 MB) is built from about 18 such arrays"
   },
+  "wire_pj_bit_mm": {
+   "key": "wire_pj_bit_mm",
+   "name": "on-chip wire energy per bit per mm",
+   "value": 0.0296875,
+   "unit": "pJ/bit/mm",
+   "evidence": "cited",
+   "source": [
+    "dally-cacm2022",
+    "dally-vlsi2018"
+   ],
+   "formula": "1.9 pJ per 64 bits per mm / 64",
+   "note": "1.9 pJ to move 64 bits 1 mm; no node stated. Taken as node-independent on the argument of dally-vlsi2018 (20 to 40 fJ/bit-mm, capacitance per mm does not scale)"
+  },
   "reticle": {
    "key": "reticle",
    "name": "largest die: one exposure field",
@@ -895,6 +908,18 @@
     "results/workload.json:per_token.hadamard.blocks_shared"
    ],
    "formula": ""
+  },
+  "w_act_values": {
+   "key": "w_act_values",
+   "name": "activation values a token feeds to the ternary matrices (one per input of each distinct input vector)",
+   "value": 2172928,
+   "unit": "values",
+   "evidence": "arithmetic",
+   "source": [
+    "results/workload.json:per_token.hadamard.blocks_shared",
+    "results/workload.json:per_token.hadamard.block"
+   ],
+   "formula": "shared transforms x 1024: tensors that share an input share its vector"
   },
   "w_att": {
    "key": "w_att",
@@ -1149,6 +1174,7 @@
      "formula": "ceil(transforms x tok/s x 11 clocks x period) = ceil(0.0222)"
     }
    ],
+   "geometry": [],
    "energy": [
     {
      "key": "lanes",
@@ -1417,6 +1443,97 @@
      "formula": "ceil(transforms x tok/s x 11 clocks x period) = ceil(0.0222)"
     }
    ],
+   "geometry": [
+    {
+     "key": "tile_bytes",
+     "name": "SRAM tile per lane: its share of the ternary weights",
+     "value": 17608900.0,
+     "unit": "B",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.weight_bytes",
+      "results/workload.json:per_token.weight_ops_upper_bound",
+      "results/lane.json:designs.R1.clock_period_ps"
+     ],
+     "formula": "weight bytes / 318 lanes"
+    },
+    {
+     "key": "tile_area",
+     "name": "area of one tile",
+     "value": 18.4994,
+     "unit": "mm2",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.weight_bytes",
+      "cerebras-wse3-hc2024"
+     ],
+     "formula": "tile bytes / shipped-product density"
+    },
+    {
+     "key": "tile_side",
+     "name": "side of one tile (square)",
+     "value": 4.30109,
+     "unit": "mm",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.weight_bytes",
+      "cerebras-wse3-hc2024"
+     ],
+     "formula": "sqrt(tile area)"
+    },
+    {
+     "key": "weight_distance",
+     "name": "average distance a weight bit travels to its lane",
+     "value": 2.15055,
+     "unit": "mm",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.weight_bytes",
+      "cerebras-wse3-hc2024"
+     ],
+     "formula": "half the side of one tile, the lane at its centre"
+    },
+    {
+     "key": "bcast_len",
+     "name": "wire length of one broadcast tree over all tiles",
+     "value": 1367.75,
+     "unit": "mm",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.weight_bytes",
+      "cerebras-wse3-hc2024"
+     ],
+     "formula": "318 tiles x one tile side"
+    },
+    {
+     "key": "dist_kv",
+     "name": "average distance a KV bit travels: half the side of the KV tile of one attention MAC unit",
+     "value": 0.285988,
+     "unit": "mm",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:kv.bytes_per_token.f16",
+      "results/workload.json:per_token.attention.macs_at.8192",
+      "results/mult.json:designs.mac_s16x16.clock_period_ps",
+      "cerebras-wse3-hc2024"
+     ],
+     "formula": "KV bytes / 1724 units, square, half side"
+    },
+    {
+     "key": "dist_state",
+     "name": "average distance a state bit travels: half the side of the state tile of one state MAC unit",
+     "value": 0.494773,
+     "unit": "mm",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.state.bytes_f32",
+      "results/workload.json:per_token.state.multiplies_per_token",
+      "results/mult.json:designs.mac_s16x16.clock_period_ps",
+      "cerebras-wse3-hc2024"
+     ],
+     "formula": "state bytes / 162 units, square, half side"
+    }
+   ],
    "energy": [
     {
      "key": "lanes",
@@ -1526,6 +1643,50 @@
       "tpuv4i-isca2021"
      ],
      "formula": "301,989,888 B x 8 x 0.2188 pJ/bit; a write costs a read"
+    },
+    {
+     "key": "dist_weights",
+     "name": "weights and full-precision tensors moved from the banks of a tile to its lane",
+     "value": 2.91365,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.streamed_bytes",
+      "dally-cacm2022",
+      "dally-vlsi2018",
+      "cerebras-wse3-hc2024"
+     ],
+     "formula": "5,704,595,456 B x 8 x 29.7 fJ/bit/mm x 2.15 mm"
+    },
+    {
+     "key": "dist_act",
+     "name": "activation vectors broadcast to every lane (int8)",
+     "value": 0.705854,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.hadamard.blocks_shared",
+      "results/workload.json:per_token.hadamard.block",
+      "dally-cacm2022",
+      "dally-vlsi2018",
+      "cerebras-wse3-hc2024"
+     ],
+     "formula": "2,172,928 values x 8 bit x 29.7 fJ/bit/mm x 1,368 mm of tree"
+    },
+    {
+     "key": "dist_kv_state",
+     "name": "KV cache and DeltaNet state moved between their tiles and their MAC units",
+     "value": 0.0719563,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:kv.bytes_per_token.f16",
+      "results/workload.json:per_token.state.read_write_bytes_f32",
+      "dally-cacm2022",
+      "dally-vlsi2018",
+      "cerebras-wse3-hc2024"
+     ],
+     "formula": "(536,936,448 B x 0.286 mm + 301,989,888 B x 0.495 mm) x 8 x 29.7 fJ/bit/mm"
     }
    ],
    "area": [
@@ -1625,7 +1786,7 @@
     }
    ],
    "energy_total": {
-    "value": 14.8683,
+    "value": 18.5598,
     "unit": "mJ/token",
     "evidence": "estimated"
    },
@@ -1641,12 +1802,12 @@
     "note": "the same lines with SRAM at the bit-cell area (no periphery, no logic)"
    },
    "estimated_share": {
-    "energy": 0.000400832,
+    "energy": 0.000321108,
     "area": 5.91732e-06
    },
    "power_w": {
-    "total": 14.8683,
-    "on_logic_dies": 14.8683
+    "total": 18.5598,
+    "on_logic_dies": 18.5598
    },
    "name": "weights in on-die SRAM",
    "lane_choice": "R1, for the same reason: SRAM holding PTQ1_0 bytes needs 1.75 bits per weight against 2.125 for two-bit codes, and SRAM is almost all of the area."
@@ -1749,6 +1910,54 @@
       "results/fwht.json:designs.fwht_n256"
      ],
      "formula": "ceil(transforms x tok/s x 11 clocks x period) = ceil(0.0222)"
+    }
+   ],
+   "geometry": [
+    {
+     "key": "lane_pitch",
+     "name": "pitch of one fixed lane (square)",
+     "value": 0.0236364,
+     "unit": "mm",
+     "evidence": "arithmetic",
+     "source": [
+      "results/lane.json:designs.F0.cell_area_um2",
+      "results/lane.json:designs.F1.cell_area_um2",
+      "results/lane.json:designs.F2.cell_area_um2",
+      "results/lane.json:designs.F3.cell_area_um2",
+      "results/lane.json:designs.F4.cell_area_um2",
+      "results/lane.json:designs.F5.cell_area_um2",
+      "results/lane.json:designs.F6.cell_area_um2",
+      "results/lane.json:designs.F7.cell_area_um2"
+     ],
+     "formula": "sqrt(558.7 um2)"
+    },
+    {
+     "key": "dist_kv",
+     "name": "average distance a KV bit travels: half the side of the KV tile of one attention MAC unit",
+     "value": 0.285988,
+     "unit": "mm",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:kv.bytes_per_token.f16",
+      "results/workload.json:per_token.attention.macs_at.8192",
+      "results/mult.json:designs.mac_s16x16.clock_period_ps",
+      "cerebras-wse3-hc2024"
+     ],
+     "formula": "KV bytes / 1724 units, square, half side"
+    },
+    {
+     "key": "dist_state",
+     "name": "average distance a state bit travels: half the side of the state tile of one state MAC unit",
+     "value": 0.494773,
+     "unit": "mm",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.state.bytes_f32",
+      "results/workload.json:per_token.state.multiplies_per_token",
+      "results/mult.json:designs.mac_s16x16.clock_period_ps",
+      "cerebras-wse3-hc2024"
+     ],
+     "formula": "state bytes / 162 units, square, half side"
     }
    ],
    "energy": [
@@ -1899,6 +2108,42 @@
       "tpuv4i-isca2021"
      ],
      "formula": "301,989,888 B x 8 x 0.2188 pJ/bit; a write costs a read"
+    },
+    {
+     "key": "dist_act",
+     "name": "activations run past the fixed lanes (int8): each column of lanes takes its 128 inputs",
+     "value": 0.1437,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:per_token.weight_ops_upper_bound",
+      "dally-cacm2022",
+      "dally-vlsi2018",
+      "results/lane.json:designs.F0.cell_area_um2",
+      "results/lane.json:designs.F1.cell_area_um2",
+      "results/lane.json:designs.F2.cell_area_um2",
+      "results/lane.json:designs.F3.cell_area_um2",
+      "results/lane.json:designs.F4.cell_area_um2",
+      "results/lane.json:designs.F5.cell_area_um2",
+      "results/lane.json:designs.F6.cell_area_um2",
+      "results/lane.json:designs.F7.cell_area_um2"
+     ],
+     "formula": "weight terms x 8 bit x 29.7 fJ/bit/mm x 23.6 um: a bundle of 128 x 8 wires runs the length of a column of lanes, one lane pitch per lane"
+    },
+    {
+     "key": "dist_kv_state",
+     "name": "KV cache and DeltaNet state moved between their tiles and their MAC units",
+     "value": 0.0719563,
+     "unit": "mJ/token",
+     "evidence": "arithmetic",
+     "source": [
+      "results/workload.json:kv.bytes_per_token.f16",
+      "results/workload.json:per_token.state.read_write_bytes_f32",
+      "dally-cacm2022",
+      "dally-vlsi2018",
+      "cerebras-wse3-hc2024"
+     ],
+     "formula": "(536,936,448 B x 0.286 mm + 301,989,888 B x 0.495 mm) x 8 x 29.7 fJ/bit/mm"
     }
    ],
    "area": [
@@ -2013,7 +2258,7 @@
     }
    ],
    "energy_total": {
-    "value": 84.3322,
+    "value": 84.5479,
     "unit": "mJ/token",
     "evidence": "estimated"
    },
@@ -2029,12 +2274,12 @@
     "note": "the same lines with SRAM at the bit-cell area (no periphery, no logic)"
    },
    "estimated_share": {
-    "energy": 7.06693e-05,
+    "energy": 7.0489e-05,
     "area": 3.67498e-07
    },
    "power_w": {
-    "total": 84.3322,
-    "on_logic_dies": 84.3322
+    "total": 84.5479,
+    "on_logic_dies": 84.5479
    },
    "name": "weights fixed as logic",
    "lane_choice": "F0..F7: eight lanes each hard-wired to one real group of 128 weights; the table uses their mean and gives the spread."
@@ -2068,10 +2313,10 @@
    "die_rule": "ceil(counted area / one exposure field); full fields, no yield, no spacing",
    "area_lower_bound_mm2": 1121.63,
    "dies_lower_bound": 2,
-   "power_on_logic_dies_w": 14.8683,
-   "power_density_w_per_mm2": 0.00212135,
+   "power_on_logic_dies_w": 18.5598,
+   "power_density_w_per_mm2": 0.00264804,
    "verdict": "plausible",
-   "reason": "9 reticle fields of SRAM and lanes (7,009 mm2, 0.15 of the silicon of the largest chip shipped, Cerebras WSE-3) at 0.002 W/mm2: a multi-die or wafer-scale part. The links between the dies are not counted"
+   "reason": "9 reticle fields of SRAM and lanes (7,009 mm2, 0.15 of the silicon of the largest chip shipped, Cerebras WSE-3) at 0.003 W/mm2: a multi-die or wafer-scale part. The links between the dies are not counted"
   },
   "D3": {
    "area_mm2": 112854.0,
@@ -2079,8 +2324,8 @@
    "die_rule": "ceil(counted area / one exposure field); full fields, no yield, no spacing",
    "area_lower_bound_mm2": 111909.0,
    "dies_lower_bound": 131,
-   "power_on_logic_dies_w": 84.3322,
-   "power_density_w_per_mm2": 0.000747266,
+   "power_on_logic_dies_w": 84.5479,
+   "power_density_w_per_mm2": 0.000749177,
    "dies_combinational_cells_only": 81,
    "combinational_cells_only_note": "the same count with the lanes' registers removed (each measured lane registers its own inputs and sums; an array could share some of them)",
    "verdict": "negative",
@@ -2116,6 +2361,17 @@
    "unit": "mm2",
    "dies_base": 9,
    "dies_what_if": 2
+  },
+  {
+   "what": "D2 with all lanes in one place: weights travel a third of the side of the square that holds them (25.8 mm), not half a tile side",
+   "source": "dally-cacm2022",
+   "note": "die crossings not counted; shows why D2 has to be tiled",
+   "line": "D2 weight distribution",
+   "base": 2.91365,
+   "what_if": 34.9616,
+   "unit": "mJ/token",
+   "total_base": 18.5598,
+   "total_what_if": 50.6077
   }
  ],
  "not_included": [
@@ -2137,7 +2393,15 @@
   },
   {
    "what": "interconnect between dies",
-   "why": "not designed; D2 and D3 need it"
+   "why": "not designed; D2 and D3 need it, and the distribution and broadcast lines count no die crossings"
+  },
+  {
+   "what": "gathering the output vectors from the lanes",
+   "why": "the reduction across a row is not laid out, so the width and place of the outputs are not fixed"
+  },
+  {
+   "what": "wires from the HBM interface to the lanes in D1",
+   "why": "the logic die is sized by its HBM interfaces, which are not laid out, so the distance is unknown"
   },
   {
    "what": "control",
