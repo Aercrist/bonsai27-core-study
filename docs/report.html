@@ -1,0 +1,5482 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bonsai study report</title><style>
+:root{--bg:#f7faf9;--panel:#ffffff;--ink:#14231f;--ink2:#4d6159;--rule:#d8e3df;--accent:#0b7a5a;
+--code:#eef3f1;--nav:#eef4f2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1513;--panel:#131c19;
+--ink:#e3ece8;--ink2:#9db1a9;--rule:#24332e;--accent:#4fc39c;--code:#1a2522;--nav:#101917}}
+:root[data-theme="dark"]{--bg:#0e1513;--panel:#131c19;--ink:#e3ece8;--ink2:#9db1a9;--rule:#24332e;
+--accent:#4fc39c;--code:#1a2522;--nav:#101917}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,
+"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+nav{position:fixed;top:0;left:0;bottom:0;width:290px;overflow-y:auto;background:var(--nav);
+border-right:1px solid var(--rule);padding:20px 16px 40px;font-size:14px}
+nav .title{font-weight:600;font-size:15px;line-height:1.35;margin:0 0 4px}
+nav .meta{color:var(--ink2);font-size:12px;margin:0 0 16px}
+nav ol{list-style:none;margin:0;padding:0}
+nav > ol > li{margin:0 0 10px}
+nav > ol > li > a{font-weight:600;color:var(--ink);text-decoration:none}
+nav ol ol{margin:4px 0 0 10px;border-left:1px solid var(--rule);padding-left:10px}
+nav ol ol a{color:var(--ink2);text-decoration:none;display:block;padding:1px 0}
+nav a:hover,nav a.on{color:var(--accent)}
+main{margin-left:290px;padding:24px 40px 80px;max-width:1100px}
+section.doc{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:8px 32px 24px;
+margin:0 0 28px}
+.docpath{color:var(--ink2);font:12px ui-monospace,SFMono-Regular,Menlo,monospace;margin:18px 0 0}
+h1{font-size:28px;line-height:1.2;margin:6px 0 14px}
+h2{font-size:21px;margin:30px 0 10px;padding-top:6px;border-top:1px solid var(--rule)}
+h3{font-size:17px;margin:22px 0 8px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font:0.88em ui-monospace,SFMono-Regular,
+Menlo,monospace}
+pre{background:var(--code);padding:12px 14px;border-radius:6px;overflow-x:auto}
+pre code{padding:0;background:none}
+.scroll{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;font-size:13.5px;min-width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
+th{color:var(--ink2);font-weight:600;white-space:nowrap}
+td[align=right],th[align=right]{text-align:right;font-variant-numeric:tabular-nums}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--rule);color:var(--ink2)}
+.toggle{position:fixed;top:12px;right:12px;display:none;background:var(--panel);color:var(--ink);
+border:1px solid var(--rule);border-radius:6px;padding:6px 10px;font:inherit;font-size:14px}
+@media (max-width:900px){nav{position:static;width:auto;border-right:none;border-bottom:1px solid
+var(--rule);max-height:none}nav.closed ol{display:none}nav .title{padding-right:120px}.toggle{display:block}main{margin-left:0;
+padding:16px 16px 60px}section.doc{padding:4px 16px 16px}}
+@media print{nav,.toggle{display:none}main{margin:0;padding:0;max-width:none}section.doc{border:none;
+padding:0;break-before:page}.scroll{overflow:visible}table{font-size:10.5px}th{white-space:normal}
+tr{break-inside:avoid}a{color:inherit}}
+</style></head><body>
+<button class="toggle" type="button">Hide contents</button>
+<nav aria-label="Contents"><p class="title">Ternary Bonsai 2.5 27B on purpose-built silicon</p>
+<p class="meta">All documents of <a href="https://github.com/Aercrist/bonsai27-core-study">Aercrist/bonsai27-core-study</a>
+at 028242e, in one file</p><ol><li><a href="#readme">Overview (README)</a><ol><li><a href="#readme-what-is-here-now">What is here now</a></li><li><a href="#readme-reproduce">Reproduce</a></li><li><a href="#readme-layout">Layout</a></li><li><a href="#readme-acknowledgments">Acknowledgments</a></li></ol></li><li><a href="#hypotheses">00 · Hypotheses</a><ol><li><a href="#hypotheses-scorecard">Scorecard</a></li><li><a href="#hypotheses-the-hypotheses">The hypotheses</a></li><li><a href="#hypotheses-the-designs">The designs</a></li><li><a href="#hypotheses-operating-points">Operating points</a></li><li><a href="#hypotheses-what-the-predictions-rest-on">What the predictions rest on</a></li><li><a href="#hypotheses-predictions">Predictions</a></li></ol></li><li><a href="#workload">01 · Workload</a><ol><li><a href="#workload-1-what-was-read">1. What was read</a></li><li><a href="#workload-2-the-model-in-numbers-derived">2. The model in numbers (derived)</a></li><li><a href="#workload-3-storage-derived">3. Storage (derived)</a></li><li><a href="#workload-4-one-decoded-token-derived">4. One decoded token (derived)</a></li><li><a href="#workload-5-what-each-request-carries-derived">5. What each request carries (derived)</a></li><li><a href="#workload-6-the-draft-head-derived">6. The draft head (derived)</a></li><li><a href="#workload-7-what-the-weights-look-like-measured">7. What the weights look like (measured)</a></li><li><a href="#workload-8-from-bonsai-2-to-bonsai-25-derived">8. From Bonsai 2 to Bonsai 2.5 (derived)</a></li><li><a href="#workload-9-the-family-derived">9. The family (derived)</a></li><li><a href="#workload-10-open-points">10. Open points</a></li></ol></li><li><a href="#budget">02 · Budget</a><ol><li><a href="#budget-1-the-three-points">1. The three points</a></li><li><a href="#budget-2-the-table">2. The table</a></li><li><a href="#budget-3-what-rests-on-the-estimate">3. What rests on the estimate</a></li><li><a href="#budget-4-inputs">4. Inputs</a></li><li><a href="#budget-5-method-in-plain-words">5. Method in plain words</a></li><li><a href="#budget-6-what-ifs">6. What-ifs</a></li><li><a href="#budget-7-first-order-checks">7. First-order checks</a></li><li><a href="#budget-8-not-included">8. Not included</a></li><li><a href="#budget-9-predictions">9. Predictions</a></li></ol></li><li><a href="#sources">Sources</a><ol><li><a href="#sources-the-model-primary-sources">The model (primary sources)</a></li><li><a href="#sources-constants-of-the-budget-table-docs02_budgetmd">Constants of the budget table (docs/02_budget.md)</a></li><li><a href="#sources-our-earlier-studies">Our earlier studies</a></li><li><a href="#sources-how-we-checked-the-copied-figures">How we checked the copied figures</a></li></ol></li><li><a href="#factsheet">Fact sheet of the note</a></li></ol></nav>
+<main><section class="doc" id="readme"><p class="docpath">README.md</p><h1 id="readme-ternary-bonsai-25-27b-on-purpose-built-silicon">Ternary Bonsai 2.5 27B on purpose-built silicon</h1>
+<p>This is a hardware-architecture study by Aercrist. The study is about a chip built around
+<a href="https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF">Ternary Bonsai 2.5 27B</a>, a
+26.9B-parameter language model whose weights are -1, 0 or +1. It is
+the sequel to our studies of <a href="https://github.com/Aercrist/dsv41-accel-study">DeepSeek-V4.1-Flash</a>
+and Inkling 2 Small, and it follows their rules:</p>
+<ul>
+<li>We render every number from <code>results/*.json</code>.</li>
+<li>Every constant has a source or a sweep.</li>
+<li>We wrote the predictions before we simulated anything.</li>
+</ul>
+<p>This study is independent. It is not affiliated with or endorsed by PrismML or the Qwen team.</p>
+<p><strong>Status: in work.</strong> We fabricated nothing, and we measured nothing on hardware. What we did
+measure, we measured on layouts: blocks of the chip through synthesis, placement and routing in
+ASAP7, a predictive 7 nm kit, with power from gate-level simulation of the routed netlists without
+delays.</p>
+<p>What was laid out and measured:</p>
+<ul>
+<li><strong>Ten ternary lanes.</strong> Each takes one group of 128 weights against 128 int8 activations per clock.
+  R2 takes two-bit codes, R1 takes the PTQ1_0 bytes as stored and unpacks them, and F0 to F7 are each
+  hard-wired to one real group of the model. R2 closes at 920 ps in
+  1,209 um2 of cells; the fixed lanes need 553 to 580 um2.</li>
+<li><strong>Four multiplier designs</strong>: 16x16 and 16x4 multipliers, and multiply-accumulate units of the same
+  widths. The 16x16 multiplier closes at 780 ps.</li>
+<li><strong>The Walsh-Hadamard unit at N = 64 and N = 256</strong>, routed and measured
+  (530 ps and 740 ps).</li>
+<li><strong>Power on real activations</strong>: the lanes and the scale multiplier were driven with the int8
+  activations the runtime fed the ternary matmuls during one prompt, and with real weight groups.
+  For R2 that gives 55.2 fJ per weight.</li>
+<li><strong>A budget per token</strong> for three ways to hold the weights, by arithmetic on those blocks and on
+  cited constants: weights in HBM, in on-die SRAM, and fixed as logic. At 1,000 tok/s
+  and 8,192 tokens of context it comes to 212,
+  19 and 53.7 mJ per token.
+  Weights in SRAM need 9 reticle-sized dies at a shipped product's SRAM density
+  (2 at bit cells only). Weights fixed as logic need 81
+  with each lane's input registers removed (132 as laid out): a negative result.</li>
+</ul>
+<p>What was not:</p>
+<ul>
+<li><strong>The Hadamard unit at N = 1024</strong>, the size the model uses. Its place-and-route run stopped at its
+  time limit in placement on this machine. Every number that depends on it is marked estimated.</li>
+<li><strong>The DeltaNet block</strong> in fixed point, and the rest of the non-ternary datapath beyond the
+  multipliers.</li>
+<li><strong>Numerics</strong>: no check that the integer units keep the model's output.</li>
+<li>No fabrication, and nothing measured on hardware.</li>
+</ul>
+<p>The repository also holds the workload, read from the file headers and counted from the weights, and
+43 frozen predictions.</p>
+<h2 id="readme-what-is-here-now">What is here now</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>page or file</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#budget">docs/02_budget.md</a></td>
+<td>the budget table: time, energy and area per token for three design points, the first-order checks, and verdicts on 12 predictions</td>
+</tr>
+<tr>
+<td><a href="#workload">docs/01_workload.md</a></td>
+<td>the model from its file headers and its weights: 26 of 27 published figures reproduced</td>
+</tr>
+<tr>
+<td><a href="#hypotheses">docs/00_hypotheses.md</a></td>
+<td>the hypotheses and the predictions, frozen on 2026-11-24</td>
+</tr>
+<tr>
+<td><a href="#sources">docs/sources.md</a></td>
+<td>every source by key</td>
+</tr>
+<tr>
+<td><code>results/lane.json</code></td>
+<td>the ten lanes: clock, area, power, energy per weight</td>
+</tr>
+<tr>
+<td><code>results/mult.json</code></td>
+<td>the four multiplier designs</td>
+</tr>
+<tr>
+<td><code>results/fwht.json</code></td>
+<td>the Hadamard unit at N = 64 and 256, and the N = 1024 attempt</td>
+</tr>
+<tr>
+<td><code>results/budget.json</code></td>
+<td>every line of the budget, with its evidence class and source</td>
+</tr>
+<tr>
+<td><code>results/*_verify.json</code></td>
+<td>each block checked against its reference in two simulators</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three facts from the workload page set the direction of the study:</p>
+<ol>
+<li>One decoded token needs at most 25.6B additions or subtractions
+   and reads 5.70 GB of weights. No weight needs a multiplier.</li>
+<li>97.2% of the groups of 128 weights hold exactly
+   42 zeros. No group holds more. Compression gains almost nothing:
+   the entropy of the packed bytes is 1.585 bits per weight,
+   and log2(3) is 1.585.</li>
+<li>What is not ternary grows with the context. The KV cache of one request passes the weights in
+   bytes per token at about 82,000
+   tokens of context.</li>
+</ol>
+<h2 id="readme-reproduce">Reproduce</h2>
+<pre><code class="language-bash">pip install -r requirements.txt
+</code></pre>
+<pre><code class="language-bash">make reproduce
+</code></pre>
+<pre><code class="language-bash">make test
+</code></pre>
+<p><code>make reproduce</code> regenerates every number and document from the committed inputs and does not need
+a network. The tensor manifests (headers only), the weight counts and the layout results are in the
+repo. <code>make reproduce</code> does not lay anything out again: <code>rtl/lane/layout.py</code>, <code>rtl/mult/layout.py</code>
+and <code>rtl/fwht/layout.py</code> do, in the place-and-route image, and a first call takes hours.
+<code>make manifest</code> rebuilds the manifests from the Hub. <code>tools/weight_stats.py</code> rebuilds the counts
+from a downloaded weight file. <code>tools/bootstrap.sh</code> installs the simulators and the
+place-and-route image.</p>
+<p>Edit <code>docs/templates/</code>, not the generated files.</p>
+<h2 id="readme-layout">Layout</h2>
+<pre><code>data/         pinned files, tensor manifests, weight counts, published figures, frozen predictions
+sim/          the model description
+rtl/          the lanes, the multipliers and the Hadamard unit: RTL, references, verification, layout scripts
+flow/         place and route, gate-level simulation and power
+experiments/  workload, weight counts, prediction scoring, the budget table, doc rendering
+tools/        header reader, weight counter, check of the published figures, activation dump, tool install
+results/      generated JSON
+docs/         generated pages; templates/ holds what to edit
+tests/        invariants
+</code></pre>
+<h2 id="readme-acknowledgments">Acknowledgments</h2>
+<p>This study uses the public work of PrismML (the Ternary Bonsai models, their whitepapers and their
+llama.cpp fork) and of the Qwen team (Qwen3.8-27B). The errors are ours. We welcome corrections.</p>
+<p>Ben Blaine, Aercrist.</p></section><section class="doc" id="hypotheses"><p class="docpath">docs/00_hypotheses.md</p><h1 id="hypotheses-00-hypotheses-and-pre-registered-predictions">00 · Hypotheses and pre-registered predictions</h1>
+<p><strong>Frozen on 2026-11-24, before any simulation of Ternary Bonsai 2.5 27B, before any circuit,
+and before we counted the 27B weights.</strong> We wrote the predictions below from the file headers, the
+figures that PrismML published and first-order arithmetic (<a href="#workload">01 · Workload</a>). They
+are in <a href="https://github.com/Aercrist/bonsai27-core-study/blob/main/data/preregistration.yaml"><code>data/preregistration.yaml</code></a>. We did not edit them after the
+commit that added them (<code>make test</code> checks a hash). <code>experiments/predictions.py</code> fills the
+"observed" column from <code>results/predictions.json</code>.</p>
+<p>Three things were known when we wrote them, and the file says so: the header arithmetic, a first
+count of the 2B sibling's weights, and a reading of the runtime's source.</p>
+<h2 id="hypotheses-scorecard">Scorecard</h2>
+<p><strong>2 of 3 scored predictions are inside their range</strong>; 40 are pending.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>group</th>
+<th>inside / scored</th>
+<th>predictions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>workload</td>
+<td>2 / 3</td>
+<td>7</td>
+</tr>
+<tr>
+<td>baseline</td>
+<td>0 / 0</td>
+<td>5</td>
+</tr>
+<tr>
+<td>H1</td>
+<td>0 / 0</td>
+<td>9</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>0 / 0</td>
+<td>6</td>
+</tr>
+<tr>
+<td>H3</td>
+<td>0 / 0</td>
+<td>4</td>
+</tr>
+<tr>
+<td>H4</td>
+<td>0 / 0</td>
+<td>4</td>
+</tr>
+<tr>
+<td>H5</td>
+<td>0 / 0</td>
+<td>6</td>
+</tr>
+<tr>
+<td>method</td>
+<td>0 / 0</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="hypotheses-why-the-misses-missed">Why the misses missed</h3>
+<ul>
+<li><strong>P03</strong> Spread of the group scales inside one output row: 95th percentile over rows of log2(largest / smallest non-zero scale): predicted 2 (1 to 4), observed 0.625. We guessed from the spread over a whole tensor. Inside one output row the scales are much closer.</li>
+</ul>
+<h2 id="hypotheses-the-hypotheses">The hypotheses</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>hypothesis</th>
+<th>what it says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1 · where the weights live</td>
+<td>With the weights in HBM, a ternary chip has about the speed of the best software on the same GPU. The speed gain comes from weights that do not move.</td>
+</tr>
+<tr>
+<td>H2 · what ternary leaves behind</td>
+<td>When the weights are cheap, the arithmetic that is not ternary and the memory of each request set the cost: attention over the KV cache, the DeltaNet state and the scale multiplies.</td>
+</tr>
+<tr>
+<td>H3 · the price of reloadable weights</td>
+<td>Reloadable weights on the die cost a small multiple of the silicon of fixed weights. They need a few dies, not hundreds.</td>
+</tr>
+<tr>
+<td>H4 · the circuit blocks</td>
+<td>A ternary lane uses far less energy per weight than a multiplier lane. A lane with fixed weights is about half of a reloadable lane.</td>
+</tr>
+<tr>
+<td>H5 · energy, cost and the edge</td>
+<td>One request gains more than 10x in tokens per joule. A busy system gains a small multiple. An edge chip with the weights on the die gains more than 10x on a laptop GPU.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Our prior, written before the study: Before this study, our prior was that ternary weights make it cheap to keep every weight on the die, that one request gains more than 10x in speed from that, and that the gain at a busy operating point is a small multiple, about 2-5x. That is a prior, not a target.</p>
+<h2 id="hypotheses-the-designs">The designs</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>name</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>G0</strong></td>
+<td>one NVIDIA B200 running PrismML's current runtime, calibrated to the published speeds</td>
+</tr>
+<tr>
+<td><strong>G1</strong></td>
+<td>the same GPU with the best software we can project: one persistent program, weights prefetched</td>
+</tr>
+<tr>
+<td><strong>D1</strong></td>
+<td>reloadable weights in HBM at the bandwidth of B200, a ternary datapath</td>
+</tr>
+<tr>
+<td><strong>D2</strong></td>
+<td>reloadable weights in SRAM on the die, next to the adders that use them</td>
+</tr>
+<tr>
+<td><strong>D3</strong></td>
+<td>fixed weights built as logic, the datapath shared in time</td>
+</tr>
+<tr>
+<td><strong>D5</strong></td>
+<td>reloadable weights in DRAM bonded on the logic die</td>
+</tr>
+<tr>
+<td><strong>E1</strong></td>
+<td>edge chip, weights in LPDDR at 68 GB/s</td>
+</tr>
+<tr>
+<td><strong>E2</strong></td>
+<td>edge chip, fixed weights on the die, at most 15 W</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="hypotheses-operating-points">Operating points</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>name</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>one</code></td>
+<td>one request, 8,192 tokens of context, text only, plain decoding (draft head off), PTQ1_0 weights, FP16 KV cache</td>
+</tr>
+<tr>
+<td><code>draft</code></td>
+<td>the same with the draft head on: 3 drafted tokens per pass, minimum probability 0.1</td>
+</tr>
+<tr>
+<td><code>long</code></td>
+<td>one request at 102,400 tokens of context</td>
+</tr>
+<tr>
+<td><code>busy</code></td>
+<td>each platform at its own best batch subject to at least 100 tok/s per user, 32,768 tokens of context</td>
+</tr>
+<tr>
+<td><code>node</code></td>
+<td>datacenter chips at an N4P-class process, the node of B200; edge chips at a 7 nm-class process; circuit blocks on ASAP7 as built</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="hypotheses-what-the-predictions-rest-on">What the predictions rest on</h2>
+<p>Four facts from the workload page are the most important. We render all of them from
+<code>results/workload.json</code>.</p>
+<ol>
+<li>One token needs at most 25.6B additions or subtractions
+   (derived). A zero weight needs none.</li>
+<li>One token reads 5.70 GB of weights for one request (derived). Thus one
+   terabyte per second of memory bandwidth gives at most 175
+   tokens a second. The published 186 tok/s on an H100
+   needs 1.06 TB/s.</li>
+<li>The KV cache is 65,536 bytes per token of context (derived). Its bytes
+   per decoded token pass the weights at about 87,000 tokens
+   of context (napkin).</li>
+<li>Attention does 196,608 multiply-adds per token of context
+   (derived). That count equals the count of scale multiplies at 5,086
+   tokens and the count of weight terms at 130,000 tokens (napkin).</li>
+</ol>
+<h2 id="hypotheses-predictions">Predictions</h2>
+<h3 id="hypotheses-the-weights-and-the-numerics-measured">The weights and the numerics (measured)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>prediction</th>
+<th>predicted (range)</th>
+<th>why</th>
+<th>observed</th>
+<th>verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P01</td>
+<td>Zero weights as a share of all ternary weights of the 27B model [share]</td>
+<td><strong>0.33</strong> (0.31 to 0.36)</td>
+<td>The 2B sibling has 32.6% zeros and was counted before this was written. We expect the same recipe at 27B.</td>
+<td><strong>0.328</strong> (counted over all 26.87B ternary weights)</td>
+<td>inside</td>
+</tr>
+<tr>
+<td>P02</td>
+<td>Share of 128-weight groups in the 27B model that hold 40 to 44 zeros [share]</td>
+<td><strong>0.95</strong> (0.8 to 1)</td>
+<td>In the 2B sibling the 5th, 50th and 95th percentile of zeros per group are 40, 42 and 42. A fixed zero count per group looks like part of the method.</td>
+<td><strong>0.992</strong> (counted over all 26.87B ternary weights)</td>
+<td>inside</td>
+</tr>
+<tr>
+<td>P03</td>
+<td>Spread of the group scales inside one output row: 95th percentile over rows of log2(largest / smallest non-zero scale) [bits]</td>
+<td><strong>2</strong> (1 to 4)</td>
+<td>In one 2B tensor the scales span about 3 bits over the whole tensor. One row should span less.</td>
+<td><strong>0.625</strong> (counted over all 26.87B ternary weights)</td>
+<td>below</td>
+</tr>
+<tr>
+<td>P04</td>
+<td>Tokens accepted per verify pass with the draft head at PrismML's CUDA setting, on our prompt set [tokens per pass]</td>
+<td><strong>2.2</strong> (1.8 to 2.8)</td>
+<td>PrismML measures a 1.5-1.8x decode gain on NVIDIA GPUs. A pass that costs more than a plain step must emit about 2 tokens for that.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P05</td>
+<td>Activation bits needed with one scale per whole vector (not per 32 values) to stay inside the KL bar of 3.6e-4 against the runtime [bits]</td>
+<td><strong>10</strong> (8 to 12)</td>
+<td>The runtime's own CPU path uses 8 bits with a scale per 32 values. One scale per vector loses the small blocks, so it needs a few more bits.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P06</td>
+<td>Fixed-point width of the DeltaNet state that stays inside the KL bar over a 50,000-token trace [bits]</td>
+<td><strong>18</strong> (14 to 24)</td>
+<td>The state is float32 in the runtime. It decays each step, which bounds the error, but 48 layers feed each other.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P07</td>
+<td>Mean KL divergence of a 4-bit KV cache against an FP16 KV cache, 8K context, no mean-centering file [nats]</td>
+<td><strong>0.003</strong> (0.0005 to 0.02)</td>
+<td>PrismML calls the quality 'slightly lower' without the file. A 4-bit value with a block scale is coarse.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="hypotheses-the-gpu-baseline">The GPU baseline</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>prediction</th>
+<th>predicted (range)</th>
+<th>why</th>
+<th>observed</th>
+<th>verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P08</td>
+<td>Share of an H100 plain decode step that the calibrated model gives to weight streaming [share]</td>
+<td><strong>0.38</strong> (0.28 to 0.5)</td>
+<td>5.7 GB per token at the measured share of 3.35 TB/s is about 2.0 ms. The published step is 5.4 ms.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P09</td>
+<td>G1 / G0 speed for one request on B200 (same GPU, best software)</td>
+<td><strong>3.5x</strong> (1.8x to 5.5x)</td>
+<td>H100, H200 and B200 all decode at 186-192 tok/s though their bandwidth differs by 2.4x. So the step is mostly fixed latency, which software can remove. B200 runs at about 16% of its bandwidth ceiling.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P10</td>
+<td>G1 / G0 speed for one request on H100</td>
+<td><strong>2x</strong> (1.4x to 2.6x)</td>
+<td>H100 runs at about 38% of its ceiling. G1 reaches about 90% if the unpack arithmetic keeps up.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P11</td>
+<td>Median leave-one-device-out error of the GPU fit on PrismML's plain-decode speeds [percent]</td>
+<td><strong>12</strong> (6 to 25)</td>
+<td>The Inkling 2 Small study had 12.9% with four constants on nine points. Here there are more points and more kinds of GPU.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P12</td>
+<td>Rank correlation, across the eight NVIDIA GPUs, between the modeled and the published ratio of PTQ1_0 to PQ2_0 decode speed [correlation]</td>
+<td><strong>0.5</strong> (0 to 0.9)</td>
+<td>The ratio runs from 1.03 on H200 to 1.29 on B200. Bytes and unpack work explain a part. Per-architecture kernels explain the rest, and the model cannot see them.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="hypotheses-h1-where-the-weights-live">H1 · Where the weights live</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>prediction</th>
+<th>predicted (range)</th>
+<th>why</th>
+<th>observed</th>
+<th>verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P13</td>
+<td>D1 speed for one request, plain decoding [tok/s per user]</td>
+<td><strong>1,100</strong> (800 to 1,300)</td>
+<td>The ceiling at 8 TB/s is 1,400 tok/s. The HBM gives about 84% of its peak and a dataflow chip uses about 94% of that.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P14</td>
+<td>D1 / G1 speed for one request at equal HBM bandwidth</td>
+<td><strong>1.1x</strong> (0.9x to 1.6x)</td>
+<td>Same memory, same physics. The two earlier studies found 1.02x and 0.85x. A GPU has no ternary arithmetic, so the chip can be a little ahead.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P15</td>
+<td>D2 speed for one request, plain decoding [tok/s per user]</td>
+<td><strong>3,000</strong> (1,000 to 10,000)</td>
+<td>No weight moves. A layer takes as long as one SRAM bank takes to read out, a few microseconds, and there are 65 layers in sequence.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P16</td>
+<td>D2 / G0 speed for one request</td>
+<td><strong>15x</strong> (5x to 50x)</td>
+<td>3,000 against the published 192 tok/s.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P17</td>
+<td>D2 / G1 speed for one request</td>
+<td><strong>4x</strong> (1.5x to 10x)</td>
+<td>G1 takes back most of what today's runtime leaves unused.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P18</td>
+<td>D3 / D2 speed for one request</td>
+<td><strong>1x</strong> (0.5x to 2x)</td>
+<td>Fixed weights change the silicon, not the time a layer takes. The Inkling study found the two speeds not separable.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P19</td>
+<td>E1 speed for one request, plain decoding [tok/s per user]</td>
+<td><strong>10.5</strong> (8 to 12)</td>
+<td>68 GB/s divided by 5.7 GB per token is 11.9 tok/s at best. A phone NPU runs the model at 6.3 tok/s today and an M5 Pro at 30.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P20</td>
+<td>Speed gain from the draft head on D1 (draft on / draft off)</td>
+<td><strong>1.7x</strong> (1.3x to 2.2x)</td>
+<td>One stream of weights serves a 4-row verify pass. The three draft passes add about 1.5 GB of reads to the 5.7 GB.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P21</td>
+<td>Speed gain from the draft head on D2 (draft on / draft off)</td>
+<td><strong>0.6x</strong> (0.4x to 1x)</td>
+<td>With the weights on the die, a 4-row pass costs about four single-row passes, and it emits about 2 tokens. The draft head should be off.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="hypotheses-h2-what-ternary-leaves-behind">H2 · What ternary leaves behind</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>prediction</th>
+<th>predicted (range)</th>
+<th>why</th>
+<th>observed</th>
+<th>verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P22</td>
+<td>Share of arithmetic energy per token that is not ternary add/subtract, one request at 8K context, FP16 KV cache [share]</td>
+<td><strong>0.6</strong> (0.35 to 0.85)</td>
+<td>About 17B cheap adds per token against 1.6B attention multiply-adds, 0.2B scale multiplies and 0.15B state multiplies. One multiply costs about 25 adds.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P23</td>
+<td>Context length at which attention arithmetic uses as much energy as ternary arithmetic, FP16 KV cache [tokens]</td>
+<td><strong>5,000</strong> (2,000 to 13,000)</td>
+<td>Operation counts are equal at 130,000 tokens. A multiply costs many adds, so energy crosses far sooner.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P24</td>
+<td>DeltaNet state arithmetic as a share of arithmetic energy per token, one request at 8K context [share]</td>
+<td><strong>0.08</strong> (0.03 to 0.2)</td>
+<td>151M multiplies per token on a wide state, the same at every context length.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P25</td>
+<td>Hadamard transforms as a share of arithmetic energy per token, one request at 8K context [share]</td>
+<td><strong>0.01</strong> (0.003 to 0.05)</td>
+<td>21.7M add/subtract per token when shared, against 17B for the weights. The adds are wider.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P26</td>
+<td>D1 speed at 102,400 tokens of context relative to 8K, one request, FP16 KV cache in the same HBM</td>
+<td><strong>0.5x</strong> (0.35x to 0.65x)</td>
+<td>Traffic per token grows from 6.5 GB to 12.7 GB when the KV cache is read from the same memory.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P27</td>
+<td>G0 speed at 102,400 tokens of context relative to 8K, one request</td>
+<td><strong>0.7x</strong> (0.5x to 0.85x)</td>
+<td>The GPU step is mostly fixed latency at 8K, so 6 GB more traffic slows it less than it slows D1.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="hypotheses-h3-the-price-of-reloadable-weights">H3 · The price of reloadable weights</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>prediction</th>
+<th>predicted (range)</th>
+<th>why</th>
+<th>observed</th>
+<th>verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P28</td>
+<td>Area of a lane hard-wired to one real group of 128 weights, relative to a reloadable lane (both placed and routed on ASAP7, one group per clock)</td>
+<td><strong>0.5x</strong> (0.3x to 0.8x)</td>
+<td>A fixed group drops the 42 zero inputs and the select logic. The adder tree stays. For 4-bit multipliers the Inkling study measured 0.88.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P29</td>
+<td>Fixed-weight store as logic on ASAP7: weights per mm2 of placed and routed cells [million weights per mm2]</td>
+<td><strong>35</strong> (15 to 70)</td>
+<td>TOM reports 15 MB/mm2 at 7 nm, about 60 million weights per mm2, for weights with more zeros than these. Fewer zeros means more logic.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P30</td>
+<td>Silicon area of D2 relative to D3 (cost of reloadable weights)</td>
+<td><strong>3x</strong> (1.5x to 6x)</td>
+<td>SRAM at about 1.75 bits per weight against logic at about 35 million weights per mm2. The Inkling study found 5.6x for 4-bit weights.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P31</td>
+<td>Dies in D2 (all 26.9B weights reloadable on the die) [dies]</td>
+<td><strong>6</strong> (3 to 10)</td>
+<td>47 Gbit of SRAM. The Inkling design held about 6 Gbit per die and needed 521 dies for 393 GB.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="hypotheses-h4-the-circuit-blocks">H4 · The circuit blocks</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>prediction</th>
+<th>predicted (range)</th>
+<th>why</th>
+<th>observed</th>
+<th>verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P32</td>
+<td>Energy of the reloadable ternary lane per weight, placed and routed on ASAP7, activity from real activations [fJ per weight]</td>
+<td><strong>20</strong> (8 to 60)</td>
+<td>A 128-input tree of narrow adders plus input registers. The 4-bit multiplier lane of the Inkling study used 123 fJ per weight.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P33</td>
+<td>Energy of the fixed ternary lane per weight, same conditions [fJ per weight]</td>
+<td><strong>10</strong> (4 to 30)</td>
+<td>A third of the inputs are gone and nothing selects.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P34</td>
+<td>Minimum clock period of the reloadable lane on ASAP7 (typical corner) [ps]</td>
+<td><strong>1,100</strong> (700 to 1,800)</td>
+<td>Seven levels of adders after the select stage. The Inkling lane closed at 1,800 ps with a multiplier in the path.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P35</td>
+<td>Energy of one 16x16-bit multiply relative to one ternary weight in the reloadable lane</td>
+<td><strong>25x</strong> (10x to 60x)</td>
+<td>A 16x16 array multiplier is about 250 full adders. A ternary weight is about one narrow adder plus a share of a register.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="hypotheses-h5-energy-cost-and-the-edge">H5 · Energy, cost and the edge</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>prediction</th>
+<th>predicted (range)</th>
+<th>why</th>
+<th>observed</th>
+<th>verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P36</td>
+<td>D2 / G0 tokens per joule for one request</td>
+<td><strong>150x</strong> (30x to 600x)</td>
+<td>A GPU spends about 1.1 J per token on one request. Adders, SRAM leakage and a small KV cache on the die come to a few millijoules.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P37</td>
+<td>D2 / G0 tokens per joule at the busy point</td>
+<td><strong>4x</strong> (1.5x to 12x)</td>
+<td>A busy GPU shares one weight stream among many users. At 32K context the KV cache is most of the traffic on both platforms.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P38</td>
+<td>G0 / D2 decode cost per token at the busy point (above 1: the chip is cheaper)</td>
+<td><strong>2.5x</strong> (0.7x to 8x)</td>
+<td>A few dies against a GPU, and a design cost divided across an assumed volume. The Inkling study found 1.0x in the median.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P39</td>
+<td>E2 energy per token, one request at 8K context [mJ per token]</td>
+<td><strong>15</strong> (5 to 40)</td>
+<td>TOM reports 5.33 W at 3,306 tok/s for a 2B model, 1.6 mJ per token. This model has about 13 times the weights.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P40</td>
+<td>E2 / Apple M5 Pro tokens per joule, one request (M5 Pro: published GPU-rail power, without DRAM)</td>
+<td><strong>60x</strong> (15x to 250x)</td>
+<td>The M5 Pro draws 27 W on its GPU rail at 27 tok/s, about 1 J per token.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P41</td>
+<td>Speed gain of D2 over G0 at the 2B rung, relative to the same gain at 27B</td>
+<td><strong>0.7x</strong> (0.3x to 1.5x)</td>
+<td>A small model has fewer layers, which helps the chip. A GPU gets faster too, but its fixed latency per layer stays. In the Inkling study we predicted this direction wrong.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="hypotheses-method">Method</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>prediction</th>
+<th>predicted (range)</th>
+<th>why</th>
+<th>observed</th>
+<th>verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P42</td>
+<td>Published chips (of two: TOM and one edge design) whose speed our model predicts within 30% from public inputs [chips]</td>
+<td><strong>1</strong> (0 to 2)</td>
+<td>The Inkling study reproduced 0 of 4 machines within 30% and reported that as a failure.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>P43</td>
+<td>Largest change of a headline ratio after both adversarial reviews (larger of new/old and old/new)</td>
+<td><strong>1.8x</strong> (1.2x to 4x)</td>
+<td>Reviews moved the Inkling cost headline from 9.5x to 1.8x and the DeepSeek speed headline from a lead to parity.</td>
+<td>pending</td>
+<td>pending</td>
+</tr>
+</tbody>
+</table></div></section><section class="doc" id="workload"><p class="docpath">docs/01_workload.md</p><h1 id="workload-01-workload">01 · Workload</h1>
+<p>This page describes the inference workload of Ternary Bonsai 2.5 27B. We read it from the headers of
+the published files and counted it from the weights, <strong>before any simulation</strong>. We render each
+number from <code>results/workload.json</code> and <code>results/weights.json</code>.</p>
+<p>This page uses four labels:</p>
+<ul>
+<li><strong>derived</strong>: exact arithmetic on the file headers.</li>
+<li><strong>measured</strong>: a count over the published weights.</li>
+<li><strong>published (source)</strong>: a figure from a public source. We did not measure it.</li>
+<li><strong>napkin</strong>: a first-order estimate. Later, the simulator must reproduce it or correct it.</li>
+</ul>
+<h2 id="workload-1-what-was-read">1. What was read</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>what</th>
+<th>where</th>
+<th>key in <a href="#sources">sources</a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Headers of six GGUF files of the model (851 tensors each without the draft head)</td>
+<td><code>prism-ml/Ternary-Bonsai-2.5-27B-GGUF</code> at <code>28a7093c</code></td>
+<td><code>bonsai25-hf</code></td>
+</tr>
+<tr>
+<td>Headers of nine GGUF files of the Bonsai 2 family (2B, 4B, 9B, 27B)</td>
+<td><code>prism-ml/Ternary-Bonsai-2-*-gguf</code></td>
+<td><code>bonsai2-hf</code></td>
+</tr>
+<tr>
+<td>The weights of one file, 6.23 GB, and of the 2B sibling</td>
+<td>the same repositories</td>
+<td><code>bonsai25-hf</code>, <code>bonsai2-hf</code></td>
+</tr>
+<tr>
+<td>Two whitepapers</td>
+<td>PrismML-Eng/Bonsai-demo at <code>71cbcc8</code></td>
+<td><code>bonsai25-whitepaper</code>, <code>bonsai2-whitepaper</code></td>
+</tr>
+<tr>
+<td>The format of the ternary blocks and of the rotation</td>
+<td>PrismML's llama.cpp fork at <code>prism-b12178-03ec600</code></td>
+<td><code>prism-llama-cpp</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>For the headers we downloaded about 11 MB per file. <code>tools/fetch_gguf_manifest.py</code> reads them with
+HTTP range requests, and <code>data/models.yaml</code> pins each file by its commit on the Hub.</p>
+<p>We copied the published figures by hand into <code>data/published.yaml</code>. A script then compared them with
+the text of the two PDFs: 34 of 34 table rows and
+29 of 29 single figures are in the PDFs as we typed them
+(<code>tools/check_published.py</code>).</p>
+<h2 id="workload-2-the-model-in-numbers-derived">2. The model in numbers (derived)</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>blocks</td>
+<td>64: 48 linear-attention blocks (Gated DeltaNet) and 16 full-attention blocks, one in every 4</td>
+</tr>
+<tr>
+<td>width</td>
+<td>5,120; feed-forward 17,408</td>
+</tr>
+<tr>
+<td>full attention</td>
+<td>24 heads of 256, 4 key-value heads</td>
+</tr>
+<tr>
+<td>linear attention</td>
+<td>16 key heads and 48 value heads of 128, convolution kernel 4</td>
+</tr>
+<tr>
+<td>vocabulary</td>
+<td>248,320; the embedding and the output matrix are separate</td>
+</tr>
+<tr>
+<td>context</td>
+<td>262,144 tokens</td>
+</tr>
+<tr>
+<td>ternary weights in the blocks</td>
+<td>24,326,963,200</td>
+</tr>
+<tr>
+<td>ternary weights in the embedding and in the output matrix</td>
+<td>1,271,398,400 each</td>
+</tr>
+<tr>
+<td>parameters kept in full precision</td>
+<td>26,238,464</td>
+</tr>
+<tr>
+<td>language model, total</td>
+<td>26,895,998,464</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every matrix is ternary: each weight is -1, 0 or +1, and each group of 128 weights along
+the input dimension has one FP16 scale. The parameters in full precision are these:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>tensor</th>
+<th>shape</th>
+<th>tensors</th>
+<th>parameters</th>
+<th>stored as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>output_norm.weight</code></td>
+<td>5120</td>
+<td>1</td>
+<td>5,120</td>
+<td>F32</td>
+</tr>
+<tr>
+<td><code>attn_norm.weight</code></td>
+<td>5120</td>
+<td>64</td>
+<td>327,680</td>
+<td>F32</td>
+</tr>
+<tr>
+<td><code>post_attention_norm.weight</code></td>
+<td>5120</td>
+<td>64</td>
+<td>327,680</td>
+<td>F32</td>
+</tr>
+<tr>
+<td><code>ssm_a</code></td>
+<td>48</td>
+<td>48</td>
+<td>2,304</td>
+<td>F32</td>
+</tr>
+<tr>
+<td><code>ssm_alpha.weight</code></td>
+<td>5120x48</td>
+<td>48</td>
+<td>11,796,480</td>
+<td>F32</td>
+</tr>
+<tr>
+<td><code>ssm_beta.weight</code></td>
+<td>5120x48</td>
+<td>48</td>
+<td>11,796,480</td>
+<td>F32</td>
+</tr>
+<tr>
+<td><code>ssm_conv1d.weight</code></td>
+<td>4x10240</td>
+<td>48</td>
+<td>1,966,080</td>
+<td>F32</td>
+</tr>
+<tr>
+<td><code>ssm_dt.bias</code></td>
+<td>48</td>
+<td>48</td>
+<td>2,304</td>
+<td>F32</td>
+</tr>
+<tr>
+<td><code>ssm_norm.weight</code></td>
+<td>128</td>
+<td>48</td>
+<td>6,144</td>
+<td>F32</td>
+</tr>
+<tr>
+<td><code>attn_k_norm.weight</code></td>
+<td>256</td>
+<td>16</td>
+<td>4,096</td>
+<td>F32</td>
+</tr>
+<tr>
+<td><code>attn_q_norm.weight</code></td>
+<td>256</td>
+<td>16</td>
+<td>4,096</td>
+<td>F32</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="workload-published-figures-against-the-headers">Published figures against the headers</h3>
+<p>26 of 27 published figures reproduce from the
+headers. A figure reproduces when our value rounds to the published value.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>figure</th>
+<th>ours</th>
+<th>published</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>parameters in the 64 blocks, billions</td>
+<td>24.3532</td>
+<td>24.35</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>embedding plus head, billions</td>
+<td>2.5428</td>
+<td>2.54</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>parameters kept in full precision</td>
+<td>26,238,464</td>
+<td>26,238,464</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>share kept in full precision</td>
+<td>0.000975553</td>
+<td>0.000976</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>language model plus vision projector, billions</td>
+<td>27.3567</td>
+<td>27.36</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>vision projector, billions</td>
+<td>0.46073</td>
+<td>0.47</td>
+<td><strong>no</strong></td>
+</tr>
+<tr>
+<td>language-model parameters used for bits per weight, billions</td>
+<td>26.896</td>
+<td>26.9</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>blocks</td>
+<td>64</td>
+<td>64</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>context length</td>
+<td>262,144</td>
+<td>262,144</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>share of linear-attention blocks</td>
+<td>0.75</td>
+<td>0.75</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Hadamard block</td>
+<td>1,024</td>
+<td>1,024</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>weights per scale</td>
+<td>128</td>
+<td>128</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>PTQ1_0 size, GB: packed ternary plus full-precision tensors at BF16</td>
+<td>5.93024</td>
+<td>5.93</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>PTQ1_0 bits per weight, same accounting</td>
+<td>1.7639</td>
+<td>1.76</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>PQ2_0 size, GB: the whole file</td>
+<td>7.25335</td>
+<td>7.25</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>PQ2_0 bits per weight: the whole file</td>
+<td>2.15745</td>
+<td>2.16</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>true ternary size, GB</td>
+<td>5.79576</td>
+<td>5.8</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>true ternary bits per weight</td>
+<td>1.7239</td>
+<td>1.72</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>ternary tensors only, bits per weight</td>
+<td>1.70996</td>
+<td>1.71</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>FP16 size, GB</td>
+<td>53.792</td>
+<td>53.8</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>full-precision tensors at BF16, MB</td>
+<td>52.4769</td>
+<td>52</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>KV cache, FP16, KiB per token</td>
+<td>64</td>
+<td>64</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>KV cache, 4-bit, KiB per token</td>
+<td>18</td>
+<td>18</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>KV cache, FP16, GiB at 102,400 tokens</td>
+<td>6.25</td>
+<td>6.3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>KV cache, 4-bit, GiB at 102,400 tokens</td>
+<td>1.75781</td>
+<td>1.8</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>file growth equals the draft tensors plus header growth</td>
+<td>238,984,096</td>
+<td>238,984,096</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>draft head, GiB on disk</td>
+<td>0.222571</td>
+<td>0.2</td>
+<td>ok</td>
+</tr>
+</tbody>
+</table></div>
+<p>The figure that does not reproduce is the vision tower. Its file holds 460,730,096
+parameters, and PrismML gives 0.47B. Vision is outside this study.</p>
+<h2 id="workload-3-storage-derived">3. Storage (derived)</h2>
+<p>The same weights ship in three packings.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>packing</th>
+<th>bytes per 128 weights</th>
+<th>bits per ternary weight</th>
+<th>ternary bytes</th>
+<th>file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PTQ1_0</td>
+<td>28: five weights per byte, then the scale</td>
+<td>1.75</td>
+<td>5,877,760,000</td>
+<td>5,993,834,848</td>
+</tr>
+<tr>
+<td>PQ2_0</td>
+<td>34: two bits per weight, and the scale</td>
+<td>2.125</td>
+<td>7,137,280,000</td>
+<td>7,253,354,848</td>
+</tr>
+<tr>
+<td>Q2_0</td>
+<td>36: two bits per weight, one scale per 64</td>
+<td>2.25</td>
+<td>7,557,120,000</td>
+<td>7,673,194,848</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two published sizes need a note, because they use two different accountings.</p>
+<ul>
+<li><strong>PTQ1_0, 5.93 GB and 1.76 bits per weight.</strong> This is the packed ternary data plus the
+  full-precision tensors at BF16: 5.930 GB and
+  1.764 bits. The file stores those
+  tensors as F32 and has an 11.1 MB header. Thus the file is
+  5.99 GB, or 1.783 bits per weight.</li>
+<li><strong>PQ2_0, 7.25 GB and 2.16 bits per weight.</strong> This is the whole file:
+  7.253 GB and 2.157 bits.
+  With the accounting of the PTQ1_0 row, it is 7.19 GB
+  and 2.14 bits.</li>
+</ul>
+<p>In this study, "the weights" of a packing are the bytes that a chip must hold: the ternary bytes plus
+the full-precision tensors as stored.</p>
+<h2 id="workload-4-one-decoded-token-derived">4. One decoded token (derived)</h2>
+<p>For one request without the draft head, one token reads every ternary matrix of the blocks and the
+output matrix once. It reads one row of the embedding.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>per token</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>weight terms (weight times activation)</td>
+<td>25,598,361,600</td>
+</tr>
+<tr>
+<td>scale multiplies, total</td>
+<td>999,936,000</td>
+</tr>
+<tr>
+<td>of which by an activation-block scale (4 per group of 128)</td>
+<td>799,948,800</td>
+</tr>
+<tr>
+<td>of which by a weight (group) scale (1 per group)</td>
+<td>199,987,200</td>
+</tr>
+<tr>
+<td>ternary bytes read (PTQ1_0)</td>
+<td>5,599,641,600</td>
+</tr>
+<tr>
+<td>full-precision bytes read</td>
+<td>104,953,856</td>
+</tr>
+<tr>
+<td><strong>bytes read, total</strong></td>
+<td><strong>5,704,595,456</strong> (5.70 GB)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The scale multiplies follow the runtime's dot product, <code>ggml_vec_dot_ptq1_0_q8_0_generic</code> in
+<code>ggml/src/ggml-cpu/quants.c</code> at <code>prism-b12178-03ec600</code> (prism-llama-cpp): for each group of 128
+weights it multiplies the integer sum of each Q8_0 block of 32 activations by that block's scale
+(<code>d1 * sumi_block</code>, four times) and the group's sum by the weight scale (<code>d0</code>, once).</p>
+<p>The count of weight terms is an upper bound on additions and subtractions. A zero weight needs none,
+and section 7 shows that 32.8% of the weights are zero.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>where the weight terms are</th>
+<th>weight terms</th>
+<th>share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>linear:ffn_down</td>
+<td>4,278,190,080</td>
+<td>16.7%</td>
+</tr>
+<tr>
+<td>linear:ffn_gate</td>
+<td>4,278,190,080</td>
+<td>16.7%</td>
+</tr>
+<tr>
+<td>linear:ffn_up</td>
+<td>4,278,190,080</td>
+<td>16.7%</td>
+</tr>
+<tr>
+<td>linear:attn_qkv</td>
+<td>2,516,582,400</td>
+<td>9.8%</td>
+</tr>
+<tr>
+<td>linear:attn_gate</td>
+<td>1,509,949,440</td>
+<td>5.9%</td>
+</tr>
+<tr>
+<td>linear:ssm_out</td>
+<td>1,509,949,440</td>
+<td>5.9%</td>
+</tr>
+<tr>
+<td>full:ffn_down</td>
+<td>1,426,063,360</td>
+<td>5.6%</td>
+</tr>
+<tr>
+<td>full:ffn_gate</td>
+<td>1,426,063,360</td>
+<td>5.6%</td>
+</tr>
+<tr>
+<td>full:ffn_up</td>
+<td>1,426,063,360</td>
+<td>5.6%</td>
+</tr>
+<tr>
+<td>head</td>
+<td>1,271,398,400</td>
+<td>5.0%</td>
+</tr>
+<tr>
+<td>full:attn_q</td>
+<td>1,006,632,960</td>
+<td>3.9%</td>
+</tr>
+<tr>
+<td>full:attn_output</td>
+<td>503,316,480</td>
+<td>2.0%</td>
+</tr>
+<tr>
+<td>full:attn_k</td>
+<td>83,886,080</td>
+<td>0.3%</td>
+</tr>
+<tr>
+<td>full:attn_v</td>
+<td>83,886,080</td>
+<td>0.3%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The rotation.</strong> The weights are stored in a rotated basis. Before each of the
+401 rotated matrices, the runtime multiplies the activation by a vector
+of signs and applies a Walsh-Hadamard transform in blocks of 1,024. The transform
+has no multiplier: one block is 1,024 x 10 additions or subtractions. Matrices
+that read the same activation can share one transform. With sharing, a token needs
+2,122 blocks, or 21.7M additions and
+subtractions: 0.08% of the weight terms.
+Without sharing, a token needs 2,842 blocks.</p>
+<p><strong>The memory ceiling (napkin).</strong> If nothing but the delivery of weights limited a decode step, one
+terabyte per second of memory bandwidth would give 175
+tokens a second for one request. The published 186
+tok/s on an H100 uses 1.06 TB/s. A speed of 10,000 tok/s
+needs 57 TB/s.</p>
+<p>PrismML states that the M5 Pro moves about 201 GB/s of
+weights at 27.7 tok/s (published, <code>bonsai2-whitepaper</code>). That figure is the speed times the size of
+the whole PQ2_0 file (201 GB/s). The bytes that a token
+reads give 191 GB/s, because the embedding is a
+lookup of one row.</p>
+<h2 id="workload-5-what-each-request-carries-derived">5. What each request carries (derived)</h2>
+<p>Two things belong to a request and not to the model. No chip can fix them in its masks.</p>
+<p><strong>The KV cache of the 16 full-attention blocks.</strong> It holds
+32,768 values per token of context.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>cache type</th>
+<th>bytes per token</th>
+<th>at 8,192 tokens</th>
+<th>at 102,400</th>
+<th>at 262,144</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>f16</td>
+<td>65,536</td>
+<td>0.5 GiB</td>
+<td>6.25 GiB</td>
+<td>16 GiB</td>
+</tr>
+<tr>
+<td>q8_0</td>
+<td>34,816</td>
+<td>0.266 GiB</td>
+<td>3.32 GiB</td>
+<td>8.5 GiB</td>
+</tr>
+<tr>
+<td>q4_0</td>
+<td>18,432</td>
+<td>0.141 GiB</td>
+<td>1.76 GiB</td>
+<td>4.5 GiB</td>
+</tr>
+</tbody>
+</table></div>
+<p>For each decoded token, attention reads the whole cache and does
+196,608 multiply-adds per token of context. These are true
+multiplies of one activation by another.</p>
+<p><strong>The state of the 48 linear-attention blocks.</strong> Each block keeps one
+128 x 128 matrix per value head:
+786,432 values per block and 37,748,736 in total. In the
+runtime the state is F32, 151 MB per request. Its size does not change with
+the context. Each token reads and writes all of it, with 4 multiplies per value:
+151.0M multiplies per token.</p>
+<p><strong>Where the request passes the model (napkin).</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>context</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KV cache bytes per token equal the weight bytes per token, FP16 cache</td>
+<td>87,000 tokens</td>
+</tr>
+<tr>
+<td>the same with the state traffic counted</td>
+<td>82,400 tokens</td>
+</tr>
+<tr>
+<td>the same with a 4-bit cache</td>
+<td>309,500 tokens, above the limit of 262,144</td>
+</tr>
+<tr>
+<td>attention multiply-adds equal the scale multiplies</td>
+<td>5,086 tokens</td>
+</tr>
+<tr>
+<td>attention multiply-adds equal the weight terms</td>
+<td>130,200 tokens</td>
+</tr>
+</tbody>
+</table></div>
+<p>A multiply costs many additions. Thus attention passes the weights in energy at a much shorter
+context than in count. Prediction P23 puts a number on it.</p>
+<h2 id="workload-6-the-draft-head-derived">6. The draft head (derived)</h2>
+<p>Each <code>-mtp</code> file has one more block, the draft head. It is a full-attention block with
+424,699,392 parameters. Its matrices are not ternary and not rotated: they are 4-bit (Q4_0,
+4.5 bits per weight with the block scales). One draft pass does
+424.7M multiplies by 4-bit weights.</p>
+<p>The <code>-mtp</code> file is 238,984,096 bytes larger. The draft tensors are
+238,983,168 bytes and the header grows by 928 bytes, which is the whole
+difference.</p>
+<h2 id="workload-7-what-the-weights-look-like-measured">7. What the weights look like (measured)</h2>
+<p>We counted all 26,869,760,000 ternary weights of the 27B file (209,920,000 groups of
+128) and all 1,880,096,768 of the 2B sibling.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>27B</th>
+<th>2B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>zero</td>
+<td>32.76%</td>
+<td>32.64%</td>
+</tr>
+<tr>
+<td>+1</td>
+<td>33.59%</td>
+<td>33.66%</td>
+</tr>
+<tr>
+<td>-1</td>
+<td>33.65%</td>
+<td>33.71%</td>
+</tr>
+<tr>
+<td>groups with exactly 42 zeros</td>
+<td>97.22%</td>
+<td>88.74%</td>
+</tr>
+<tr>
+<td>groups with more than 42 zeros</td>
+<td>0.0000%</td>
+<td>0.0015%</td>
+</tr>
+<tr>
+<td>groups with 40 to 44 zeros</td>
+<td>99.15%</td>
+<td>97.45%</td>
+</tr>
+<tr>
+<td>+1 minus -1 in a group: mean, standard deviation</td>
+<td>-0.085, 9.28</td>
+<td>-0.064, 9.38</td>
+</tr>
+<tr>
+<td>entropy of the packed bytes, bits per weight</td>
+<td>1.5846 to 1.5848</td>
+<td>1.5841 to 1.5847</td>
+</tr>
+<tr>
+<td>spread of the scales in one output row, bits: median, 95th percentile, largest</td>
+<td>0.44, 0.62, 3.34</td>
+<td>0.38, 0.56, 2.67</td>
+</tr>
+<tr>
+<td>smallest and largest scale</td>
+<td>0.00000364, 0.445</td>
+<td>0.00128, 0.108</td>
+</tr>
+</tbody>
+</table></div>
+<p>Four things follow for a chip.</p>
+<ol>
+<li><strong>A group is 86 additions, not 128.</strong> In the 27B
+   file, 97.2% of the groups hold exactly
+   42 zeros, and no group holds more. The few other groups hold fewer.</li>
+<li><strong>The signs look like fair coins.</strong> The standard deviation of +1 minus -1 in a group is
+   9.28. For 86 fair coins it is
+   9.27.</li>
+<li><strong>Compression gains almost nothing.</strong> The entropy of the packed bytes is
+   1.585 bits per weight, and log2(3) is
+   1.585. PTQ1_0 spends 1.625 bits
+   on a weight before the scale. A code that used the fixed count of zeros would need
+   1.556 bits, which is
+   4.3% less.</li>
+<li><strong>The scales in one output row are close together.</strong> In half of the rows, the largest scale is
+   less than 2^0.44 times the smallest. In 95% of the rows it
+   is less than 2^0.62 times. This suggests one scale per row
+   with a small correction per group. The numerics page (02) tests it.</li>
+</ol>
+<p>The shares are the same in every kind of matrix:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>matrix</th>
+<th>input width</th>
+<th>zero</th>
+<th>non-zero weights per output row</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>output</code></td>
+<td>5,120</td>
+<td>32.79%</td>
+<td>3,441</td>
+</tr>
+<tr>
+<td><code>token_embd</code></td>
+<td>5,120</td>
+<td>32.80%</td>
+<td>3,441</td>
+</tr>
+<tr>
+<td><code>attn_gate</code></td>
+<td>5,120</td>
+<td>32.75%</td>
+<td>3,443</td>
+</tr>
+<tr>
+<td><code>attn_qkv</code></td>
+<td>5,120</td>
+<td>32.76%</td>
+<td>3,442</td>
+</tr>
+<tr>
+<td><code>ffn_down</code></td>
+<td>17,408</td>
+<td>32.77%</td>
+<td>11,704</td>
+</tr>
+<tr>
+<td><code>ffn_gate</code></td>
+<td>5,120</td>
+<td>32.74%</td>
+<td>3,444</td>
+</tr>
+<tr>
+<td><code>ffn_up</code></td>
+<td>5,120</td>
+<td>32.77%</td>
+<td>3,442</td>
+</tr>
+<tr>
+<td><code>ssm_out</code></td>
+<td>6,144</td>
+<td>32.75%</td>
+<td>4,132</td>
+</tr>
+<tr>
+<td><code>attn_k</code></td>
+<td>5,120</td>
+<td>32.73%</td>
+<td>3,444</td>
+</tr>
+<tr>
+<td><code>attn_output</code></td>
+<td>6,144</td>
+<td>32.74%</td>
+<td>4,132</td>
+</tr>
+<tr>
+<td><code>attn_q</code></td>
+<td>5,120</td>
+<td>32.72%</td>
+<td>3,445</td>
+</tr>
+<tr>
+<td><code>attn_v</code></td>
+<td>5,120</td>
+<td>32.74%</td>
+<td>3,444</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="workload-8-from-bonsai-2-to-bonsai-25-derived">8. From Bonsai 2 to Bonsai 2.5 (derived)</h2>
+<p>PrismML released Bonsai 2 27B on 2026-09-17 and Bonsai 2.5 27B on
+2026-11-24. The two PTQ1_0 files have the same tensor names and the same
+shapes. Only two kinds of tensor changed their storage type:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>tensor</th>
+<th>from</th>
+<th>to</th>
+<th>tensors</th>
+<th>bytes added</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ssm_alpha.weight</code></td>
+<td>BF16</td>
+<td>F32</td>
+<td>48</td>
+<td>23,592,960</td>
+</tr>
+<tr>
+<td><code>ssm_beta.weight</code></td>
+<td>BF16</td>
+<td>F32</td>
+<td>48</td>
+<td>23,592,960</td>
+</tr>
+</tbody>
+</table></div>
+<p>That is the whole difference of 47,185,920 bytes between the files.
+A chip that can load weights runs the new release. A chip with the weights in its masks needs new
+masks.</p>
+<h2 id="workload-9-the-family-derived">9. The family (derived)</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>model</th>
+<th>width</th>
+<th>blocks (full)</th>
+<th>feed-forward</th>
+<th>output matrix</th>
+<th>parameters</th>
+<th>bytes read per token</th>
+<th>KV bytes per token</th>
+<th>state values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ternary Bonsai 2 2B</td>
+<td>2,048</td>
+<td>24 (6)</td>
+<td>6,144</td>
+<td>shared with the embedding</td>
+<td>1.88B</td>
+<td>0.418 GB</td>
+<td>12,288</td>
+<td>4.7M</td>
+</tr>
+<tr>
+<td>Ternary Bonsai 2 4B</td>
+<td>2,560</td>
+<td>32 (8)</td>
+<td>9,216</td>
+<td>shared with the embedding</td>
+<td>4.21B</td>
+<td>0.939 GB</td>
+<td>32,768</td>
+<td>12.6M</td>
+</tr>
+<tr>
+<td>Ternary Bonsai 2 9B</td>
+<td>4,096</td>
+<td>32 (8)</td>
+<td>12,288</td>
+<td>separate</td>
+<td>8.95B</td>
+<td>1.764 GB</td>
+<td>32,768</td>
+<td>12.6M</td>
+</tr>
+<tr>
+<td>Ternary Bonsai 2 27B</td>
+<td>5,120</td>
+<td>64 (16)</td>
+<td>17,408</td>
+<td>separate</td>
+<td>26.90B</td>
+<td>5.657 GB</td>
+<td>65,536</td>
+<td>37.7M</td>
+</tr>
+<tr>
+<td>Ternary Bonsai 2.5 27B</td>
+<td>5,120</td>
+<td>64 (16)</td>
+<td>17,408</td>
+<td>separate</td>
+<td>26.90B</td>
+<td>5.705 GB</td>
+<td>65,536</td>
+<td>37.7M</td>
+</tr>
+</tbody>
+</table></div>
+<p>All five files use the same format. One chip design scales over the family by its width and its
+number of blocks.</p>
+<h2 id="workload-10-open-points">10. Open points</h2>
+<ul>
+<li>The vision tower: 0.46B in the file against 0.47B published (section 2).</li>
+<li>The file sets the sampling default <code>min_p</code> to 0.05. The table in the whitepaper prints 0. The
+  demo repository names 0.05 as the newer default.</li>
+<li>We read the arithmetic of a decode step from the runtime's source. It is not on this page yet. We
+  publish it on the numerics page (02), when our own model reproduces the runtime's output.</li>
+</ul></section><section class="doc" id="budget"><p class="docpath">docs/02_budget.md</p><h1 id="budget-02-budget">02 · Budget</h1>
+<p>One table for the whole chip, per decoded token, for three ways to hold the weights. Each line is
+<strong>measured</strong> by us (<code>results/lane.json</code>, <code>results/mult.json</code>, <code>results/fwht.json</code>), <strong>cited</strong> (a key in
+<a href="#sources">sources</a>), <strong>arithmetic</strong> on those two that a calculator can redo, or <strong>estimated</strong>: it
+depends on the Hadamard unit at N = 1024, which was not laid out. We render every number from
+<code>results/budget.json</code>, which <code>experiments/budget.py</code> writes from committed files only.</p>
+<p>The framing is the same for all three points: one request (batch 1), decode,
+<strong>1,000 tok/s</strong>, 8,192 tokens of context, FP16 KV cache. The
+table gives the lanes and units that this rate needs. D1 keeps the KV cache, the DeltaNet state and the embedding table in HBM with the weights; D2 and D3 keep them in on-die SRAM.</p>
+<h2 id="budget-1-the-three-points">1. The three points</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>point</th>
+<th>weights</th>
+<th>lanes</th>
+<th>why these lanes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>weights in HBM, read every token</td>
+<td>R1, 318</td>
+<td>R1, because HBM holds the PTQ1_0 bytes as the file stores them (28 bytes per 128 weights) and R1 takes those bytes and unpacks them in its measured area and energy. R2 takes two-bit codes, which would need 34 bytes per group (PQ2_0) from HBM, or an unpacker that was not laid out.</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>weights in on-die SRAM, tiled: each lane at the centre of the SRAM that holds its share</td>
+<td>R1, 318</td>
+<td>R1, for the same reason: SRAM holding PTQ1_0 bytes needs 1.75 bits per weight against 2.125 for two-bit codes, and SRAM is almost all of the area. The lanes are spread over the SRAM, each reading its own share of the weights from nearby banks.</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>weights fixed as logic</td>
+<td>F0..F7 without input registers, 199,987,200</td>
+<td>F0..F7: eight lanes each hard-wired to one real group of 128 weights; the table uses their mean and gives the spread, with each lane's own input registers removed from its area and leakage.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="budget-2-the-table">2. The table</h2>
+<p><strong>Read this first.</strong> Every measured block is laid out in ASAP7, a predictive 7 nm kit (asap7-2016), not a foundry process. Power is from zero-delay gate-level simulation of the routed netlists: functional transitions only, no glitches.
+Logic area is cell area without fill and tap cells, at the utilization each layout reached; a die would be larger. SRAM area uses the density of a shipped product, Cerebras WSE-3 at 5 nm (44 GB of SRAM on 46,225 mm2, cores and fabric included, cerebras-wse3-hc2024). Bit cells alone (tsmc-n5-sram-isscc2020) give the lower bound shown beside each die count.</p>
+<p><strong>Time</strong> (at 1,000 tok/s)</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>line</th>
+<th style="text-align: right;">D1</th>
+<th style="text-align: right;">D2</th>
+<th style="text-align: right;">D3</th>
+<th>unit</th>
+<th>evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>clock</td>
+<td style="text-align: right;">629</td>
+<td style="text-align: right;">629</td>
+<td style="text-align: right;">1,250</td>
+<td>MHz</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>ternary lanes</td>
+<td style="text-align: right;">318</td>
+<td style="text-align: right;">318</td>
+<td style="text-align: right;">199,987,200</td>
+<td>lanes</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>HBM traffic per token</td>
+<td style="text-align: right;">6,543,521,792</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td>B</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>HBM bandwidth needed</td>
+<td style="text-align: right;">6.54</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td>TB/s</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>HBM3E stacks</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td>stacks</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>tok/s ceiling of those stacks</td>
+<td style="text-align: right;">1,100</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td>tok/s</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>scale multipliers</td>
+<td style="text-align: right;">780</td>
+<td style="text-align: right;">780</td>
+<td style="text-align: right;">780</td>
+<td>units</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>attention MAC units</td>
+<td style="text-align: right;">1,724</td>
+<td style="text-align: right;">1,724</td>
+<td style="text-align: right;">1,724</td>
+<td>units</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>DeltaNet state MAC units</td>
+<td style="text-align: right;">162</td>
+<td style="text-align: right;">162</td>
+<td style="text-align: right;">162</td>
+<td>units</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>Hadamard units, N = 1024</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td>units</td>
+<td>estimated</td>
+</tr>
+<tr>
+<td>share of clocks a fixed lane is busy</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">0.0000008</td>
+<td>share</td>
+<td>arithmetic</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Geometry</strong> of the on-chip wires (D2 tiled: each lane sits at the centre of the SRAM tile that holds its share of
+the weights; D3: each column of fixed lanes takes its 128 inputs on a bundle that runs its length). Wire energy is
+29.7 fJ per bit per mm (dally-cacm2022, dally-vlsi2018).</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>line</th>
+<th style="text-align: right;">D1</th>
+<th style="text-align: right;">D2</th>
+<th style="text-align: right;">D3</th>
+<th>unit</th>
+<th>evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SRAM tile per lane</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">17,608,900</td>
+<td style="text-align: right;"></td>
+<td>B</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>tile area</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">18.5</td>
+<td style="text-align: right;"></td>
+<td>mm2</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>tile side</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">4.3</td>
+<td style="text-align: right;"></td>
+<td>mm</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>average distance, weights</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">2.15</td>
+<td style="text-align: right;"></td>
+<td>mm</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>one broadcast tree over all tiles</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">1,368</td>
+<td style="text-align: right;"></td>
+<td>mm</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>average distance, KV cache</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">0.286</td>
+<td style="text-align: right;">0.286</td>
+<td>mm</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>average distance, DeltaNet state</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">0.495</td>
+<td style="text-align: right;">0.495</td>
+<td>mm</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>fixed lane pitch</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">0.0185</td>
+<td>mm</td>
+<td>arithmetic</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Energy per token</strong> (at 8,192 tokens of context)</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>line</th>
+<th style="text-align: right;">D1</th>
+<th style="text-align: right;">D2</th>
+<th style="text-align: right;">D3</th>
+<th>unit</th>
+<th>evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ternary lanes</td>
+<td style="text-align: right;">1.68</td>
+<td style="text-align: right;">1.68</td>
+<td style="text-align: right;">0.645 (0.614 to 0.665)</td>
+<td>mJ/token</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>scale multiplies, activation-block scales (4 per group)</td>
+<td style="text-align: right;">0.486</td>
+<td style="text-align: right;">0.486</td>
+<td style="text-align: right;">0.486</td>
+<td>mJ/token</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>scale multiplies, weight scale (1 per group)</td>
+<td style="text-align: right;">0.121</td>
+<td style="text-align: right;">0.121</td>
+<td style="text-align: right;">0.121</td>
+<td>mJ/token</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>Hadamard, N = 1024</td>
+<td style="text-align: right;">0.00596</td>
+<td style="text-align: right;">0.00596</td>
+<td style="text-align: right;">0.00596</td>
+<td>mJ/token</td>
+<td>estimated</td>
+</tr>
+<tr>
+<td>attention MACs</td>
+<td style="text-align: right;">1.47</td>
+<td style="text-align: right;">1.47</td>
+<td style="text-align: right;">1.47</td>
+<td>mJ/token</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>DeltaNet state multiplies</td>
+<td style="text-align: right;">0.138</td>
+<td style="text-align: right;">0.138</td>
+<td style="text-align: right;">0.138</td>
+<td>mJ/token</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>memory: weights and full-precision tensors (D3: full-precision tensors only)</td>
+<td style="text-align: right;">181</td>
+<td style="text-align: right;">9.98</td>
+<td style="text-align: right;">0.184</td>
+<td>mJ/token</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>memory: embedding row</td>
+<td style="text-align: right;">0.0000356</td>
+<td style="text-align: right;">0.00000196</td>
+<td style="text-align: right;">0.00000196</td>
+<td>mJ/token</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>memory: KV cache</td>
+<td style="text-align: right;">17.1</td>
+<td style="text-align: right;">0.94</td>
+<td style="text-align: right;">0.94</td>
+<td>mJ/token</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>memory: DeltaNet state</td>
+<td style="text-align: right;">9.59</td>
+<td style="text-align: right;">0.528</td>
+<td style="text-align: right;">0.528</td>
+<td>mJ/token</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>on-chip wires: weights to the lanes</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">2.91</td>
+<td style="text-align: right;"></td>
+<td>mJ/token</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>on-chip wires: activations to the lanes</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">0.706</td>
+<td style="text-align: right;">0.112</td>
+<td>mJ/token</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>on-chip wires: KV cache and state to the MAC units</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">0.072</td>
+<td style="text-align: right;">0.072</td>
+<td>mJ/token</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>fixed lanes leaking while idle (no input registers)</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">48.9 (47.7 to 50.6)</td>
+<td>mJ/token</td>
+<td>measured, adjusted (scaled by area share)</td>
+</tr>
+<tr>
+<td><strong>total</strong></td>
+<td style="text-align: right;"><strong>212</strong></td>
+<td style="text-align: right;"><strong>19</strong></td>
+<td style="text-align: right;"><strong>53.7</strong></td>
+<td>mJ/token</td>
+<td>sum of the lines</td>
+</tr>
+<tr>
+<td>of which on the logic dies</td>
+<td style="text-align: right;">3.9</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">53.7</td>
+<td>mJ/token</td>
+<td>D1: the HBM energy is counted in the stacks, though part of it (the I/O) is spent in the PHY on the logic die; we have no source for the split</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Area</strong> (on the logic dies; D1's weights are in HBM stacks beside it)</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>line</th>
+<th style="text-align: right;">D1</th>
+<th style="text-align: right;">D2</th>
+<th style="text-align: right;">D3</th>
+<th>unit</th>
+<th>evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ternary lanes</td>
+<td style="text-align: right;">0.481</td>
+<td style="text-align: right;">0.481</td>
+<td style="text-align: right;">68,108 (67,224 to 70,761)</td>
+<td>mm2</td>
+<td>arithmetic, D3: measured, adjusted (registers removed)</td>
+</tr>
+<tr>
+<td>Hadamard, N = 1024</td>
+<td style="text-align: right;">0.0415</td>
+<td style="text-align: right;">0.0415</td>
+<td style="text-align: right;">0.0415</td>
+<td>mm2</td>
+<td>estimated</td>
+</tr>
+<tr>
+<td>scale multipliers</td>
+<td style="text-align: right;">0.137</td>
+<td style="text-align: right;">0.137</td>
+<td style="text-align: right;">0.137</td>
+<td>mm2</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>MAC units</td>
+<td style="text-align: right;">0.423</td>
+<td style="text-align: right;">0.423</td>
+<td style="text-align: right;">0.423</td>
+<td>mm2</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>SRAM: weights and full-precision tensors (D3: full-precision tensors only)</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">5,993</td>
+<td style="text-align: right;">110</td>
+<td>mm2</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>SRAM: token embedding table</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">292</td>
+<td style="text-align: right;">292</td>
+<td>mm2</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td>SRAM: KV cache and DeltaNet state</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">723</td>
+<td style="text-align: right;">723</td>
+<td>mm2</td>
+<td>arithmetic</td>
+</tr>
+<tr>
+<td><strong>total</strong></td>
+<td style="text-align: right;"><strong>1.08</strong></td>
+<td style="text-align: right;"><strong>7,009</strong></td>
+<td style="text-align: right;"><strong>69,234</strong></td>
+<td>mm2</td>
+<td>sum of the lines</td>
+</tr>
+</tbody>
+</table></div>
+<p>D3's lane lines give the mean of F0..F7 and, in brackets, the lowest and highest of the eight lanes.
+D3's lane area and leakage are for the lanes without their input registers (section 7); its lane energy
+is as measured. D3's memory and SRAM lines hold the full-precision tensors only, plus the embedding
+table on its own line. The HBM energy per bit is an HBM2 figure and probably low for HBM3E (section 6).
+Each line's formula and sources are in <code>results/budget.json</code>.</p>
+<h2 id="budget-3-what-rests-on-the-estimate">3. What rests on the estimate</h2>
+<p>The Hadamard unit at N = 1024 was not laid out (the run stopped in placement, <code>results/fwht.json</code>).
+Its energy per add or subtract, area per add/subtract pair and clock period are a
+straight line in log2 N through the N = 64 and N = 256 points, read at N = 1024: 274.3 fJ per add or subtract
+(N = 64: 216.4, N = 256: 245.3),
+81 um2 per pair (N = 64: 70.1,
+N = 256: 75.5) and 950 ps.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">D1</th>
+<th style="text-align: right;">D2</th>
+<th style="text-align: right;">D3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>estimated share of the energy total</td>
+<td style="text-align: right;">0.003%</td>
+<td style="text-align: right;">0.031%</td>
+<td style="text-align: right;">0.011%</td>
+</tr>
+<tr>
+<td>estimated share of the area total</td>
+<td style="text-align: right;">3.83%</td>
+<td style="text-align: right;">0.0006%</td>
+<td style="text-align: right;">0.000060%</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="budget-4-inputs">4. Inputs</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>input</th>
+<th style="text-align: right;">value</th>
+<th>unit</th>
+<th>evidence</th>
+<th>source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lane R1: clock period, the smallest that closed among those tried (10 ps grid, at most 5 runs)</td>
+<td style="text-align: right;">1,590</td>
+<td>ps</td>
+<td>measured</td>
+<td>results/lane.json:designs.R1.clock_period_ps</td>
+</tr>
+<tr>
+<td>lane R1: nearest period tried below it that failed</td>
+<td style="text-align: right;">1,550</td>
+<td>ps</td>
+<td>measured</td>
+<td>results/lane.json:designs.R1.clock_search.nearest_failing_period_ps</td>
+</tr>
+<tr>
+<td>lane R1: cell area (no fill, no tap cells)</td>
+<td style="text-align: right;">1,512</td>
+<td>um2</td>
+<td>measured</td>
+<td>results/lane.json:designs.R1.cell_area_um2</td>
+</tr>
+<tr>
+<td>lane R1: energy per weight, real activations</td>
+<td style="text-align: right;">65.69</td>
+<td>fJ/weight</td>
+<td>measured</td>
+<td>results/lane.json:designs.R1.energy_vcd_real.per_weight_fj</td>
+</tr>
+<tr>
+<td>mult_s16x16: clock period, the smallest that closed among those tried</td>
+<td style="text-align: right;">780</td>
+<td>ps</td>
+<td>measured</td>
+<td>results/mult.json:designs.mult_s16x16.clock_period_ps</td>
+</tr>
+<tr>
+<td>mult_s16x16: cell area</td>
+<td style="text-align: right;">175.3</td>
+<td>um2</td>
+<td>measured</td>
+<td>results/mult.json:designs.mult_s16x16.cell_area_um2</td>
+</tr>
+<tr>
+<td>mult_s16x16: energy per multiply, operands of the real scale multiplies</td>
+<td style="text-align: right;">607.4</td>
+<td>fJ/op</td>
+<td>measured</td>
+<td>results/mult.json:designs.mult_s16x16.stimuli.scale.energy_vcd.per_operation_fj</td>
+</tr>
+<tr>
+<td>mac_s16x16: clock period, the smallest that closed among those tried</td>
+<td style="text-align: right;">1,070</td>
+<td>ps</td>
+<td>measured</td>
+<td>results/mult.json:designs.mac_s16x16.clock_period_ps</td>
+</tr>
+<tr>
+<td>mac_s16x16: cell area</td>
+<td style="text-align: right;">224.4</td>
+<td>um2</td>
+<td>measured</td>
+<td>results/mult.json:designs.mac_s16x16.cell_area_um2</td>
+</tr>
+<tr>
+<td>mac_s16x16: energy per multiply-accumulate, Gaussian operands</td>
+<td style="text-align: right;">913</td>
+<td>fJ/op</td>
+<td>measured</td>
+<td>results/mult.json:designs.mac_s16x16.stimuli.gaussian.energy_vcd.per_operation_fj</td>
+</tr>
+<tr>
+<td>Hadamard N = 64: energy per add or subtract, Gaussian inputs</td>
+<td style="text-align: right;">216.4</td>
+<td>fJ/op</td>
+<td>measured</td>
+<td>results/fwht.json:designs.fwht_n64.stimuli.gaussian.energy_vcd.per_add_or_subtract_fj</td>
+</tr>
+<tr>
+<td>Hadamard N = 256: energy per add or subtract, Gaussian inputs</td>
+<td style="text-align: right;">245.3</td>
+<td>fJ/op</td>
+<td>measured</td>
+<td>results/fwht.json:designs.fwht_n256.stimuli.gaussian.energy_vcd.per_add_or_subtract_fj</td>
+</tr>
+<tr>
+<td>Hadamard N = 1024: energy per add or subtract</td>
+<td style="text-align: right;">274.3</td>
+<td>fJ/op</td>
+<td>estimated</td>
+<td>results/fwht.json:designs.fwht_n64, results/fwht.json:designs.fwht_n256</td>
+</tr>
+<tr>
+<td>Hadamard N = 1024: cell area per add/subtract pair</td>
+<td style="text-align: right;">81</td>
+<td>um2/pair</td>
+<td>estimated</td>
+<td>results/fwht.json:designs.fwht_n64, results/fwht.json:designs.fwht_n256</td>
+</tr>
+<tr>
+<td>Hadamard N = 1024: clock period</td>
+<td style="text-align: right;">950</td>
+<td>ps</td>
+<td>estimated</td>
+<td>results/fwht.json:designs.fwht_n64, results/fwht.json:designs.fwht_n256</td>
+</tr>
+<tr>
+<td>HBM energy per bit (HBM2: probably low for HBM3E)</td>
+<td style="text-align: right;">3.97</td>
+<td>pJ/bit</td>
+<td>cited</td>
+<td>fgdram-micro2017</td>
+</tr>
+<tr>
+<td>HBM3E bandwidth per stack</td>
+<td style="text-align: right;">1,200,000,000,000</td>
+<td>B/s</td>
+<td>cited</td>
+<td>micron-hbm3e</td>
+</tr>
+<tr>
+<td>SRAM density of a shipped product (Cerebras WSE-3, TSMC 5 nm): on-die SRAM bytes / die area</td>
+<td style="text-align: right;">951,866</td>
+<td>B/mm2</td>
+<td>cited</td>
+<td>cerebras-wse3-hc2024</td>
+</tr>
+<tr>
+<td>SRAM bit cell, N5 high density</td>
+<td style="text-align: right;">0.021</td>
+<td>um2/bit</td>
+<td>cited</td>
+<td>tsmc-n5-sram-isscc2020</td>
+</tr>
+<tr>
+<td>SRAM read energy, 7 nm, 1 MB array</td>
+<td style="text-align: right;">14</td>
+<td>pJ/64 bit</td>
+<td>cited</td>
+<td>tpuv4i-isca2021</td>
+</tr>
+<tr>
+<td>on-chip wire energy per bit per mm</td>
+<td style="text-align: right;">0.02969</td>
+<td>pJ/bit/mm</td>
+<td>cited</td>
+<td>dally-cacm2022, dally-vlsi2018</td>
+</tr>
+<tr>
+<td>largest die: one exposure field</td>
+<td style="text-align: right;">858</td>
+<td>mm2</td>
+<td>cited</td>
+<td>asml-nxe3600d</td>
+</tr>
+<tr>
+<td>silicon area of the largest chip shipped (Cerebras WSE-3)</td>
+<td style="text-align: right;">46,225</td>
+<td>mm2</td>
+<td>cited</td>
+<td>cerebras-wse3-hc2024</td>
+</tr>
+<tr>
+<td>weight terms per token (upper bound on add/subtract)</td>
+<td style="text-align: right;">25,598,361,600</td>
+<td>ops</td>
+<td>arithmetic (file headers)</td>
+<td>results/workload.json:per_token.weight_ops_upper_bound</td>
+</tr>
+<tr>
+<td>scale multiplies per token: 5 per group of 128 weights, as the runtime's dot product does them</td>
+<td style="text-align: right;">999,936,000</td>
+<td>ops</td>
+<td>arithmetic (file headers)</td>
+<td>results/workload.json:per_token.scale_multiplies, prism-llama-cpp</td>
+</tr>
+<tr>
+<td>Hadamard add/subtracts per token, transforms shared by tensors with one input</td>
+<td style="text-align: right;">21,729,280</td>
+<td>ops</td>
+<td>arithmetic (file headers)</td>
+<td>results/workload.json:per_token.hadamard.addsub_shared</td>
+</tr>
+<tr>
+<td>attention multiply-accumulates per token at 8,192 tokens of context</td>
+<td style="text-align: right;">1,610,612,736</td>
+<td>ops</td>
+<td>arithmetic (file headers)</td>
+<td>results/workload.json:per_token.attention.macs_at.8192</td>
+</tr>
+<tr>
+<td>DeltaNet state multiplies per token</td>
+<td style="text-align: right;">150,994,944</td>
+<td>ops</td>
+<td>arithmetic (file headers)</td>
+<td>results/workload.json:per_token.state.multiplies_per_token</td>
+</tr>
+<tr>
+<td>bytes of weights and full-precision tensors read per token</td>
+<td style="text-align: right;">5,704,595,456</td>
+<td>B</td>
+<td>arithmetic (file headers)</td>
+<td>results/workload.json:per_token.streamed_bytes</td>
+</tr>
+<tr>
+<td>bytes of ternary weights read per token (PTQ1_0)</td>
+<td style="text-align: right;">5,599,641,600</td>
+<td>B</td>
+<td>arithmetic (file headers)</td>
+<td>results/workload.json:per_token.weight_bytes</td>
+</tr>
+<tr>
+<td>bytes of the token embedding table (PTQ1_0), looked up, not multiplied</td>
+<td style="text-align: right;">278,118,400</td>
+<td>B</td>
+<td>arithmetic (file headers)</td>
+<td>results/workload.json:storage.packings.PTQ1_0.ternary_bytes, results/workload.json:per_token.weight_bytes</td>
+</tr>
+<tr>
+<td>bytes of the embedding row read per token</td>
+<td style="text-align: right;">1,120</td>
+<td>B</td>
+<td>arithmetic (file headers)</td>
+<td>results/workload.json:per_token.embedding_row_bytes</td>
+</tr>
+<tr>
+<td>activation values a token feeds to the ternary matrices (one per input of each distinct input vector)</td>
+<td style="text-align: right;">2,172,928</td>
+<td>values</td>
+<td>arithmetic (file headers)</td>
+<td>results/workload.json:per_token.hadamard.blocks_shared, results/workload.json:per_token.hadamard.block</td>
+</tr>
+<tr>
+<td>bytes of DeltaNet state read and written per token (FP32)</td>
+<td style="text-align: right;">301,989,888</td>
+<td>B</td>
+<td>arithmetic (file headers)</td>
+<td>results/workload.json:per_token.state.read_write_bytes_f32</td>
+</tr>
+<tr>
+<td>KV cache bytes per token of context, FP16</td>
+<td style="text-align: right;">65,536</td>
+<td>B</td>
+<td>arithmetic (file headers)</td>
+<td>results/workload.json:kv.bytes_per_token.f16</td>
+</tr>
+</tbody>
+</table></div>
+<p>The fixed lanes, all measured (<code>results/lane.json</code>, real activations):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>lane</th>
+<th style="text-align: right;">clock period (ps)</th>
+<th style="text-align: right;">nearest failing (ps)</th>
+<th style="text-align: right;">cell area (um2)</th>
+<th style="text-align: right;">of which sequential (um2)</th>
+<th style="text-align: right;">flip-flops</th>
+<th style="text-align: right;">energy (fJ/weight)</th>
+<th style="text-align: right;">leakage (nW)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F0</td>
+<td style="text-align: right;">740</td>
+<td style="text-align: right;">670</td>
+<td style="text-align: right;">553.6</td>
+<td style="text-align: right;">216.9</td>
+<td style="text-align: right;">744</td>
+<td style="text-align: right;">25.27</td>
+<td style="text-align: right;">393</td>
+</tr>
+<tr>
+<td>F1</td>
+<td style="text-align: right;">750</td>
+<td style="text-align: right;">740</td>
+<td style="text-align: right;">553.1</td>
+<td style="text-align: right;">216.9</td>
+<td style="text-align: right;">744</td>
+<td style="text-align: right;">25.38</td>
+<td style="text-align: right;">392</td>
+</tr>
+<tr>
+<td>F2</td>
+<td style="text-align: right;">760</td>
+<td style="text-align: right;">740</td>
+<td style="text-align: right;">580.1</td>
+<td style="text-align: right;">226.3</td>
+<td style="text-align: right;">776</td>
+<td style="text-align: right;">25.97</td>
+<td style="text-align: right;">414</td>
+</tr>
+<tr>
+<td>F3</td>
+<td style="text-align: right;">720</td>
+<td style="text-align: right;">660</td>
+<td style="text-align: right;">554.5</td>
+<td style="text-align: right;">216.9</td>
+<td style="text-align: right;">744</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">410</td>
+</tr>
+<tr>
+<td>F4</td>
+<td style="text-align: right;">720</td>
+<td style="text-align: right;">660</td>
+<td style="text-align: right;">557.9</td>
+<td style="text-align: right;">216.9</td>
+<td style="text-align: right;">744</td>
+<td style="text-align: right;">25.27</td>
+<td style="text-align: right;">398</td>
+</tr>
+<tr>
+<td>F5</td>
+<td style="text-align: right;">730</td>
+<td style="text-align: right;">680</td>
+<td style="text-align: right;">559.3</td>
+<td style="text-align: right;">216.9</td>
+<td style="text-align: right;">744</td>
+<td style="text-align: right;">25.23</td>
+<td style="text-align: right;">400</td>
+</tr>
+<tr>
+<td>F6</td>
+<td style="text-align: right;">800</td>
+<td style="text-align: right;">730</td>
+<td style="text-align: right;">555.4</td>
+<td style="text-align: right;">216.9</td>
+<td style="text-align: right;">744</td>
+<td style="text-align: right;">25.23</td>
+<td style="text-align: right;">400</td>
+</tr>
+<tr>
+<td>F7</td>
+<td style="text-align: right;">730</td>
+<td style="text-align: right;">670</td>
+<td style="text-align: right;">555.5</td>
+<td style="text-align: right;">216.9</td>
+<td style="text-align: right;">744</td>
+<td style="text-align: right;">25.08</td>
+<td style="text-align: right;">404</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="budget-5-method-in-plain-words">5. Method in plain words</h2>
+<ul>
+<li><strong>Clock and lanes.</strong> A lane takes one group of 128 weights per clock. Its clock period is the smallest
+  period that closed among those tried, on a 10 ps grid, at most 4 or 5 runs; the nearest period tried
+  below it that failed is in the input tables, and a period between the two was not tried.
+  D1 and D2 need weight terms x tok/s / (128 x clock) lanes R1, rounded up. D3 has one hard-wired lane
+  per group, so its lane count does not depend on the rate, and each lane is busy once per token.</li>
+<li><strong>Multipliers, MAC units, Hadamard unit.</strong> Enough units, each doing one operation per clock at its
+  measured period, to keep up with the rate; the same for all three points.</li>
+<li><strong>Energy.</strong> Each count from <code>results/workload.json</code> times the measured energy per operation: lanes
+  per weight term (zero weights included), the 16x16 multiplier per scale multiply (with the operands
+  of the real scale multiplies), five per group of 128 weights as the runtime's
+  <code>ggml_vec_dot_ptq1_0_q8_0_generic</code> does them (<code>ggml/src/ggml-cpu/quants.c</code> at <code>prism-b12178-03ec600</code>):
+  four by the activation scale of each Q8_0 block of 32 and one by the weight scale. The 16-bit MAC per attention and per DeltaNet state multiply, the
+  Hadamard unit per add or subtract. Memory is bytes x 8 x the cited energy per bit, with a write
+  costed as a read; the embedding table is looked up, so a token reads one row of it.</li>
+<li><strong>Wires.</strong> Bits per token x the cited wire energy per bit per mm x an average distance from the
+  layout. D2 is tiled: each of its lanes sits at the centre of the SRAM tile that holds its share of
+  the weights, so a weight bit travels half a tile side, and each activation vector is broadcast over a
+  tree with one tile side of wire per lane. In D3 each column of fixed lanes takes its 128 inputs on a
+  bundle that runs the column, one lane pitch per lane. The KV cache and the state travel half the side
+  of the tile each MAC unit reads. No die crossings are counted.</li>
+<li><strong>Leakage.</strong> D3 adds the leakage of its idle fixed lanes: lanes x measured leakage x the share of the
+  lane's area left without registers. That is about 49 W whatever the rate; per token it
+  is 49 mJ at 1,000 tok/s. Power gating is not designed.
+  SRAM leakage is not counted (section 8), which favours D2.</li>
+<li><strong>Area.</strong> Lanes x cell area (D3: without the input registers), units x measured cell area, and SRAM
+  bytes / the shipped-product density. HBM stacks are off the logic die.</li>
+<li><strong>The integer units stand in for the runtime's floating point.</strong> The model runs its scale
+  multiplies, attention, DeltaNet state and Hadamard transform in floating point; we cost them with
+  16-bit integer units. Whether that keeps the output is the numerics question, not tested here.</li>
+</ul>
+<h2 id="budget-6-what-ifs">6. What-ifs</h2>
+<p>Where two sources disagree, the table uses one and this section shows the other; the last row shows
+a layout the table does not use. These are not in any total above.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>what-if</th>
+<th>line</th>
+<th style="text-align: right;">table</th>
+<th style="text-align: right;">what-if</th>
+<th>unit</th>
+<th>source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1 with HBM at 6.24 pJ/bit instead of 3.97</td>
+<td>D1 energy total</td>
+<td style="text-align: right;">212</td>
+<td style="text-align: right;">331</td>
+<td>mJ/token</td>
+<td><code>ayna-hbm-2026</code></td>
+</tr>
+<tr>
+<td>D1 with HBM at 6.73 pJ/bit instead of 3.97</td>
+<td>D1 energy total</td>
+<td style="text-align: right;">212</td>
+<td style="text-align: right;">356</td>
+<td>mJ/token</td>
+<td><code>ayna-hbm-2026</code></td>
+</tr>
+<tr>
+<td>D2 with SRAM at the macro density 38.1 Mbit/mm2 (no logic) instead of the shipped-product density</td>
+<td>D2 area total</td>
+<td style="text-align: right;">7,009</td>
+<td style="text-align: right;">1,402</td>
+<td>mm2</td>
+<td><code>tsmc-n2-sram-isscc2025</code></td>
+</tr>
+<tr>
+<td>D2 with all lanes in one place: weights travel a third of the side of the square that holds them (25.8 mm), not half a tile side</td>
+<td>D2 weight distribution</td>
+<td style="text-align: right;">2.91</td>
+<td style="text-align: right;">35</td>
+<td>mJ/token</td>
+<td><code>dally-cacm2022</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The HBM figure in the table is HBM2 and probably low for HBM3E. The ETH Zurich model gives 6.24 pJ/bit
+for HBM4 at 4.8 Gb/s per pin. Its comparison of HBM4 against HBM3E is stated at 6.4 Gb/s per pin, where
+it puts HBM3E higher; it prints no HBM3E figure, but it puts HBM4 at 8.0 Gb/s (6.73 pJ/bit) within 0.1%
+of HBM3E at 6.4 Gb/s. These energies are at 8.0 Gb/s per pin or below, while the table's 1.2 TB/s per
+stack assumes more than 9.2 Gb/s per pin. With the SRAM macro
+density D2 needs 2 dies instead of 9. With all lanes in one place D2's
+energy total would be 51.1 mJ instead of 19, so D2 has to be tiled.
+The SRAM read energy is that of a 1 MB array; a tile of 17.6 MB is built from about
+17 such arrays, so no smaller bank is shown.</p>
+<p><strong>Batching.</strong> The headline is batch 1 because the study is about single-stream decode: one request,
+one token at a time. If B requests are decoded together at the same total rate, they share one read of
+the weights (in D2, also the wires from the banks to the lanes); the KV cache, the state, the embedding
+row, the activations and the arithmetic stay per token. Plain arithmetic, not in any total above:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>point</th>
+<th style="text-align: right;">batch</th>
+<th style="text-align: right;">shared weight energy per token (mJ)</th>
+<th style="text-align: right;">energy total per token (mJ)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">181</td>
+<td style="text-align: right;">212</td>
+</tr>
+<tr>
+<td>D1</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">22.6</td>
+<td style="text-align: right;">53.2</td>
+</tr>
+<tr>
+<td>D1</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">5.66</td>
+<td style="text-align: right;">36.2</td>
+</tr>
+<tr>
+<td>D2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">12.9</td>
+<td style="text-align: right;">19</td>
+</tr>
+<tr>
+<td>D2</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1.61</td>
+<td style="text-align: right;">7.76</td>
+</tr>
+<tr>
+<td>D2</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">0.403</td>
+<td style="text-align: right;">6.55</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="budget-7-first-order-checks">7. First-order checks</h2>
+<p>Die count: counted area / 858 mm2, one exposure field (asml-nxe3600d),
+rounded up; whole fields, no yield, no spacing. The headline count takes SRAM at the density of a shipped
+product, Cerebras WSE-3 (0.952 MB/mm2 at 5 nm, logic included); the lower bound takes
+bit cells only. Power density: power on the logic dies at
+1,000 tok/s / counted area. We flag above 1 W/mm2,
+an <strong>unsourced assumption</strong>, used only as a flag.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">D1</th>
+<th style="text-align: right;">D2</th>
+<th style="text-align: right;">D3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>counted area on the logic dies (mm2)</td>
+<td style="text-align: right;">1.08</td>
+<td style="text-align: right;">7,009</td>
+<td style="text-align: right;">69,234</td>
+</tr>
+<tr>
+<td>dies, SRAM at the shipped-product density (headline)</td>
+<td style="text-align: right;"><strong>1</strong></td>
+<td style="text-align: right;"><strong>9</strong></td>
+<td style="text-align: right;"><strong>81</strong></td>
+</tr>
+<tr>
+<td>dies, SRAM at bit cells only (lower bound)</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">80</td>
+</tr>
+<tr>
+<td>power on the logic dies (W)</td>
+<td style="text-align: right;">3.9</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">53.7</td>
+</tr>
+<tr>
+<td>power density (W/mm2)</td>
+<td style="text-align: right;">3.61</td>
+<td style="text-align: right;">0.00272</td>
+<td style="text-align: right;">0.000775</td>
+</tr>
+<tr>
+<td>power in the HBM stacks (W)</td>
+<td style="text-align: right;">208 (34.6 per stack)</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>verdict</td>
+<td style="text-align: right;"><strong>flagged</strong></td>
+<td style="text-align: right;"><strong>plausible</strong></td>
+<td style="text-align: right;"><strong>negative</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>D1, flagged.</strong> The counted cells are 1.08 mm2 at 3.6 W/mm2, above the 1 W/mm2 assumption; spread over 4 mm2 or more they are not. The die of a chip with 6 HBM stacks is set by the HBM interfaces and I/O, which are not counted. Plausible to package as one logic die and 6 stacks, if the logic is spread out.</li>
+<li><strong>D2, plausible.</strong> 9 reticle fields of SRAM and lanes (7,009 mm2, 0.15 of the silicon of the largest chip shipped, Cerebras WSE-3) at 0.003 W/mm2: a multi-die or wafer-scale part. The links between the dies are not counted.</li>
+<li><strong>D3, negative result.</strong> 81 reticle-sized dies of fixed logic for one model (69,234 mm2, 1.5 times the silicon of Cerebras WSE-3, the largest chip shipped); power density is low (0.0008 W/mm2), and the idle leakage of the hard-wired lanes is 49 W whatever the rate. The headline lane is the measured fixed lane with its
+  registers removed: cell area minus sequential area. Each measured lane registers its own inputs and
+  its sums, and an array of 200 million would not; its inputs would come from registers shared across
+  the lanes, which the broadcast line covers. No sum registers are added, since a lane computes once
+  per token and nothing in the data needs them; they would add 3,266 mm2
+  (85 dies). The lanes <strong>as measured</strong>, registers and all, need
+  <strong>132 dies</strong> and leak 80 W. The energy per weight
+  is kept as measured, registers included, because the power report charges an input net's switching to
+  the register that drives it. Leakage is the measured idle leakage of a lane times its area share
+  without registers, so the 49 W rests on that scaling (measured, adjusted, not measured), from a predictive kit at its typical corner and 25 C. Power gating is not
+  designed, and we give no gated figure.</li>
+</ul>
+<h2 id="budget-8-not-included">8. Not included</h2>
+<ul>
+<li>the DeltaNet block in fixed point: not designed; its state multiplies are costed with the 16-bit MAC.</li>
+<li>whole-model numerics: no check that 16-bit integer MACs and the integer Hadamard unit keep the model's output.</li>
+<li>the vision tower: text only.</li>
+<li>prefill: decode only, batch 1.</li>
+<li>interconnect between dies: not designed; D2 and D3 need it, and the distribution and broadcast lines count no die crossings.</li>
+<li>gathering the output vectors from the lanes: the reduction across a row is not laid out, so the width and place of the outputs are not fixed.</li>
+<li>wires from the HBM interface to the lanes in D1: the logic die is sized by its HBM interfaces, which are not laid out, so the distance is unknown.</li>
+<li>control: no sequencer, address generation or scheduling logic was laid out.</li>
+<li>clock tree beyond the lane layouts: only the clock buffers inside each measured block are counted.</li>
+<li>I/O: no HBM interface, pads or chip-to-chip links; the HBM energy per bit covers the whole access, its I/O included, so part of it is spent in the PHY on the logic die.</li>
+<li>test: no scan or built-in self-test.</li>
+<li>the reduction of group sums across a row and the output accumulation: each lane gives four sums of 32 weights; adding them across the groups of a row was not laid out.</li>
+<li>normalization, softmax, SiLU, RoPE, the sigmoid gates and the 1.1M MLP gate multiplies: elementwise work, not laid out.</li>
+<li>the DeltaNet convolution state: small next to the lines shown (1.5M values).</li>
+<li>the shared column registers that D3 assumes: the headline D3 lane drops its own input registers on the assumption that registers shared by each column of lanes hold the inputs; those shared registers are neither laid out nor counted in area, energy or leakage.</li>
+<li>the multiplies of the full-precision ssm_alpha and ssm_beta matrices: 48 of each, 5120 x 48, F32: 23.6M weights multiplied every token. Their bytes are read in the memory lines, but their multiplies are not costed.</li>
+<li>SRAM leakage: we found no primary source for SRAM leakage per bit at 7 nm or 5 nm. Leaving it out favours D2, which holds about six times as many SRAM bytes as D3; D3's lane leakage is counted.</li>
+<li>leakage of idle multipliers and of the Hadamard unit: units are sized to be busy at the chosen rate; only the idle fixed lanes of D3 are costed.</li>
+<li>the draft head: plain decoding.</li>
+</ul>
+<h2 id="budget-9-predictions">9. Predictions</h2>
+<p>9 of the 12 predictions this step can test are inside their range. 5 verdicts
+include the Hadamard unit at N = 1024, which was not laid out. We recompute each with the estimated part
+removed and with it ten times larger: a verdict that changes is marked <strong>estimated</strong>; the others include
+the estimate but cannot change. The
+predictions were frozen on 2026-11-24 and are not changed; <code>results/predictions.json</code> is not
+changed by this step either.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>claim</th>
+<th>predicted</th>
+<th>obtained</th>
+<th>verdict</th>
+<th>how</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P22</td>
+<td>Share of arithmetic energy per token that is not ternary add/subtract, one request at 8K context, FP16 KV cache</td>
+<td>0.6 (0.35 to 0.85) share</td>
+<td>0.569 (with fixed lanes (D3): 0.775)</td>
+<td><strong>inside</strong> (includes the estimate; cannot change)</td>
+<td>(scale, 5 per group, + Hadamard + attention + state) / (those + ternary lanes R1), 8,192 tokens; memory and leakage excluded (estimated)</td>
+</tr>
+<tr>
+<td>P23</td>
+<td>Context length at which attention arithmetic uses as much energy as ternary arithmetic, FP16 KV cache</td>
+<td>5,000 (2,000 to 13,000) tokens</td>
+<td>9,368 (with fixed lanes (D3): 3,591)</td>
+<td><strong>inside</strong></td>
+<td>ternary lane energy R1 / (attention MACs per context token x MAC energy) (arithmetic)</td>
+</tr>
+<tr>
+<td>P24</td>
+<td>DeltaNet state arithmetic as a share of arithmetic energy per token, one request at 8K context</td>
+<td>0.08 (0.03 to 0.2) share</td>
+<td>0.0353 (with fixed lanes (D3): 0.0481)</td>
+<td><strong>inside</strong> (includes the estimate; cannot change)</td>
+<td>state / arithmetic energy, lanes R1, 8,192 tokens (estimated)</td>
+</tr>
+<tr>
+<td>P25</td>
+<td>Hadamard transforms as a share of arithmetic energy per token, one request at 8K context</td>
+<td>0.01 (0.003 to 0.05) share</td>
+<td>0.00153 (with fixed lanes (D3): 0.00208)</td>
+<td><strong>below</strong> (estimated)</td>
+<td>Hadamard / arithmetic energy, lanes R1, 8,192 tokens; N = 1024 estimated (estimated)</td>
+</tr>
+<tr>
+<td>P28</td>
+<td>Area of a lane hard-wired to one real group of 128 weights, relative to a reloadable lane (both placed and routed on ASAP7, one group per clock)</td>
+<td>0.5 (0.3 to 0.8) ratio</td>
+<td>0.462 (against R1: 0.37; F min / R2: 0.457; F max / R2: 0.48)</td>
+<td><strong>inside</strong></td>
+<td>mean cell area of F0..F7 / cell area of R2 (measured)</td>
+</tr>
+<tr>
+<td>P29</td>
+<td>Fixed-weight store as logic on ASAP7: weights per mm2 of placed and routed cells</td>
+<td>35 (15 to 70) million weights per mm2</td>
+<td>0.229 (F0..F7 min: 0.221; F0..F7 max: 0.231; without input registers: 0.376)</td>
+<td><strong>below</strong></td>
+<td>128 weights / mean cell area of F0..F7 (um2), = million weights per mm2 (measured)</td>
+</tr>
+<tr>
+<td>P30</td>
+<td>Silicon area of D2 relative to D3 (cost of reloadable weights)</td>
+<td>3 (1.5 to 6) ratio</td>
+<td>0.101 (SRAM at bit cells only: 0.0164)</td>
+<td><strong>below</strong> (includes the estimate; cannot change)</td>
+<td>D2 area total / D3 area total, SRAM at the shipped-product density (estimated)</td>
+</tr>
+<tr>
+<td>P31</td>
+<td>Dies in D2 (all 26.9B weights reloadable on the die)</td>
+<td>6 (3 to 10) dies</td>
+<td>9 (SRAM at bit cells only (lower bound): 2)</td>
+<td><strong>inside</strong> (includes the estimate; cannot change)</td>
+<td>ceil(D2 area total / one exposure field), SRAM at the shipped-product density (estimated)</td>
+</tr>
+<tr>
+<td>P32</td>
+<td>Energy of the reloadable ternary lane per weight, placed and routed on ASAP7, activity from real activations</td>
+<td>20 (8 to 60) fJ per weight</td>
+<td>55.2 (R1: 65.7)</td>
+<td><strong>inside</strong></td>
+<td>R2 energy per weight, real activations (measured)</td>
+</tr>
+<tr>
+<td>P33</td>
+<td>Energy of the fixed ternary lane per weight, same conditions</td>
+<td>10 (4 to 30) fJ per weight</td>
+<td>25.2 (F0..F7 min: 24; F0..F7 max: 26)</td>
+<td><strong>inside</strong></td>
+<td>mean of F0..F7 energy per weight, real activations (measured)</td>
+</tr>
+<tr>
+<td>P34</td>
+<td>Minimum clock period of the reloadable lane on ASAP7 (typical corner)</td>
+<td>1,100 (700 to 1,800) ps</td>
+<td>920 (R1: 1,590)</td>
+<td><strong>inside</strong></td>
+<td>R2 clock period: the smallest that closed among those tried (10 ps grid, at most 5 runs) (measured)</td>
+</tr>
+<tr>
+<td>P35</td>
+<td>Energy of one 16x16-bit multiply relative to one ternary weight in the reloadable lane</td>
+<td>25 (10 to 60) ratio</td>
+<td>13 (real scale operands / R2: 11)</td>
+<td><strong>inside</strong></td>
+<td>mult_s16x16 energy, uniform operands / R2 energy per weight (measured)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Not tested here:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P01</td>
+<td>a workload or numerics experiment, not this step</td>
+</tr>
+<tr>
+<td>P02</td>
+<td>a workload or numerics experiment, not this step</td>
+</tr>
+<tr>
+<td>P03</td>
+<td>a workload or numerics experiment, not this step</td>
+</tr>
+<tr>
+<td>P04</td>
+<td>a workload or numerics experiment, not this step</td>
+</tr>
+<tr>
+<td>P05</td>
+<td>a workload or numerics experiment, not this step</td>
+</tr>
+<tr>
+<td>P06</td>
+<td>a workload or numerics experiment, not this step</td>
+</tr>
+<tr>
+<td>P07</td>
+<td>a workload or numerics experiment, not this step</td>
+</tr>
+<tr>
+<td>P08</td>
+<td>needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published</td>
+</tr>
+<tr>
+<td>P09</td>
+<td>needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published</td>
+</tr>
+<tr>
+<td>P10</td>
+<td>needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published</td>
+</tr>
+<tr>
+<td>P11</td>
+<td>needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published</td>
+</tr>
+<tr>
+<td>P12</td>
+<td>needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published</td>
+</tr>
+<tr>
+<td>P13</td>
+<td>the table fixes tokens/s and sizes the HBM to it; an achieved speed needs an efficiency we do not model</td>
+</tr>
+<tr>
+<td>P14</td>
+<td>needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published</td>
+</tr>
+<tr>
+<td>P15</td>
+<td>the table fixes tokens/s; D2's own speed needs a model of the layer chain</td>
+</tr>
+<tr>
+<td>P16</td>
+<td>needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published</td>
+</tr>
+<tr>
+<td>P17</td>
+<td>needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published</td>
+</tr>
+<tr>
+<td>P18</td>
+<td>the table fixes tokens/s for all three points</td>
+</tr>
+<tr>
+<td>P19</td>
+<td>the edge LPDDR point is not in this step</td>
+</tr>
+<tr>
+<td>P20</td>
+<td>the draft head is not in this step</td>
+</tr>
+<tr>
+<td>P21</td>
+<td>the draft head is not in this step</td>
+</tr>
+<tr>
+<td>P26</td>
+<td>the table holds context and tokens/s fixed; the ratio would only repeat the traffic arithmetic of the prediction's basis</td>
+</tr>
+<tr>
+<td>P27</td>
+<td>needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published</td>
+</tr>
+<tr>
+<td>P36</td>
+<td>needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published</td>
+</tr>
+<tr>
+<td>P37</td>
+<td>needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published</td>
+</tr>
+<tr>
+<td>P38</td>
+<td>needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published</td>
+</tr>
+<tr>
+<td>P39</td>
+<td>E2 is capped at 15 W; D3 here draws more than that in idle leakage alone, so it is not E2</td>
+</tr>
+<tr>
+<td>P40</td>
+<td>needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published</td>
+</tr>
+<tr>
+<td>P41</td>
+<td>needs a GPU model or a ratio against a GPU; this step shows GPU figures only as published</td>
+</tr>
+<tr>
+<td>P42</td>
+<td>not in this step</td>
+</tr>
+<tr>
+<td>P43</td>
+<td>not in this step</td>
+</tr>
+</tbody>
+</table></div></section><section class="doc" id="sources"><p class="docpath">docs/sources.md</p><h1 id="sources-sources">Sources</h1>
+<p>Every figure from outside this repo has a key that resolves to a row here. We read the pages on
+2026-11-24 unless noted. Confidence: <strong>V</strong> vendor or project page, <strong>P</strong> paper or preprint,
+<strong>C</strong> code or file read at a pinned commit. Quotes are verbatim.</p>
+<p>Constants with no public source have the mark <strong>assumption</strong> where we use them, and we sweep them.</p>
+<h2 id="sources-the-model-primary-sources">The model (primary sources)</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>key</th>
+<th>what we take from it</th>
+<th>source</th>
+<th>quote</th>
+<th>conf.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bonsai25-hf</td>
+<td>headers of six GGUF files (type, shape and bytes of every tensor, the metadata), and the weights of one file</td>
+<td>huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF at <code>28a7093c</code></td>
+<td>header of <code>Ternary-Bonsai-2.5-27B-PTQ1_0.gguf</code>: 851 tensors, 5,993,834,848 bytes</td>
+<td>C</td>
+</tr>
+<tr>
+<td>bonsai2-hf</td>
+<td>headers of the Bonsai 2 family: 27B at <code>839bd570</code>, 9B at <code>82265ccc</code>, 4B at <code>50ebba61</code>, 2B at <code>a6032a50</code>; the weights of the 2B file</td>
+<td>huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf and the 9B, 4B and 2B repositories</td>
+<td>pinned in <code>data/models.yaml</code></td>
+<td>C</td>
+</tr>
+<tr>
+<td>bonsai25-whitepaper</td>
+<td>parameter totals, context, the plain and draft speed tables, how the speeds were measured, kernel validation figures</td>
+<td><code>bonsai-2-5-27b-whitepaper.pdf</code> in github.com/PrismML-Eng/Bonsai-demo at <code>71cbcc8</code></td>
+<td>"24.35B language (64 blocks) + 0.47B vision tower (27 blocks) + 2.54B embedding/lm-head = 27.36B total"; "Decode is llama-bench tg128 and prefill is pp2048, batch 1, one GPU, flash attention on, five repetitions in two order-swapped runs (run-to-run spread under 1%)."; "bits per weight is file size over the 26.9B language-model parameters."</td>
+<td>V</td>
+</tr>
+<tr>
+<td>bonsai2-whitepaper</td>
+<td>the ternary format, the full-precision tensors, the storage table, the rotation, the speed and energy table of September 2026 and how energy was measured</td>
+<td><code>bonsai-2-27b-whitepaper.pdf</code> in the same repository at <code>71cbcc8</code></td>
+<td>"which constitutes only 0.0976% of the language model, or 52 MB at bf16. It moves the ternary model from 1.71 to 1.72 bits per weight."; "On the M5 Pro, the ternary model sustains 27.7 tok/s, corresponding to ≈201 GB/s of weight traffic and indicating a decode path dominated by memory bandwidth."; "On NVIDIA, nvidia-smi reports board power including HBM/GDDR; the mWh/token column of Table 5 is that figure, total, with no idle subtraction."</td>
+<td>V</td>
+</tr>
+<tr>
+<td>bonsai-demo-docs</td>
+<td>KV-cache sizes, the three packings, the draft-head settings</td>
+<td><code>README.md</code>, <code>KV-CACHE.md</code>, <code>MODEL-FORMATS.md</code>, <code>SPECULATIVE.md</code> in github.com/PrismML-Eng/Bonsai-demo at <code>71cbcc8</code></td>
+<td>"The FP16 KV cache costs 64 KiB per token (~6.3 GiB at 100K)"; "from 64 KiB per token to about 18 KiB per token on the 27B"</td>
+<td>V</td>
+</tr>
+<tr>
+<td>prism-llama-cpp</td>
+<td>the block layouts of PTQ1_0 and PQ2_0 and their reference decoders; the scale multiplies of the dot product (4 by activation-block scales and 1 by the weight scale per 128-weight group). Kernel read on 2026-11-28</td>
+<td>github.com/PrismML-Eng/llama.cpp at tag <code>prism-b12178-03ec600</code>, <code>ggml/src/ggml-common.h</code>, <code>ggml/src/ggml-quants.c</code>, and <code>ggml_vec_dot_ptq1_0_q8_0_generic</code> in <code>ggml/src/ggml-cpu/quants.c</code> (lines 289 to 345)</td>
+<td>"uint8_t qs[(QK_PTQ1_0 - 4*QK_PTQ1_0/64)/5]; // 24 B, 5 trits per byte -&gt; 120 values"; "Four Q8_0 blocks cover one 128-wide PTQ1_0 block."; "sumi += d1 * sumi_block;"; "sumf += d0 * sumi;"</td>
+<td>C</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="sources-constants-of-the-budget-table-docs02_budgetmd">Constants of the budget table (docs/02_budget.md)</h2>
+<p>Read on 2026-11-27. The values the table uses are in <code>data/budget_inputs.yaml</code>, each with its key.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>key</th>
+<th>what we take from it</th>
+<th>source</th>
+<th>quote</th>
+<th>conf.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fgdram-micro2017</td>
+<td>HBM energy per bit, 3.97 pJ/bit: the value the table uses, probably low for HBM3E. It is HBM2; the ETH Zurich model (ayna-hbm-2026) puts HBM3E above HBM4 at 6.4 Gb/s per pin. The figure covers the whole access, I/O included, so part of it is spent in the PHY on the logic die</td>
+<td>M. O'Connor et al. (NVIDIA), "Fine-Grained DRAM: Energy-Efficient DRAM for Extreme Bandwidth Systems", MICRO 2017, research.nvidia.com/sites/default/files/pubs/2017-10_Fine-Grained-DRAM%3A-Energy-Efficient/oconnor_and_chatterjee.micro2017.pdf</td>
+<td>"The energy to access a bit in HBM2 is approximately 3.97 pJ/bit,"</td>
+<td>P</td>
+</tr>
+<tr>
+<td>ayna-hbm-2026</td>
+<td>what-ifs 1 and 2. 6.24 pJ/bit is HBM4 at 4.8 Gb/s per pin, the lowest modelled HBM4 read energy; the paper's comparison of HBM4 against HBM3E is stated at 6.4 Gb/s per pin, where HBM3E is higher. These energies are at 8.0 Gb/s per pin or below, while the table's 1.2 TB/s per stack (micron-hbm3e) assumes more than 9.2 Gb/s. 6.73 pJ/bit is HBM4 at 8.0 Gb/s per pin, which the paper puts within 0.1% of HBM3E at 6.4 Gb/s per pin, so modelled HBM3E at 6.4 Gb/s is about 6.73 pJ/bit (arithmetic on two quoted sentences; the paper prints no HBM3E pJ/bit in its text or captions). A model validated against H200 HBM3E power, with standby power included. Read again on 2026-11-28</td>
+<td>A. Olgun et al. (ETH Zurich), "Understanding the Power Consumption of Modern High Bandwidth Memory", arXiv:2610.14244v1, arxiv.org/html/2610.14244v1</td>
+<td>"at 6.4 Gbps/pin data rate, HBM4’s lower supply voltages reduce read energy per bit by 3.7%, 5.3%, and 9.5% compared to HBM3E"; "read energy per bit increases with data rate for both HBM3E and HBM4 (e.g., from 6.24 to 6.73 pJ/bit between 4.8 and 8.0 Gbps/pin for HBM4 at VDDC=1.05 V/VDDQ=0.9 V)"; "HBM4 at its maximum 8.0 Gbps/pin data rate consumes similar energy per bit (to within 0.1%) as HBM3E at its maximum 6.4 Gbps/pin for (VDDC=1.05 V, VDDQ=0.9 V)"</td>
+<td>P</td>
+</tr>
+<tr>
+<td>micron-hbm3e</td>
+<td>HBM3E bandwidth per stack: 1.2 TB/s</td>
+<td>micron.com/products/memory/hbm/hbm3e</td>
+<td>"Micron’s HBM3E 8-high and 12-high solutions deliver an industry-leading bandwidth of more than 1.2 TB/s per placement. HBM3E has 1024 IO pins and the HBM3E pin speed of greater than 9.2Gbps achieves a rate higher than 1.2TB/s"</td>
+<td>V</td>
+</tr>
+<tr>
+<td>tsmc-n5-sram-isscc2020</td>
+<td>SRAM bit cell at N5: 0.021 um2, used for the lower bound on SRAM area (bit cells only)</td>
+<td>J. Chang et al. (TSMC), "A 5nm 135Mb SRAM in EUV and High-Mobility-Channel FinFET Technology ...", ISSCC 2020, paper 15.1, ieeexplore.ieee.org/document/9062967</td>
+<td>"This work reports a 0.021 μm2 high-density SRAM bit cell for a leading edge 5nm technology"</td>
+<td>P</td>
+</tr>
+<tr>
+<td>tsmc-n2-sram-isscc2025</td>
+<td>what-if 2: macro density of the same 0.021 um2 bit cell with its periphery, 38.1 Mbit/mm2 (N2)</td>
+<td>ISSCC 2025 press kit, Session 29 highlights, on T.-Y. J. Chang et al. (TSMC), paper 29.1; brass-cello-lj3p.squarespace.com/s/ISSCC2025PressKit.pdf</td>
+<td>"The high-density SRAM macro, featuring a 0.021μm2 high-density (HD) SRAM bitcell in a 2nm nanosheet CMOS, achieves a bit density of 38.1Mb/mm2: a ~10% improvement over the prior 3nm FinFET CMOS technology."</td>
+<td>P</td>
+</tr>
+<tr>
+<td>tpuv4i-isca2021</td>
+<td>SRAM read energy at 7 nm: 14 pJ per 64-bit access for a 1 MB array, the table's value; a lane's tile of D2 is built from such arrays</td>
+<td>N. P. Jouppi et al. (Google), "Ten Lessons From Three Generations Shaped Google's TPUv4i", ISCA 2021, Table 2; copy at cs.cmu.edu/~18742/papers/Jouppi2021.pdf</td>
+<td>"Table 2. Energy per Operation: 45 nm [16] vs 7 nm. Memory is pJ per 64-bit access."; rows "8 KB SRAM 10.000 7.500 1.3" and "1 MB SRAM1 100.000 14.000 7.1"; footnote: "Horowitz’s 1 MB SRAM power is a single bank SRAM. Most would use multiple banks, which explains the 7.1 reduction in 1MB SRAM going from 45 to 7."</td>
+<td>P</td>
+</tr>
+<tr>
+<td>cerebras-wse3-hc2024</td>
+<td>shipped-product SRAM density, the table's value: 44 GB of on-chip SRAM on 46,225 mm2 of silicon, TSMC 5 nm, so 0.952 MB/mm2 with the cores and fabric included (we read GB as 10^9 bytes); and the silicon area of the largest chip shipped, used in the die checks. Read on 2026-11-28</td>
+<td>S. Lie (Cerebras), "Wafer-Scale AI: GPU Impossible Performance", Hot Chips 2024, hc2024.hotchips.org/assets/program/conference/day2/72_HC2024.Cerebras.Sean.v03.final.pdf</td>
+<td>"46,225 mm2 silicon"; "44 Gigabytes of on-chip memory"; "5nm TSMC process"; "48kB SRAM per core"</td>
+<td>V</td>
+</tr>
+<tr>
+<td>dally-cacm2022</td>
+<td>on-chip wire energy, the table's value: 1.9 pJ to move 64 bits 1 mm, so 29.7 fJ per bit per mm (77 pJ for 64 bits over 40 mm gives 30.1). The column names no process node; it describes chips of 2022, and dally-vlsi2018 argues the figure does not fall with scaling. Read on 2026-11-28</td>
+<td>W. J. Dally (NVIDIA), "On the Model of Computation: Point", Communications of the ACM 65(9), September 2022, 30-32, doi 10.1145/3548783, cacm.acm.org/opinion/on-the-model-of-computation-point/</td>
+<td>"A 32-bit add operation takes only 20fJ and 150ps. Moving the two 32-bit words to feed this operation 1mm takes 1.9pJ and 400ps. Moving the 64 bits 40mm from corner to corner on a 400mm2 chip takes 77pJ and 16ns."</td>
+<td>P</td>
+</tr>
+<tr>
+<td>dally-vlsi2018</td>
+<td>why the wire energy per mm is taken as node-independent: wire capacitance per mm does not scale and supply voltage scales slowly; its range, 20 to 40 fJ per bit per mm, contains the table's value. Read on 2026-11-28</td>
+<td>W. J. Dally et al. (NVIDIA), "Hardware-Enabled Artificial Intelligence", 2018 Symposium on VLSI Circuits, research.nvidia.com/sites/default/files/pubs/2018-06_Hardware-Enabled-Artificial-Intelligence/VLSI2018_HardwareAI.pdf.PDF</td>
+<td>"Energy consumption in a CMOS-driven wire is ~ CV2, where C is the capacitance per unit length of a wire (about 200fF/mm and independent of scaling) and V is the supply voltage. In present day chips, energy efficiency for on-chip wires is between 20-40 fJ/bit-mm, and it will not improve, since supply voltages are scaling very slowly."</td>
+<td>P</td>
+</tr>
+<tr>
+<td>asml-nxe3600d</td>
+<td>the largest die: one exposure field, 26 mm x 33 mm</td>
+<td>asml.com/en/products/euv-lithography-systems/twinscan-nxe-3600d</td>
+<td>"The NXE platform uses 13.5 nm EUV light, generated by a tin-based plasma source, to expose 300 mm wafers with a max exposure field size of 26 mm x 33 mm."</td>
+<td>V</td>
+</tr>
+<tr>
+<td>asap7-2016</td>
+<td>the kit every measured block is laid out in is predictive</td>
+<td>L. T. Clark et al., "ASAP7: A 7-nm finFET predictive process design kit", Microelectronics Journal 53 (2016) 105-115, doi 10.1016/j.mejo.2016.04.006</td>
+<td>"We describe a 7-nm predictive process design kit (PDK) called the ASAP7 PDK, developed in collaboration with ARM Ltd. for academic use."</td>
+<td>P</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="sources-our-earlier-studies">Our earlier studies</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>key</th>
+<th>what we take from it</th>
+<th>source</th>
+<th>conf.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dsv41-study</td>
+<td>the method: workload from code, one simulator for every platform, calibration, adversarial review</td>
+<td>github.com/Aercrist/dsv41-accel-study</td>
+<td>C</td>
+</tr>
+<tr>
+<td>inkling-study</td>
+<td>the simulator's shared parts, the pre-registration, the place-and-route flow</td>
+<td>Aercrist, Inkling 2 Small study</td>
+<td>C</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="sources-how-we-checked-the-copied-figures">How we checked the copied figures</h2>
+<p><code>tools/check_published.py</code> extracts the text of the two whitepapers with <code>pdftotext</code> and confirms
+that each table row in <code>data/published.yaml</code> is in the PDF with the same numbers. The result is in
+<code>results/published_check.json</code>.</p></section><section class="doc" id="factsheet"><p class="docpath">docs/note_factsheet.md</p><h1 id="factsheet-fact-sheet-of-the-technical-note-on-the-ternary-bonsai-lane">Fact sheet of the technical note on the Ternary Bonsai lane</h1>
+<p>One row per number in the note, generated by <code>scripts/export_bonsai_note.py</code> from the committed files of
+<code>Aercrist/bonsai27-core-study</code> at <code>8493619</code>. Table rows on the page (lanes, units, budget lines,
+predictions) are generated from the same files; their sources are the result paths named in the rows below.</p>
+<p>Evidence classes: measured (placed and routed on ASAP7 and reported by the tools, power from zero-delay
+gate-level simulation of the routed netlist, and the counts of the simulation checks), counted (from the
+headers or weights of the model files), cited (a published constant, key in the study's docs/sources.md),
+arithmetic (computed from other rows; formula or source given), estimated (rests on the Hadamard unit at
+N = 1024, which was not laid out).</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>key</th>
+<th>value</th>
+<th>meaning</th>
+<th>evidence</th>
+<th>source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>params</td>
+<td>26.9 billion</td>
+<td>parameters of the language model</td>
+<td>counted</td>
+<td>results/workload.json:params (sum of ternary_blocks, ternary_embedding, ternary_head, full_precision)</td>
+</tr>
+<tr>
+<td>groupWeights</td>
+<td>128 weights</td>
+<td>ternary weights per group, one FP16 scale per group</td>
+<td>counted</td>
+<td>results/lane.json:block; docs/01_workload.md section 2</td>
+</tr>
+<tr>
+<td>groupBytes</td>
+<td>28 bytes</td>
+<td>bytes of a PTQ1_0 group: 26 bytes of weights and a 2-byte FP16 scale</td>
+<td>counted</td>
+<td>results/budget.json:points.D1.lane_choice; results/workload.json:storage.packings.PTQ1_0.ternary_bits_per_weight (1.75 x 128 / 8)</td>
+</tr>
+<tr>
+<td>packedBytes</td>
+<td>26 bytes</td>
+<td>packed weight bytes of a group, without the scale</td>
+<td>counted</td>
+<td>rtl/lane/ptq1_0_unpack.sv header</td>
+</tr>
+<tr>
+<td>qsBytes</td>
+<td>24 bytes</td>
+<td>bytes that hold five base-3 digits each</td>
+<td>counted</td>
+<td>rtl/lane/ptq1_0_unpack.sv header</td>
+</tr>
+<tr>
+<td>trits5</td>
+<td>five</td>
+<td>weights per byte in the first 24 bytes</td>
+<td>counted</td>
+<td>rtl/lane/ptq1_0_unpack.sv header</td>
+</tr>
+<tr>
+<td>subWeights</td>
+<td>32 weights</td>
+<td>weights per sub-block: the runtime quantizes activations to int8 in blocks of 32</td>
+<td>counted</td>
+<td>rtl/lane/ternary_lane.sv header (ggml_vec_dot_ptq1_0_q8_0_generic)</td>
+</tr>
+<tr>
+<td>sums</td>
+<td>4 sums</td>
+<td>integer sums a lane produces per group</td>
+<td>counted</td>
+<td>results/lane.json:block</td>
+</tr>
+<tr>
+<td>sumBits</td>
+<td>14 bits</td>
+<td>width of one sum: 8 + log2(32) + 1</td>
+<td>arithmetic</td>
+<td>rtl/lane/ternary_lane.sv (SW = XW + clog2(SUB) + 1)</td>
+</tr>
+<tr>
+<td>xBits</td>
+<td>8 bits</td>
+<td>activation width</td>
+<td>counted</td>
+<td>rtl/lane/ternary_lane.sv (XW = 8)</td>
+</tr>
+<tr>
+<td>xPortBits</td>
+<td>1,024 bits</td>
+<td>activation bits on the pins of a reloadable lane per clock: 128 x 8</td>
+<td>arithmetic</td>
+<td>rtl/lane/ternary_lane.sv</td>
+</tr>
+<tr>
+<td>wPortBits</td>
+<td>256 bits</td>
+<td>weight-code bits on the pins of R2 per clock: 128 x 2</td>
+<td>arithmetic</td>
+<td>rtl/lane/ternary_lane.sv</td>
+</tr>
+<tr>
+<td>qPortBits</td>
+<td>208 bits</td>
+<td>weight bits on the pins of R1 per clock: 26 x 8</td>
+<td>arithmetic</td>
+<td>rtl/lane/ternary_lane_packed.sv</td>
+</tr>
+<tr>
+<td>sumPortBits</td>
+<td>56 bits</td>
+<td>sum bits out of a lane per clock: 4 x 14</td>
+<td>arithmetic</td>
+<td>rtl/lane/ternary_lane.sv</td>
+</tr>
+<tr>
+<td>weightTerms</td>
+<td>25.6 billion</td>
+<td>weight terms (weight times activation) per decoded token</td>
+<td>counted</td>
+<td>results/workload.json:per_token.weight_ops_upper_bound</td>
+</tr>
+<tr>
+<td>bytesToken</td>
+<td>5.70 GB</td>
+<td>bytes of weights and full-precision tensors read per token</td>
+<td>counted</td>
+<td>results/workload.json:per_token.streamed_bytes</td>
+</tr>
+<tr>
+<td>zeroPct</td>
+<td>32.8 %</td>
+<td>share of the ternary weights that are zero</td>
+<td>counted</td>
+<td>results/weights.json:bonsai25_27b.share.zero</td>
+</tr>
+<tr>
+<td>groups42Pct</td>
+<td>97.2 %</td>
+<td>share of groups holding exactly 42 zeros</td>
+<td>counted</td>
+<td>results/weights.json:bonsai25_27b.zeros_per_group.share_at_mode</td>
+</tr>
+<tr>
+<td>zerosGroup</td>
+<td>42 zeros</td>
+<td>zeros in almost every group, and the most in any group</td>
+<td>counted</td>
+<td>results/weights.json:bonsai25_27b.zeros_per_group</td>
+</tr>
+<tr>
+<td>nonzeroGroup</td>
+<td>86 weights</td>
+<td>non-zero weights in such a group</td>
+<td>counted</td>
+<td>results/weights.json:bonsai25_27b.zeros_per_group.nonzero_at_mode</td>
+</tr>
+<tr>
+<td>rotated</td>
+<td>401 tensors</td>
+<td>matrices whose input is rotated by the Hadamard transform</td>
+<td>counted</td>
+<td>results/workload.json:per_token.hadamard.rotated_tensors</td>
+</tr>
+<tr>
+<td>hadBlocks</td>
+<td>2,122 transforms</td>
+<td>transforms of 1,024 values per token, shared between matrices with one input</td>
+<td>counted</td>
+<td>results/workload.json:per_token.hadamard.blocks_shared</td>
+</tr>
+<tr>
+<td>hadAddSub</td>
+<td>21.7 million</td>
+<td>Hadamard additions and subtractions per token</td>
+<td>counted</td>
+<td>results/workload.json:per_token.hadamard.addsub_shared</td>
+</tr>
+<tr>
+<td>hadOpsPct</td>
+<td>0.08 %</td>
+<td>those as a share of the weight terms</td>
+<td>arithmetic</td>
+<td>addsub_shared / weight_ops_upper_bound</td>
+</tr>
+<tr>
+<td>attMacs</td>
+<td>1.61 billion</td>
+<td>attention multiply-accumulates per token at 8,192 tokens of context</td>
+<td>counted</td>
+<td>results/workload.json:per_token.attention.macs_at.8192</td>
+</tr>
+<tr>
+<td>stateMults</td>
+<td>151 million</td>
+<td>DeltaNet state multiplies per token</td>
+<td>counted</td>
+<td>results/workload.json:per_token.state.multiplies_per_token</td>
+</tr>
+<tr>
+<td>volt</td>
+<td>0.70 V</td>
+<td>supply of the library corner</td>
+<td>setting</td>
+<td>results/lane.json:flow.libraries</td>
+</tr>
+<tr>
+<td>temp</td>
+<td>25 °C</td>
+<td>temperature of the library corner</td>
+<td>setting</td>
+<td>results/lane.json:flow.libraries</td>
+</tr>
+<tr>
+<td>ioPct</td>
+<td>20 %</td>
+<td>input and output delay as a share of the clock period</td>
+<td>setting</td>
+<td>results/lane.json:flow.constraint_sdc</td>
+</tr>
+<tr>
+<td>util</td>
+<td>50 %</td>
+<td>target core utilization of the lane floorplan</td>
+<td>setting</td>
+<td>results/fwht.json:designs.fwht_n64.floorplan (lane config, unchanged)</td>
+</tr>
+<tr>
+<td>stepPs</td>
+<td>10 ps</td>
+<td>grid of the clock search</td>
+<td>setting</td>
+<td>results/lane.json:flow.search.step_ps</td>
+</tr>
+<tr>
+<td>r2Ps</td>
+<td>920 ps</td>
+<td>smallest closing clock period of R2</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.clock_period_ps</td>
+</tr>
+<tr>
+<td>r2Slack</td>
+<td>2.2 ps</td>
+<td>setup slack of R2 at that period</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.setup_slack_ps</td>
+</tr>
+<tr>
+<td>r2Area</td>
+<td>1,209 µm²</td>
+<td>cell area of R2, no fill or tap cells</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.cell_area_um2</td>
+</tr>
+<tr>
+<td>r2Cells</td>
+<td>9,005 cells</td>
+<td>cells of R2, no fill or tap cells</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.cells</td>
+</tr>
+<tr>
+<td>r2Flops</td>
+<td>1,336 flip-flops</td>
+<td>flip-flops of R2</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.sequential_cells</td>
+</tr>
+<tr>
+<td>r2Comb</td>
+<td>819 µm²</td>
+<td>combinational cell area of R2</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.combinational_area_um2</td>
+</tr>
+<tr>
+<td>r2Energy</td>
+<td>55.2 fJ/weight</td>
+<td>energy per weight of R2, real activations, zeros included</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.energy_vcd_real.per_weight_fj</td>
+</tr>
+<tr>
+<td>r2Group</td>
+<td>7.06 pJ</td>
+<td>energy per group of R2, real activations</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.energy_vcd_real.per_group_pj</td>
+</tr>
+<tr>
+<td>r2Leak</td>
+<td>0.94 µW</td>
+<td>leakage of R2</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.power_vcd_real_w.leakage</td>
+</tr>
+<tr>
+<td>r2FailPs</td>
+<td>910 ps</td>
+<td>nearest failing period of R2</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.search</td>
+</tr>
+<tr>
+<td>r2FailBy</td>
+<td>4.9 ps</td>
+<td>setup violation at that period</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.search</td>
+</tr>
+<tr>
+<td>r2Runs</td>
+<td>4 runs</td>
+<td>place-and-route runs in the clock search of R2</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.search</td>
+</tr>
+<tr>
+<td>r1Ps</td>
+<td>1,590 ps</td>
+<td>smallest closing clock period of R1</td>
+<td>measured</td>
+<td>results/lane.json:designs.R1.clock_period_ps</td>
+</tr>
+<tr>
+<td>r1Slack</td>
+<td>8.6 ps</td>
+<td>setup slack of R1 at that period</td>
+<td>measured</td>
+<td>results/lane.json:designs.R1.setup_slack_ps</td>
+</tr>
+<tr>
+<td>r1Area</td>
+<td>1,512 µm²</td>
+<td>cell area of R1, no fill or tap cells</td>
+<td>measured</td>
+<td>results/lane.json:designs.R1.cell_area_um2</td>
+</tr>
+<tr>
+<td>r1Cells</td>
+<td>12,296 cells</td>
+<td>cells of R1, no fill or tap cells</td>
+<td>measured</td>
+<td>results/lane.json:designs.R1.cells</td>
+</tr>
+<tr>
+<td>r1Flops</td>
+<td>1,288 flip-flops</td>
+<td>flip-flops of R1</td>
+<td>measured</td>
+<td>results/lane.json:designs.R1.sequential_cells</td>
+</tr>
+<tr>
+<td>r1Comb</td>
+<td>1,136 µm²</td>
+<td>combinational cell area of R1</td>
+<td>measured</td>
+<td>results/lane.json:designs.R1.combinational_area_um2</td>
+</tr>
+<tr>
+<td>r1Energy</td>
+<td>65.7 fJ/weight</td>
+<td>energy per weight of R1, real activations, zeros included</td>
+<td>measured</td>
+<td>results/lane.json:designs.R1.energy_vcd_real.per_weight_fj</td>
+</tr>
+<tr>
+<td>r1Group</td>
+<td>8.41 pJ</td>
+<td>energy per group of R1, real activations</td>
+<td>measured</td>
+<td>results/lane.json:designs.R1.energy_vcd_real.per_group_pj</td>
+</tr>
+<tr>
+<td>r1Leak</td>
+<td>1.08 µW</td>
+<td>leakage of R1</td>
+<td>measured</td>
+<td>results/lane.json:designs.R1.power_vcd_real_w.leakage</td>
+</tr>
+<tr>
+<td>r1FailPs</td>
+<td>1,550 ps</td>
+<td>nearest failing period of R1</td>
+<td>measured</td>
+<td>results/lane.json:designs.R1.search</td>
+</tr>
+<tr>
+<td>r1FailBy</td>
+<td>21.2 ps</td>
+<td>setup violation at that period</td>
+<td>measured</td>
+<td>results/lane.json:designs.R1.search</td>
+</tr>
+<tr>
+<td>r1Runs</td>
+<td>4 runs</td>
+<td>place-and-route runs in the clock search of R1</td>
+<td>measured</td>
+<td>results/lane.json:designs.R1.search</td>
+</tr>
+<tr>
+<td>r2Total</td>
+<td>7.67 mW</td>
+<td>total power of R2, real activations</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.power_vcd_real_w.total</td>
+</tr>
+<tr>
+<td>r2Clock</td>
+<td>1.59 mW</td>
+<td>clock-tree power of R2</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.power_vcd_real_w.clock</td>
+</tr>
+<tr>
+<td>r2NoPort</td>
+<td>50.1 fJ/weight</td>
+<td>R2 energy per weight without the port buffers the flow adds</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.energy_vcd_real_without_port_buffers.per_weight_fj</td>
+</tr>
+<tr>
+<td>r1ExtraComb</td>
+<td>317 µm²</td>
+<td>combinational area R1 has beyond R2, each at its smallest closed period</td>
+<td>arithmetic</td>
+<td>r1Comb - r2Comb</td>
+</tr>
+<tr>
+<td>r1ExtraRelax</td>
+<td>268 µm²</td>
+<td>the same at relaxed clocks</td>
+<td>arithmetic</td>
+<td>results/lane.json:designs.R1|R2.relaxed_clock.combinational_area_um2</td>
+</tr>
+<tr>
+<td>r1RelaxPs</td>
+<td>2,400 ps</td>
+<td>relaxed clock of R1</td>
+<td>setting</td>
+<td>results/lane.json:designs.R1.relaxed_clock.clock_period_ps</td>
+</tr>
+<tr>
+<td>r2RelaxPs</td>
+<td>1,500 ps</td>
+<td>relaxed clock of R2</td>
+<td>setting</td>
+<td>results/lane.json:designs.R2.relaxed_clock.clock_period_ps</td>
+</tr>
+<tr>
+<td>r2Fa</td>
+<td>1,056 cells</td>
+<td>full-adder cells in R2</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.cells_by_type.FAx1_ASAP7_75t_R</td>
+</tr>
+<tr>
+<td>f0Fa</td>
+<td>624 cells</td>
+<td>full-adder cells in F0</td>
+<td>measured</td>
+<td>results/lane.json:designs.F0.cells_by_type.FAx1_ASAP7_75t_R</td>
+</tr>
+<tr>
+<td>gapMin</td>
+<td>10 ps</td>
+<td>smallest gap between the closed period and the nearest failing one, over the ten lanes</td>
+<td>measured</td>
+<td>results/lane.json:designs.*.clock_search.gap_ps</td>
+</tr>
+<tr>
+<td>gapMax</td>
+<td>70 ps</td>
+<td>largest such gap</td>
+<td>measured</td>
+<td>results/lane.json:designs.*.clock_search.gap_ps</td>
+</tr>
+<tr>
+<td>r1PsPct</td>
+<td>73 %</td>
+<td>how much longer R1's clock period is than R2's</td>
+<td>arithmetic</td>
+<td>r1Ps / r2Ps - 1</td>
+</tr>
+<tr>
+<td>rRealPct</td>
+<td>0.1 %</td>
+<td>the reloadable lanes' power on real activations is within this of the synthetic run</td>
+<td>arithmetic</td>
+<td>results/lane.json:designs.R1|R2.real_over_synthetic_power (1.00027, 1.00042)</td>
+</tr>
+<tr>
+<td>fPsMin</td>
+<td>720 ps</td>
+<td>shortest closing period among F0..F7</td>
+<td>measured</td>
+<td>results/lane.json:designs.F0..F7.clock_period_ps</td>
+</tr>
+<tr>
+<td>fPsMax</td>
+<td>800 ps</td>
+<td>longest closing period among F0..F7</td>
+<td>measured</td>
+<td>results/lane.json:designs.F0..F7.clock_period_ps</td>
+</tr>
+<tr>
+<td>fAreaMin</td>
+<td>553 µm²</td>
+<td>smallest cell area among F0..F7</td>
+<td>measured</td>
+<td>results/lane.json:designs.F0..F7.cell_area_um2</td>
+</tr>
+<tr>
+<td>fAreaMax</td>
+<td>580 µm²</td>
+<td>largest cell area among F0..F7 (F2)</td>
+<td>measured</td>
+<td>results/lane.json:designs.F0..F7.cell_area_um2</td>
+</tr>
+<tr>
+<td>fAreaMean</td>
+<td>559 µm²</td>
+<td>mean cell area of F0..F7</td>
+<td>arithmetic</td>
+<td>results/lane.json:designs.F0..F7.cell_area_um2</td>
+</tr>
+<tr>
+<td>fFlops</td>
+<td>744 flip-flops</td>
+<td>flip-flops of seven of the fixed lanes: 86 x 8 input bits and 56 sum bits</td>
+<td>measured</td>
+<td>results/lane.json:designs.F0..F7.sequential_cells</td>
+</tr>
+<tr>
+<td>f2Flops</td>
+<td>776 flip-flops</td>
+<td>flip-flops of F2</td>
+<td>measured</td>
+<td>results/lane.json:designs.F2.sequential_cells</td>
+</tr>
+<tr>
+<td>f2Zeros</td>
+<td>38 zeros</td>
+<td>zeros in F2's group</td>
+<td>counted</td>
+<td>results/lane.json:designs.F2.weights.zero</td>
+</tr>
+<tr>
+<td>f2Inputs</td>
+<td>90 inputs</td>
+<td>activation inputs of F2 (128 - 38)</td>
+<td>arithmetic</td>
+<td>results/lane.json:designs.F2.weights</td>
+</tr>
+<tr>
+<td>fSeqPct</td>
+<td>39 %</td>
+<td>share of F0's cell area in flip-flops</td>
+<td>arithmetic</td>
+<td>results/lane.json:designs.F0.sequential_area_um2 / cell_area_um2</td>
+</tr>
+<tr>
+<td>fEnergyMin</td>
+<td>24.0 fJ/weight</td>
+<td>lowest energy per weight among F0..F7, real activations</td>
+<td>measured</td>
+<td>results/lane.json:designs.F0..F7.energy_vcd_real.per_weight_fj</td>
+</tr>
+<tr>
+<td>fEnergyMax</td>
+<td>26.0 fJ/weight</td>
+<td>highest energy per weight among F0..F7</td>
+<td>measured</td>
+<td>results/lane.json:designs.F0..F7.energy_vcd_real.per_weight_fj</td>
+</tr>
+<tr>
+<td>fEnergyMean</td>
+<td>25.2 fJ/weight</td>
+<td>mean energy per weight of F0..F7</td>
+<td>arithmetic</td>
+<td>results/lane.json:designs.F0..F7.energy_vcd_real.per_weight_fj</td>
+</tr>
+<tr>
+<td>fLeakMin</td>
+<td>0.39 µW</td>
+<td>lowest leakage among F0..F7</td>
+<td>measured</td>
+<td>results/lane.json:designs.F0..F7.power_vcd_real_w.leakage</td>
+</tr>
+<tr>
+<td>fLeakMax</td>
+<td>0.41 µW</td>
+<td>highest leakage among F0..F7</td>
+<td>measured</td>
+<td>results/lane.json:designs.F0..F7.power_vcd_real_w.leakage</td>
+</tr>
+<tr>
+<td>fRealLow</td>
+<td>0.4 %</td>
+<td>smallest drop of fixed-lane power on real against synthetic activations</td>
+<td>arithmetic</td>
+<td>results/lane.json:designs.F0..F7.real_over_synthetic_power</td>
+</tr>
+<tr>
+<td>fRealHigh</td>
+<td>5.8 %</td>
+<td>largest drop</td>
+<td>arithmetic</td>
+<td>results/lane.json:designs.F0..F7.real_over_synthetic_power</td>
+</tr>
+<tr>
+<td>fOverR2</td>
+<td>0.46 ratio</td>
+<td>mean fixed-lane area over R2 area</td>
+<td>arithmetic</td>
+<td>fAreaMean / r2Area</td>
+</tr>
+<tr>
+<td>fEnergyOverR2</td>
+<td>0.46 ratio</td>
+<td>mean fixed-lane energy per weight over R2's</td>
+<td>arithmetic</td>
+<td>fEnergyMean / r2Energy</td>
+</tr>
+<tr>
+<td>r1Repair</td>
+<td>46 µm²</td>
+<td>of R1's extra combinational area, timing-repair buffers</td>
+<td>arithmetic</td>
+<td>results/lane.json:designs.R1|R2.area_by_class_um2.timing_repair_buffer</td>
+</tr>
+<tr>
+<td>r2PortPct</td>
+<td>9 %</td>
+<td>share of R2's energy in the port buffers</td>
+<td>arithmetic</td>
+<td>1 - r2NoPort / r2Energy</td>
+</tr>
+<tr>
+<td>r2SeqPct</td>
+<td>32 %</td>
+<td>share of R2's cell area in flip-flops</td>
+<td>arithmetic</td>
+<td>results/lane.json:designs.R2</td>
+</tr>
+<tr>
+<td>fTensors</td>
+<td>4 tensors</td>
+<td>tensors the fixed lanes' groups come from, two groups each</td>
+<td>counted</td>
+<td>rtl/lane/generated/manifest.json</td>
+</tr>
+<tr>
+<td>promptTokens</td>
+<td>98 tokens</td>
+<td>tokens of the prompt</td>
+<td>measured</td>
+<td>results/lane.json:stimulus.real_activations.source.prompt_tokens</td>
+</tr>
+<tr>
+<td>decodeSteps</td>
+<td>23 steps</td>
+<td>decode steps of the run</td>
+<td>measured</td>
+<td>results/lane.json:stimulus.real_activations.source.decode_steps</td>
+</tr>
+<tr>
+<td>vcdClocks</td>
+<td>2,048 clocks</td>
+<td>clocks of each power simulation</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.gate_level_real.vcd_clocks</td>
+</tr>
+<tr>
+<td>vR2</td>
+<td>213,600 vectors</td>
+<td>vectors R2 was simulated on, no mismatch</td>
+<td>measured</td>
+<td>results/lane_verify.json:variants.R2.vectors</td>
+</tr>
+<tr>
+<td>vR1</td>
+<td>209,504 vectors</td>
+<td>vectors R1 was simulated on, no mismatch</td>
+<td>measured</td>
+<td>results/lane_verify.json:variants.R1.vectors</td>
+</tr>
+<tr>
+<td>vF</td>
+<td>24,005 vectors</td>
+<td>vectors each fixed lane was simulated on, no mismatch</td>
+<td>measured</td>
+<td>results/lane_verify.json:variants.F0..F7.vectors</td>
+</tr>
+<tr>
+<td>vRealGroups</td>
+<td>20,480 groups</td>
+<td>real weight groups in the reloadable-lane checks</td>
+<td>measured</td>
+<td>results/lane_verify.json:stimulus.real_groups</td>
+</tr>
+<tr>
+<td>vTensors</td>
+<td>32 tensors</td>
+<td>tensors those groups come from</td>
+<td>measured</td>
+<td>results/lane_verify.json:stimulus.tensors_sampled</td>
+</tr>
+<tr>
+<td>kSums</td>
+<td>81,920 sums</td>
+<td>sums of the reference compared with PrismML's compiled kernel, no mismatch</td>
+<td>measured</td>
+<td>results/lane_verify.json:ref_py_against_c_kernel.sums_compared</td>
+</tr>
+<tr>
+<td>kWeights</td>
+<td>2,621,440 weights</td>
+<td>weights decoded by both, no mismatch</td>
+<td>measured</td>
+<td>results/lane_verify.json:ref_py_against_c_kernel.weights_decoded</td>
+</tr>
+<tr>
+<td>glR2</td>
+<td>7,439 vectors</td>
+<td>vectors in the second gate-level run of R2's routed netlist</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.gate_level.vectors</td>
+</tr>
+<tr>
+<td>vMult</td>
+<td>200,064 vectors</td>
+<td>vectors the 16 x 16 multiplier was simulated on, no mismatch</td>
+<td>measured</td>
+<td>results/mult_verify.json:variants.mult_s16x16.vectors</td>
+</tr>
+<tr>
+<td>vHad64</td>
+<td>26,202 transforms</td>
+<td>transforms checked at N = 64</td>
+<td>measured</td>
+<td>results/fwht_verify.json:variants.fwht_n64.vectors</td>
+</tr>
+<tr>
+<td>vHad256</td>
+<td>23,778 transforms</td>
+<td>transforms checked at N = 256</td>
+<td>measured</td>
+<td>results/fwht_verify.json:variants.fwht_n256.vectors</td>
+</tr>
+<tr>
+<td>glMult</td>
+<td>4,160 vectors</td>
+<td>gate-level vectors of the routed 16 x 16 multiplier, no mismatch</td>
+<td>measured</td>
+<td>results/mult.json:designs.mult_s16x16.gate_level.vectors</td>
+</tr>
+<tr>
+<td>glHad</td>
+<td>554 transforms</td>
+<td>gate-level transforms of each routed Hadamard unit (N = 64 and 256), no mismatch</td>
+<td>measured</td>
+<td>results/fwht.json:designs.fwht_n64|n256.gate_level.transforms</td>
+</tr>
+<tr>
+<td>glF</td>
+<td>6,149 vectors</td>
+<td>gate-level vectors of each routed fixed lane</td>
+<td>measured</td>
+<td>results/lane.json:designs.F0.gate_level.vectors</td>
+</tr>
+<tr>
+<td>vHad1024</td>
+<td>5,382 transforms</td>
+<td>transforms checked in RTL simulation at N = 1024</td>
+<td>measured</td>
+<td>results/fwht_verify.json:variants.fwht_n1024.vectors</td>
+</tr>
+<tr>
+<td>bits16</td>
+<td>16 bits</td>
+<td>operand width of the multipliers and MAC units</td>
+<td>counted</td>
+<td>results/mult.json:designs_note</td>
+</tr>
+<tr>
+<td>bits4</td>
+<td>4 bits</td>
+<td>narrow operand width</td>
+<td>counted</td>
+<td>results/mult.json:designs_note</td>
+</tr>
+<tr>
+<td>macAcc16</td>
+<td>40 bits</td>
+<td>accumulator of the 16 x 16 MAC</td>
+<td>counted</td>
+<td>results/mult.json:designs_note</td>
+</tr>
+<tr>
+<td>macAcc4</td>
+<td>28 bits</td>
+<td>accumulator of the 16 x 4 MAC</td>
+<td>counted</td>
+<td>results/mult.json:designs_note</td>
+</tr>
+<tr>
+<td>mult_s16x16Ps</td>
+<td>780 ps</td>
+<td>smallest closing period of mult_s16x16</td>
+<td>measured</td>
+<td>results/mult.json:designs.mult_s16x16.clock_period_ps</td>
+</tr>
+<tr>
+<td>mult_s16x16Area</td>
+<td>175.3 µm²</td>
+<td>cell area of mult_s16x16</td>
+<td>measured</td>
+<td>results/mult.json:designs.mult_s16x16.cell_area_um2</td>
+</tr>
+<tr>
+<td>mult_s16x16Cells</td>
+<td>1,705 cells</td>
+<td>cells of mult_s16x16</td>
+<td>measured</td>
+<td>results/mult.json:designs.mult_s16x16.cells</td>
+</tr>
+<tr>
+<td>mult_s16x16E</td>
+<td>716 fJ</td>
+<td>energy per operation of mult_s16x16, uniform operands</td>
+<td>measured</td>
+<td>results/mult.json:designs.mult_s16x16.stimuli.uniform.energy_vcd.per_operation_fj</td>
+</tr>
+<tr>
+<td>mult_s16x4Ps</td>
+<td>520 ps</td>
+<td>smallest closing period of mult_s16x4</td>
+<td>measured</td>
+<td>results/mult.json:designs.mult_s16x4.clock_period_ps</td>
+</tr>
+<tr>
+<td>mult_s16x4Area</td>
+<td>52.6 µm²</td>
+<td>cell area of mult_s16x4</td>
+<td>measured</td>
+<td>results/mult.json:designs.mult_s16x4.cell_area_um2</td>
+</tr>
+<tr>
+<td>mult_s16x4Cells</td>
+<td>468 cells</td>
+<td>cells of mult_s16x4</td>
+<td>measured</td>
+<td>results/mult.json:designs.mult_s16x4.cells</td>
+</tr>
+<tr>
+<td>mult_s16x4E</td>
+<td>233 fJ</td>
+<td>energy per operation of mult_s16x4, uniform operands</td>
+<td>measured</td>
+<td>results/mult.json:designs.mult_s16x4.stimuli.uniform.energy_vcd.per_operation_fj</td>
+</tr>
+<tr>
+<td>mac_s16x16Ps</td>
+<td>1,070 ps</td>
+<td>smallest closing period of mac_s16x16</td>
+<td>measured</td>
+<td>results/mult.json:designs.mac_s16x16.clock_period_ps</td>
+</tr>
+<tr>
+<td>mac_s16x16Area</td>
+<td>224.4 µm²</td>
+<td>cell area of mac_s16x16</td>
+<td>measured</td>
+<td>results/mult.json:designs.mac_s16x16.cell_area_um2</td>
+</tr>
+<tr>
+<td>mac_s16x16Cells</td>
+<td>2,143 cells</td>
+<td>cells of mac_s16x16</td>
+<td>measured</td>
+<td>results/mult.json:designs.mac_s16x16.cells</td>
+</tr>
+<tr>
+<td>mac_s16x16E</td>
+<td>913 fJ</td>
+<td>energy per operation of mac_s16x16, gaussian operands</td>
+<td>measured</td>
+<td>results/mult.json:designs.mac_s16x16.stimuli.gaussian.energy_vcd.per_operation_fj</td>
+</tr>
+<tr>
+<td>mac_s16x4Ps</td>
+<td>800 ps</td>
+<td>smallest closing period of mac_s16x4</td>
+<td>measured</td>
+<td>results/mult.json:designs.mac_s16x4.clock_period_ps</td>
+</tr>
+<tr>
+<td>mac_s16x4Area</td>
+<td>85.4 µm²</td>
+<td>cell area of mac_s16x4</td>
+<td>measured</td>
+<td>results/mult.json:designs.mac_s16x4.cell_area_um2</td>
+</tr>
+<tr>
+<td>mac_s16x4Cells</td>
+<td>769 cells</td>
+<td>cells of mac_s16x4</td>
+<td>measured</td>
+<td>results/mult.json:designs.mac_s16x4.cells</td>
+</tr>
+<tr>
+<td>mac_s16x4E</td>
+<td>347 fJ</td>
+<td>energy per operation of mac_s16x4, gaussian operands</td>
+<td>measured</td>
+<td>results/mult.json:designs.mac_s16x4.stimuli.gaussian.energy_vcd.per_operation_fj</td>
+</tr>
+<tr>
+<td>multScaleE</td>
+<td>607 fJ</td>
+<td>16 x 16 multiply on the operands of the real scale multiplies</td>
+<td>measured</td>
+<td>results/mult.json:designs.mult_s16x16.stimuli.scale.energy_vcd.per_operation_fj</td>
+</tr>
+<tr>
+<td>multFa</td>
+<td>263 cells</td>
+<td>full-adder cells in the 16 x 16 multiplier</td>
+<td>measured</td>
+<td>results/mult.json:designs.mult_s16x16.cells_by_kind.full_adder</td>
+</tr>
+<tr>
+<td>multHa</td>
+<td>81 cells</td>
+<td>half-adder cells in the 16 x 16 multiplier</td>
+<td>measured</td>
+<td>results/mult.json:designs.mult_s16x16.cells_by_kind.half_adder</td>
+</tr>
+<tr>
+<td>multFailPs</td>
+<td>770 ps</td>
+<td>nearest failing period of the 16 x 16 multiplier</td>
+<td>measured</td>
+<td>results/mult.json:designs.mult_s16x16.search</td>
+</tr>
+<tr>
+<td>multOverLane</td>
+<td>13 ratio</td>
+<td>16 x 16 multiply over one weight in R2, uniform operands</td>
+<td>arithmetic</td>
+<td>results/budget.json:predictions P35</td>
+</tr>
+<tr>
+<td>multScaleOverLane</td>
+<td>11 ratio</td>
+<td>the same with the real scale operands</td>
+<td>arithmetic</td>
+<td>multScaleE / r2Energy</td>
+</tr>
+<tr>
+<td>h64Ps</td>
+<td>530 ps</td>
+<td>smallest closing period, N = 64</td>
+<td>measured</td>
+<td>results/fwht.json:designs.fwht_n64.clock_period_ps</td>
+</tr>
+<tr>
+<td>h64Area</td>
+<td>2,242 µm²</td>
+<td>cell area, N = 64</td>
+<td>measured</td>
+<td>results/fwht.json:designs.fwht_n64.cell_area_um2</td>
+</tr>
+<tr>
+<td>h64Cells</td>
+<td>20,018 cells</td>
+<td>cells, N = 64</td>
+<td>measured</td>
+<td>results/fwht.json:designs.fwht_n64.cells</td>
+</tr>
+<tr>
+<td>h64Op</td>
+<td>216 fJ</td>
+<td>energy per add or subtract, N = 64, Gaussian inputs</td>
+<td>measured</td>
+<td>results/fwht.json:designs.fwht_n64.stimuli.gaussian.energy_vcd.per_add_or_subtract_fj</td>
+</tr>
+<tr>
+<td>h64Tr</td>
+<td>83.1 pJ</td>
+<td>energy per transform, N = 64</td>
+<td>measured</td>
+<td>results/fwht.json:designs.fwht_n64.stimuli.gaussian.energy_vcd.per_transform_pj</td>
+</tr>
+<tr>
+<td>h64Pins</td>
+<td>2,435 pins</td>
+<td>signal pins, N = 64</td>
+<td>counted</td>
+<td>results/fwht.json:designs.fwht_n64.signal_pins</td>
+</tr>
+<tr>
+<td>h64Out</td>
+<td>22 bits</td>
+<td>register and output width, N = 64</td>
+<td>counted</td>
+<td>results/fwht.json:designs.fwht_n64.output_bits</td>
+</tr>
+<tr>
+<td>h256Ps</td>
+<td>740 ps</td>
+<td>smallest closing period, N = 256</td>
+<td>measured</td>
+<td>results/fwht.json:designs.fwht_n256.clock_period_ps</td>
+</tr>
+<tr>
+<td>h256Area</td>
+<td>9,668 µm²</td>
+<td>cell area, N = 256</td>
+<td>measured</td>
+<td>results/fwht.json:designs.fwht_n256.cell_area_um2</td>
+</tr>
+<tr>
+<td>h256Cells</td>
+<td>86,315 cells</td>
+<td>cells, N = 256</td>
+<td>measured</td>
+<td>results/fwht.json:designs.fwht_n256.cells</td>
+</tr>
+<tr>
+<td>h256Op</td>
+<td>245 fJ</td>
+<td>energy per add or subtract, N = 256, Gaussian inputs</td>
+<td>measured</td>
+<td>results/fwht.json:designs.fwht_n256.stimuli.gaussian.energy_vcd.per_add_or_subtract_fj</td>
+</tr>
+<tr>
+<td>h256Tr</td>
+<td>502 pJ</td>
+<td>energy per transform, N = 256</td>
+<td>measured</td>
+<td>results/fwht.json:designs.fwht_n256.stimuli.gaussian.energy_vcd.per_transform_pj</td>
+</tr>
+<tr>
+<td>h256Pins</td>
+<td>10,243 pins</td>
+<td>signal pins, N = 256</td>
+<td>counted</td>
+<td>results/fwht.json:designs.fwht_n256.signal_pins</td>
+</tr>
+<tr>
+<td>h256Out</td>
+<td>24 bits</td>
+<td>register and output width, N = 256</td>
+<td>counted</td>
+<td>results/fwht.json:designs.fwht_n256.output_bits</td>
+</tr>
+<tr>
+<td>n64</td>
+<td>64</td>
+<td>transform size</td>
+<td>counted</td>
+<td>results/fwht.json:designs.fwht_n64.inputs</td>
+</tr>
+<tr>
+<td>n256</td>
+<td>256</td>
+<td>transform size</td>
+<td>counted</td>
+<td>results/fwht.json:designs.fwht_n256.inputs</td>
+</tr>
+<tr>
+<td>n1024</td>
+<td>1,024</td>
+<td>transform size the model uses</td>
+<td>counted</td>
+<td>results/workload.json:per_token.hadamard.block</td>
+</tr>
+<tr>
+<td>h1024Pins</td>
+<td>43,011 pins</td>
+<td>signal pins, N = 1024</td>
+<td>counted</td>
+<td>results/fwht.json:designs.fwht_n1024.signal_pins</td>
+</tr>
+<tr>
+<td>h256Slots</td>
+<td>5,208 positions</td>
+<td>pin positions of the lane floorplan at N = 256</td>
+<td>measured</td>
+<td>results/fwht.json:designs.fwht_n256.floorplan.tried_before[0].result</td>
+</tr>
+<tr>
+<td>h256TryUtil</td>
+<td>12 %</td>
+<td>utilization of the larger floorplan tried at N = 256</td>
+<td>measured</td>
+<td>results/fwht.json:designs.fwht_n256.floorplan.tried_before[1]</td>
+</tr>
+<tr>
+<td>h256Rss</td>
+<td>15,742,900 kB</td>
+<td>resident memory of the router when it was killed, one thread</td>
+<td>measured</td>
+<td>results/fwht.json:designs.fwht_n256.floorplan.tried_before[1].note</td>
+</tr>
+<tr>
+<td>machineGb</td>
+<td>15 GB</td>
+<td>memory of the machine</td>
+<td>measured</td>
+<td>results/fwht.json:flow.memory</td>
+</tr>
+<tr>
+<td>h256Util</td>
+<td>30 %</td>
+<td>utilization of the floorplan that routed at N = 256</td>
+<td>measured</td>
+<td>results/fwht.json:designs.fwht_n256.floorplan</td>
+</tr>
+<tr>
+<td>h256Side</td>
+<td>163 µm</td>
+<td>side of the N = 256 die</td>
+<td>arithmetic</td>
+<td>sqrt(results/fwht.json:designs.fwht_n256.die_area_um2)</td>
+</tr>
+<tr>
+<td>h1024Slots</td>
+<td>10,892 positions</td>
+<td>pin positions of the lane floorplan at N = 1024</td>
+<td>measured</td>
+<td>results/fwht.json:designs.fwht_n1024.floorplan.tried_before[0].result</td>
+</tr>
+<tr>
+<td>h1024Util</td>
+<td>8 %</td>
+<td>utilization of the N = 1024 attempt</td>
+<td>measured</td>
+<td>results/fwht.json:designs.fwht_n1024.floorplan</td>
+</tr>
+<tr>
+<td>h1024Limit</td>
+<td>3,600 s</td>
+<td>time limit the N = 1024 run stopped at, in placement</td>
+<td>measured</td>
+<td>results/fwht.json:designs.fwht_n1024.failed</td>
+</tr>
+<tr>
+<td>h1024E</td>
+<td>274 fJ</td>
+<td>estimated energy per add or subtract at N = 1024</td>
+<td>estimated</td>
+<td>results/budget.json:inputs.fwht1024_energy</td>
+</tr>
+<tr>
+<td>h1024Pair</td>
+<td>81 µm²</td>
+<td>estimated cell area per add/subtract pair at N = 1024</td>
+<td>estimated</td>
+<td>results/budget.json:inputs.fwht1024_area_per_pair</td>
+</tr>
+<tr>
+<td>h1024Ps</td>
+<td>950 ps</td>
+<td>estimated clock period at N = 1024</td>
+<td>estimated</td>
+<td>results/budget.json:inputs.fwht1024_period</td>
+</tr>
+<tr>
+<td>h64Pair</td>
+<td>70.1 µm²</td>
+<td>cell area per pair, N = 64</td>
+<td>arithmetic</td>
+<td>results/budget.json:inputs.fwht64_area_per_pair</td>
+</tr>
+<tr>
+<td>h256Pair</td>
+<td>75.5 µm²</td>
+<td>cell area per pair, N = 256</td>
+<td>arithmetic</td>
+<td>results/budget.json:inputs.fwht256_area_per_pair</td>
+</tr>
+<tr>
+<td>h1024Pairs</td>
+<td>512 pairs</td>
+<td>add/subtract pairs of a folded unit at N = 1024</td>
+<td>arithmetic</td>
+<td>results/budget.json:inputs.fwht1024_pairs</td>
+</tr>
+<tr>
+<td>h64Pairs</td>
+<td>32 pairs</td>
+<td>add/subtract pairs at N = 64</td>
+<td>counted</td>
+<td>results/fwht.json:designs.fwht_n64.add_subtract_pairs_in_hardware</td>
+</tr>
+<tr>
+<td>tokS</td>
+<td>1,000 tok/s</td>
+<td>decode rate the budget is sized for (chosen)</td>
+<td>arithmetic</td>
+<td>results/budget.json:framing.tokens_per_s</td>
+</tr>
+<tr>
+<td>ctx</td>
+<td>8,192 tokens</td>
+<td>context of the budget</td>
+<td>arithmetic</td>
+<td>results/budget.json:framing.context_tokens</td>
+</tr>
+<tr>
+<td>lanesR1</td>
+<td>318 lanes</td>
+<td>R1 lanes for 1,000 tok/s</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D1.time.lanes</td>
+</tr>
+<tr>
+<td>clockD1</td>
+<td>629 MHz</td>
+<td>clock of R1</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D1.time.clock</td>
+</tr>
+<tr>
+<td>lanesD3</td>
+<td>199,987,200 lanes</td>
+<td>fixed lanes: one per group a token multiplies (embedding table excluded)</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D3.time.lanes</td>
+</tr>
+<tr>
+<td>groupsAll</td>
+<td>209,920,000 groups</td>
+<td>groups of 128 ternary weights in the model file, embedding table included</td>
+<td>counted</td>
+<td>results/weights.json:bonsai25_27b.groups</td>
+</tr>
+<tr>
+<td>lanesR2</td>
+<td>184 lanes</td>
+<td>lanes at R2's 920 ps for the same rate: ceil(weight terms x tok/s x period / 128); arithmetic, not a measured pipelined R1</td>
+<td>arithmetic</td>
+<td>results/workload.json:per_token.weight_ops_upper_bound; results/lane.json:designs.R2.clock_period_ps</td>
+</tr>
+<tr>
+<td>d2SramGbit</td>
+<td>53 Gbit</td>
+<td>SRAM bits D2 holds: weights and full-precision tensors, embedding table, KV cache and state</td>
+<td>arithmetic</td>
+<td>results/budget.json:inputs.w_streamed + w_embed_bytes + KV and state bytes (points.D2.area.sram_kv_state formula)</td>
+</tr>
+<tr>
+<td>nMult</td>
+<td>780 units</td>
+<td>16 x 16 multipliers for the scale multiplies</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D1.time.n_mult</td>
+</tr>
+<tr>
+<td>scalePerGroup</td>
+<td>5 multiplies</td>
+<td>scale multiplies per group: 4 by activation-block scales, 1 by the weight scale</td>
+<td>counted</td>
+<td>results/workload.json:per_token.scale_multiplies_source</td>
+</tr>
+<tr>
+<td>stacks</td>
+<td>6 stacks</td>
+<td>HBM3E stacks for D1</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D1.time.hbm_stacks</td>
+</tr>
+<tr>
+<td>hbmNeed</td>
+<td>6.54 TB/s</td>
+<td>HBM bandwidth D1 needs</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D1.time.hbm_bw_need</td>
+</tr>
+<tr>
+<td>hbmStack</td>
+<td>1.2 TB/s</td>
+<td>bandwidth of one HBM3E stack</td>
+<td>cited</td>
+<td>micron-hbm3e; results/budget.json:inputs.hbm_bw</td>
+</tr>
+<tr>
+<td>hbmPj</td>
+<td>3.97 pJ/bit</td>
+<td>HBM energy per bit, an HBM2 figure, probably low for HBM3E</td>
+<td>cited</td>
+<td>fgdram-micro2017; results/budget.json:inputs.hbm_pj_bit</td>
+</tr>
+<tr>
+<td>sramCell</td>
+<td>0.021 µm²/bit</td>
+<td>SRAM bit cell, N5 high density (lower bound on SRAM area)</td>
+<td>cited</td>
+<td>tsmc-n5-sram-isscc2020; results/budget.json:inputs.sram_bitcell</td>
+</tr>
+<tr>
+<td>sramShipped</td>
+<td>0.952 MB/mm²</td>
+<td>SRAM density of Cerebras WSE-3 (on-die SRAM over die area, cores and fabric included)</td>
+<td>cited</td>
+<td>cerebras-wse3-hc2024; results/budget.json:inputs.sram_shipped</td>
+</tr>
+<tr>
+<td>wseGb</td>
+<td>44 GB</td>
+<td>on-die SRAM of Cerebras WSE-3</td>
+<td>cited</td>
+<td>cerebras-wse3-hc2024</td>
+</tr>
+<tr>
+<td>wseArea</td>
+<td>46,225 mm²</td>
+<td>silicon area of Cerebras WSE-3</td>
+<td>cited</td>
+<td>cerebras-wse3-hc2024; results/budget.json:inputs.wse3_area</td>
+</tr>
+<tr>
+<td>sramPj</td>
+<td>14 pJ per 64 bits</td>
+<td>SRAM read energy, 7 nm, 1 MB array</td>
+<td>cited</td>
+<td>tpuv4i-isca2021; results/budget.json:inputs.sram_pj_64</td>
+</tr>
+<tr>
+<td>sramWord</td>
+<td>64 bits</td>
+<td>access width of the cited SRAM read energy</td>
+<td>cited</td>
+<td>tpuv4i-isca2021; results/budget.json:inputs.sram_pj_64</td>
+</tr>
+<tr>
+<td>sramMb</td>
+<td>1 MB</td>
+<td>array size of the SRAM read energy</td>
+<td>cited</td>
+<td>tpuv4i-isca2021; results/budget.json:inputs.sram_pj_64</td>
+</tr>
+<tr>
+<td>wireFj</td>
+<td>29.7 fJ per bit per mm</td>
+<td>on-chip wire energy</td>
+<td>cited</td>
+<td>dally-cacm2022; results/budget.json:inputs.wire_pj_bit_mm</td>
+</tr>
+<tr>
+<td>wirePj64</td>
+<td>1.9 pJ</td>
+<td>energy to move 64 bits 1 mm, as quoted</td>
+<td>cited</td>
+<td>dally-cacm2022</td>
+</tr>
+<tr>
+<td>wireLo</td>
+<td>20 fJ per bit per mm</td>
+<td>low end of the range in Dally et al. 2018</td>
+<td>cited</td>
+<td>dally-vlsi2018</td>
+</tr>
+<tr>
+<td>wireHi</td>
+<td>40 fJ per bit per mm</td>
+<td>high end of that range</td>
+<td>cited</td>
+<td>dally-vlsi2018</td>
+</tr>
+<tr>
+<td>reticle</td>
+<td>858 mm²</td>
+<td>one exposure field, 26 mm x 33 mm</td>
+<td>cited</td>
+<td>asml-nxe3600d; results/budget.json:inputs.reticle</td>
+</tr>
+<tr>
+<td>reticleW</td>
+<td>26 mm</td>
+<td>exposure field width</td>
+<td>cited</td>
+<td>asml-nxe3600d</td>
+</tr>
+<tr>
+<td>reticleH</td>
+<td>33 mm</td>
+<td>exposure field height</td>
+<td>cited</td>
+<td>asml-nxe3600d</td>
+</tr>
+<tr>
+<td>embedMb</td>
+<td>278 MB</td>
+<td>bytes of the token embedding table (PTQ1_0), stored and looked up</td>
+<td>counted</td>
+<td>results/budget.json:inputs.w_embed_bytes</td>
+</tr>
+<tr>
+<td>embedW</td>
+<td>1.27 billion</td>
+<td>weights of the embedding table</td>
+<td>counted</td>
+<td>results/workload.json:params.ternary_embedding</td>
+</tr>
+<tr>
+<td>blocks</td>
+<td>64 blocks</td>
+<td>blocks of the model</td>
+<td>counted</td>
+<td>results/workload.json:config.blocks</td>
+</tr>
+<tr>
+<td>fullBlocks</td>
+<td>16 blocks</td>
+<td>full-attention blocks, every fourth</td>
+<td>counted</td>
+<td>results/workload.json:config.full_blocks</td>
+</tr>
+<tr>
+<td>linBlocks</td>
+<td>48 blocks</td>
+<td>Gated DeltaNet linear-attention blocks</td>
+<td>counted</td>
+<td>results/workload.json:config</td>
+</tr>
+<tr>
+<td>qHeads</td>
+<td>24 heads</td>
+<td>query heads of a full-attention block</td>
+<td>counted</td>
+<td>results/workload.json:config.heads</td>
+</tr>
+<tr>
+<td>kvHeads</td>
+<td>4 heads</td>
+<td>key-value heads of a full-attention block</td>
+<td>counted</td>
+<td>results/workload.json:config.kv_heads</td>
+</tr>
+<tr>
+<td>headDim</td>
+<td>256</td>
+<td>head dimension, full attention</td>
+<td>counted</td>
+<td>results/workload.json:config.head_dim</td>
+</tr>
+<tr>
+<td>linK</td>
+<td>16 heads</td>
+<td>key heads of a DeltaNet block</td>
+<td>counted</td>
+<td>results/workload.json:config.linear_key_heads</td>
+</tr>
+<tr>
+<td>linV</td>
+<td>48 heads</td>
+<td>value heads of a DeltaNet block</td>
+<td>counted</td>
+<td>results/workload.json:config.linear_value_heads</td>
+</tr>
+<tr>
+<td>linDim</td>
+<td>128</td>
+<td>head dimension, DeltaNet</td>
+<td>counted</td>
+<td>results/workload.json:config.linear_head_dim</td>
+</tr>
+<tr>
+<td>hidden</td>
+<td>5,120</td>
+<td>hidden size</td>
+<td>counted</td>
+<td>results/workload.json:config.hidden</td>
+</tr>
+<tr>
+<td>ffn</td>
+<td>17,408</td>
+<td>feed-forward inner size</td>
+<td>counted</td>
+<td>results/workload.json:config.inter</td>
+</tr>
+<tr>
+<td>share4044</td>
+<td>99.2 %</td>
+<td>share of groups holding 40 to 44 zeros</td>
+<td>counted</td>
+<td>results/weights.json:bonsai25_27b.zeros_per_group.share_40_to_44</td>
+</tr>
+<tr>
+<td>groups42Round</td>
+<td>97 %</td>
+<td>share of groups holding exactly 42 zeros, rounded</td>
+<td>counted</td>
+<td>results/weights.json:bonsai25_27b.zeros_per_group.share_at_mode</td>
+</tr>
+<tr>
+<td>fullPrecM</td>
+<td>26.2 million</td>
+<td>parameters kept in full precision</td>
+<td>counted</td>
+<td>results/workload.json:params.full_precision</td>
+</tr>
+<tr>
+<td>eD1</td>
+<td>212 mJ/token</td>
+<td>D1 energy per token (HBM at its lower bound)</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D1.energy_total</td>
+</tr>
+<tr>
+<td>eD2</td>
+<td>19 mJ/token</td>
+<td>D2 energy per token (SRAM read and wire energies have two figures)</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D2.energy_total</td>
+</tr>
+<tr>
+<td>eD3</td>
+<td>54 mJ/token</td>
+<td>D3 energy per token (leakage has two figures)</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D3.energy_total</td>
+</tr>
+<tr>
+<td>d1Weights</td>
+<td>181 mJ/token</td>
+<td>D1: HBM reading the weights</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D1.energy.mem_weights</td>
+</tr>
+<tr>
+<td>kvD1</td>
+<td>26.6 mJ/token</td>
+<td>D1: KV cache and state in HBM</td>
+<td>arithmetic</td>
+<td>mem_kv + mem_state</td>
+</tr>
+<tr>
+<td>d1Logic</td>
+<td>3.90 mJ/token</td>
+<td>D1: energy counted on the logic die</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D1.power_w.on_logic_dies</td>
+</tr>
+<tr>
+<td>d1HbmW</td>
+<td>208 W</td>
+<td>HBM power at 1,000 tok/s, part of it in the PHY on the logic die</td>
+<td>arithmetic</td>
+<td>results/budget.json:checks.D1.power_in_hbm_w</td>
+</tr>
+<tr>
+<td>d1Density</td>
+<td>3.6 W/mm²</td>
+<td>D1 power over counted cell area</td>
+<td>arithmetic</td>
+<td>results/budget.json:checks.D1.power_density_w_per_mm2</td>
+</tr>
+<tr>
+<td>densityFlag</td>
+<td>1 W/mm²</td>
+<td>power density the study flags; an unsourced assumption</td>
+<td>arithmetic</td>
+<td>results/budget.json:checks.power_density_limit_w_per_mm2</td>
+</tr>
+<tr>
+<td>d2Read</td>
+<td>10 mJ/token</td>
+<td>D2: reading the weights from SRAM</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D2.energy.mem_weights</td>
+</tr>
+<tr>
+<td>tileMb</td>
+<td>17.6 MB</td>
+<td>SRAM tile per lane in D2</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D2.geometry.tile_bytes</td>
+</tr>
+<tr>
+<td>tileSide</td>
+<td>4.3 mm</td>
+<td>side of a tile at the WSE-3 density</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D2.geometry.tile_side</td>
+</tr>
+<tr>
+<td>tileDist</td>
+<td>2.2 mm</td>
+<td>distance a weight bit travels: half a tile side</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D2.geometry.weight_distance</td>
+</tr>
+<tr>
+<td>d2WireW</td>
+<td>2.9 mJ/token</td>
+<td>D2: wires from the SRAM to the lanes</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D2.energy.dist_weights</td>
+</tr>
+<tr>
+<td>d2WireA</td>
+<td>0.71 mJ/token</td>
+<td>D2: activation broadcast to the lanes</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D2.energy.dist_act</td>
+</tr>
+<tr>
+<td>d2WireKv</td>
+<td>0.072 mJ/token</td>
+<td>D2: KV cache and state to the MAC units</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D2.energy.dist_kv_state</td>
+</tr>
+<tr>
+<td>actValues</td>
+<td>2.17 million</td>
+<td>activation values a token broadcasts to the lanes</td>
+<td>counted</td>
+<td>results/budget.json:inputs.w_act_values</td>
+</tr>
+<tr>
+<td>d3Lanes</td>
+<td>0.645 mJ/token</td>
+<td>D3: switching energy of the fixed lanes, registers included as measured</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D3.energy.lanes</td>
+</tr>
+<tr>
+<td>d3Leak</td>
+<td>49 W</td>
+<td>idle leakage of the fixed lanes without registers, at any rate; per token at 1,000 tok/s the same number in mJ</td>
+<td>arithmetic</td>
+<td>results/budget.json:checks.D3.leak_w; points.D3.energy.lane_leak</td>
+</tr>
+<tr>
+<td>d3LeakMeas</td>
+<td>80 W</td>
+<td>the same with the lanes as laid out</td>
+<td>arithmetic</td>
+<td>results/budget.json:checks.D3.leak_as_measured_w</td>
+</tr>
+<tr>
+<td>d3LeakPct</td>
+<td>91 %</td>
+<td>leakage share of D3's energy at 1,000 tok/s</td>
+<td>arithmetic</td>
+<td>lane_leak / energy_total</td>
+</tr>
+<tr>
+<td>leakNoReg</td>
+<td>245 nW</td>
+<td>leakage of one fixed lane without registers (measured leakage x area share)</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D3.energy.lane_leak.formula</td>
+</tr>
+<tr>
+<td>busyNs</td>
+<td>0.8 ns</td>
+<td>time a fixed lane is busy per token (one clock)</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D3.time.duty</td>
+</tr>
+<tr>
+<td>tokMs</td>
+<td>1 ms</td>
+<td>time between tokens at 1,000 tok/s</td>
+<td>arithmetic</td>
+<td>1 / tokS</td>
+</tr>
+<tr>
+<td>fNoRegArea</td>
+<td>341 µm²</td>
+<td>mean fixed-lane cell area without registers (cell minus sequential area)</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D3.area.lanes</td>
+</tr>
+<tr>
+<td>sumRegMm2</td>
+<td>3,300 mm²</td>
+<td>area the sum registers would add to D3</td>
+<td>arithmetic</td>
+<td>results/budget.json:checks.D3.sum_registers_mm2</td>
+</tr>
+<tr>
+<td>diesSum</td>
+<td>85 dies</td>
+<td>D3 dies with sum registers added</td>
+<td>arithmetic</td>
+<td>results/budget.json:checks.D3.dies_with_sum_registers</td>
+</tr>
+<tr>
+<td>aD1</td>
+<td>1.08 mm²</td>
+<td>D1 cell area on the logic die</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D1.area_total</td>
+</tr>
+<tr>
+<td>aD2</td>
+<td>7,000 mm²</td>
+<td>D2 area, SRAM at the WSE-3 density</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D2.area_total</td>
+</tr>
+<tr>
+<td>aD3</td>
+<td>69,200 mm²</td>
+<td>D3 area, lanes without registers</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D3.area_total</td>
+</tr>
+<tr>
+<td>aD2Low</td>
+<td>1,100 mm²</td>
+<td>D2 area with SRAM at bit cells only</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D2.area_lower_bound</td>
+</tr>
+<tr>
+<td>d2SramW</td>
+<td>6,000 mm²</td>
+<td>D2 SRAM for the weights at the WSE-3 density</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D2.area.sram_weights</td>
+</tr>
+<tr>
+<td>diesD1</td>
+<td>1 dies</td>
+<td>D1 logic dies</td>
+<td>arithmetic</td>
+<td>results/budget.json:checks.D1.dies</td>
+</tr>
+<tr>
+<td>diesD2</td>
+<td>9 dies</td>
+<td>D2 dies, SRAM at the WSE-3 density</td>
+<td>arithmetic</td>
+<td>results/budget.json:checks.D2.dies</td>
+</tr>
+<tr>
+<td>diesD2Low</td>
+<td>2 dies</td>
+<td>D2 dies, SRAM at bit cells only</td>
+<td>arithmetic</td>
+<td>results/budget.json:checks.D2.dies_lower_bound</td>
+</tr>
+<tr>
+<td>diesD3</td>
+<td>81 dies</td>
+<td>D3 dies, lanes without registers</td>
+<td>arithmetic</td>
+<td>results/budget.json:checks.D3.dies</td>
+</tr>
+<tr>
+<td>diesD3Low</td>
+<td>80 dies</td>
+<td>D3 dies, SRAM at bit cells only</td>
+<td>arithmetic</td>
+<td>results/budget.json:checks.D3.dies_lower_bound</td>
+</tr>
+<tr>
+<td>diesD3Meas</td>
+<td>132 dies</td>
+<td>D3 dies with the lanes as laid out</td>
+<td>arithmetic</td>
+<td>results/budget.json:checks.D3.dies_as_measured</td>
+</tr>
+<tr>
+<td>d2OverWse</td>
+<td>0.15 ratio</td>
+<td>D2 area over the WSE-3 silicon</td>
+<td>arithmetic</td>
+<td>aD2 / wseArea</td>
+</tr>
+<tr>
+<td>d3OverWse</td>
+<td>1.5 ratio</td>
+<td>D3 area over the WSE-3 silicon</td>
+<td>arithmetic</td>
+<td>aD3 / wseArea</td>
+</tr>
+<tr>
+<td>estEnergyMax</td>
+<td>0.03 %</td>
+<td>largest share of an energy total that rests on the N = 1024 estimate</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.*.estimated_share.energy</td>
+</tr>
+<tr>
+<td>estAreaD1</td>
+<td>3.8 %</td>
+<td>share of D1's area that rests on the estimate</td>
+<td>arithmetic</td>
+<td>results/budget.json:points.D1.estimated_share.area</td>
+</tr>
+<tr>
+<td>wiHbmPj</td>
+<td>6.24 pJ/bit</td>
+<td>HBM4 at 4.8 Gb/s per pin in the ETH Zurich model</td>
+<td>cited</td>
+<td>ayna-hbm-2026</td>
+</tr>
+<tr>
+<td>wiHbmE</td>
+<td>331 mJ/token</td>
+<td>D1 total with 6.24 pJ/bit</td>
+<td>arithmetic</td>
+<td>results/budget.json:what_ifs (6.24)</td>
+</tr>
+<tr>
+<td>wiHbmPj2</td>
+<td>6.73 pJ/bit</td>
+<td>HBM4 at 8.0 Gb/s per pin, which the paper puts within 0.1% of HBM3E at 6.4 Gb/s</td>
+<td>cited</td>
+<td>ayna-hbm-2026</td>
+</tr>
+<tr>
+<td>wiHbmE2</td>
+<td>356 mJ/token</td>
+<td>D1 total with 6.73 pJ/bit</td>
+<td>arithmetic</td>
+<td>results/budget.json:what_ifs (6.73)</td>
+</tr>
+<tr>
+<td>pin48</td>
+<td>4.8 Gb/s</td>
+<td>pin rate of the 6.24 pJ/bit figure</td>
+<td>cited</td>
+<td>ayna-hbm-2026</td>
+</tr>
+<tr>
+<td>pin80</td>
+<td>8.0 Gb/s</td>
+<td>pin rate of the 6.73 pJ/bit figure</td>
+<td>cited</td>
+<td>ayna-hbm-2026</td>
+</tr>
+<tr>
+<td>pin64</td>
+<td>6.4 Gb/s</td>
+<td>HBM3E pin rate the paper compares with</td>
+<td>cited</td>
+<td>ayna-hbm-2026</td>
+</tr>
+<tr>
+<td>pinPct</td>
+<td>0.1 %</td>
+<td>difference the paper gives between the two</td>
+<td>cited</td>
+<td>ayna-hbm-2026</td>
+</tr>
+<tr>
+<td>wiMacro</td>
+<td>38.1 Mbit/mm²</td>
+<td>SRAM macro density with periphery, TSMC N2</td>
+<td>cited</td>
+<td>tsmc-n2-sram-isscc2025</td>
+</tr>
+<tr>
+<td>wiMacroDies</td>
+<td>2 dies</td>
+<td>D2 dies at that density</td>
+<td>arithmetic</td>
+<td>results/budget.json:what_ifs (macro density)</td>
+</tr>
+<tr>
+<td>wiMacroA</td>
+<td>1,400 mm²</td>
+<td>D2 area at that density</td>
+<td>arithmetic</td>
+<td>results/budget.json:what_ifs (macro density).what_if</td>
+</tr>
+<tr>
+<td>wiCenDist</td>
+<td>25.8 mm</td>
+<td>distance a weight travels with all lanes in one place: a third of the side of the square holding the weights</td>
+<td>arithmetic</td>
+<td>results/budget.json:what_ifs (one place).what</td>
+</tr>
+<tr>
+<td>wiCenWire</td>
+<td>35 mJ/token</td>
+<td>D2 weight wires with all lanes in one place</td>
+<td>arithmetic</td>
+<td>results/budget.json:what_ifs (one place).what_if</td>
+</tr>
+<tr>
+<td>wiCenTot</td>
+<td>51 mJ/token</td>
+<td>D2 total with all lanes in one place</td>
+<td>arithmetic</td>
+<td>results/budget.json:what_ifs (one place).total_what_if</td>
+</tr>
+<tr>
+<td>b8D1</td>
+<td>53.2 mJ/token</td>
+<td>D1 at batch 8</td>
+<td>arithmetic</td>
+<td>results/budget.json:batching</td>
+</tr>
+<tr>
+<td>b32D1</td>
+<td>36.2 mJ/token</td>
+<td>D1 at batch 32</td>
+<td>arithmetic</td>
+<td>results/budget.json:batching</td>
+</tr>
+<tr>
+<td>b8D2</td>
+<td>7.8 mJ/token</td>
+<td>D2 at batch 8</td>
+<td>arithmetic</td>
+<td>results/budget.json:batching</td>
+</tr>
+<tr>
+<td>b32D2</td>
+<td>6.6 mJ/token</td>
+<td>D2 at batch 32</td>
+<td>arithmetic</td>
+<td>results/budget.json:batching</td>
+</tr>
+<tr>
+<td>batch8</td>
+<td>8 requests</td>
+<td>batch size of the first batching what-if</td>
+<td>arithmetic</td>
+<td>results/budget.json:batching</td>
+</tr>
+<tr>
+<td>batch32</td>
+<td>32 requests</td>
+<td>batch size of the second</td>
+<td>arithmetic</td>
+<td>results/budget.json:batching</td>
+</tr>
+<tr>
+<td>sramRatio</td>
+<td>six</td>
+<td>D2 holds about six times the SRAM bytes of D3</td>
+<td>arithmetic</td>
+<td>docs/02_budget.md section 8 (SRAM leakage)</td>
+</tr>
+<tr>
+<td>arithD1</td>
+<td>3.90 mJ/token</td>
+<td>arithmetic energy of D1 and D2 (lanes, scale, Hadamard, attention, state)</td>
+<td>arithmetic</td>
+<td>sum of results/budget.json:points.D1.energy lines</td>
+</tr>
+<tr>
+<td>predTested</td>
+<td>12 predictions</td>
+<td>frozen predictions this work can test</td>
+<td>arithmetic</td>
+<td>results/budget.json:predictions.tested</td>
+</tr>
+<tr>
+<td>predInside</td>
+<td>9 predictions</td>
+<td>of those, inside their range</td>
+<td>arithmetic</td>
+<td>results/budget.json:predictions.tested[].verdict</td>
+</tr>
+<tr>
+<td>predFrozen</td>
+<td>24 November 2026</td>
+<td>date the predictions were frozen</td>
+<td>arithmetic</td>
+<td>results/predictions.json:frozen_on</td>
+</tr>
+<tr>
+<td>predAll</td>
+<td>43 predictions</td>
+<td>predictions frozen in all</td>
+<td>counted</td>
+<td>results/predictions.json:total</td>
+</tr>
+<tr>
+<td>predEstimated</td>
+<td>1 predictions</td>
+<td>verdicts that rest on the N = 1024 estimate</td>
+<td>arithmetic</td>
+<td>results/budget.json:predictions.tested[].depends_on_estimate</td>
+</tr>
+<tr>
+<td>p29</td>
+<td>0.229 million weights/mm²</td>
+<td>weights per mm² as logic: 128 / mean fixed-lane area</td>
+<td>arithmetic</td>
+<td>results/budget.json:predictions P29</td>
+</tr>
+<tr>
+<td>p29NoReg</td>
+<td>0.38 million weights/mm²</td>
+<td>the same without the lanes' registers</td>
+<td>arithmetic</td>
+<td>results/budget.json:predictions P29.also</td>
+</tr>
+<tr>
+<td>p29Central</td>
+<td>35 million weights/mm²</td>
+<td>central value of the prediction</td>
+<td>arithmetic</td>
+<td>results/budget.json:predictions P29.central</td>
+</tr>
+<tr>
+<td>p29Low</td>
+<td>15 million weights/mm²</td>
+<td>low end of the prediction</td>
+<td>arithmetic</td>
+<td>results/budget.json:predictions P29.low</td>
+</tr>
+<tr>
+<td>p29High</td>
+<td>70 million weights/mm²</td>
+<td>high end of the prediction</td>
+<td>arithmetic</td>
+<td>results/budget.json:predictions P29.high</td>
+</tr>
+<tr>
+<td>p29Times</td>
+<td>150 ratio</td>
+<td>central prediction over the measured density</td>
+<td>arithmetic</td>
+<td>p29Central / p29</td>
+</tr>
+<tr>
+<td>p25</td>
+<td>0.15 %</td>
+<td>Hadamard share of arithmetic energy, obtained</td>
+<td>estimated</td>
+<td>results/budget.json:predictions P25</td>
+</tr>
+<tr>
+<td>p25Low</td>
+<td>0.3 %</td>
+<td>low end of the prediction</td>
+<td>arithmetic</td>
+<td>results/budget.json:predictions P25.low</td>
+</tr>
+<tr>
+<td>p31Central</td>
+<td>6 dies</td>
+<td>central prediction for D2</td>
+<td>arithmetic</td>
+<td>results/budget.json:predictions P31.central</td>
+</tr>
+<tr>
+<td>p31Low</td>
+<td>3 dies</td>
+<td>low end</td>
+<td>arithmetic</td>
+<td>results/budget.json:predictions P31.low</td>
+</tr>
+<tr>
+<td>p31High</td>
+<td>10 dies</td>
+<td>high end</td>
+<td>arithmetic</td>
+<td>results/budget.json:predictions P31.high</td>
+</tr>
+<tr>
+<td>p30Central</td>
+<td>3 ratio</td>
+<td>central prediction of D2 area over D3 area</td>
+<td>arithmetic</td>
+<td>results/budget.json:predictions P30.central</td>
+</tr>
+<tr>
+<td>p30Low</td>
+<td>1.5 ratio</td>
+<td>low end</td>
+<td>arithmetic</td>
+<td>results/budget.json:predictions P30.low</td>
+</tr>
+<tr>
+<td>p30</td>
+<td>0.10 ratio</td>
+<td>obtained</td>
+<td>estimated</td>
+<td>results/budget.json:predictions P30</td>
+</tr>
+<tr>
+<td>p23</td>
+<td>9,400 tokens</td>
+<td>context at which attention energy equals lane energy (R1)</td>
+<td>arithmetic</td>
+<td>results/budget.json:predictions P23</td>
+</tr>
+<tr>
+<td>perWeightUm2</td>
+<td>4.36 µm²</td>
+<td>cell area per weight in a fixed lane</td>
+<td>arithmetic</td>
+<td>fAreaMean / 128</td>
+</tr>
+<tr>
+<td>nzWeightUm2</td>
+<td>6.5 µm²</td>
+<td>cell area per non-zero weight in a fixed lane (86 inputs)</td>
+<td>arithmetic</td>
+<td>fAreaMean / 86</td>
+</tr>
+<tr>
+<td>realMeanAbs</td>
+<td>46.4</td>
+<td>mean magnitude of the int8 activations from the model run, as they drive R2</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.real_activations.mean_abs</td>
+</tr>
+<tr>
+<td>synMeanAbs</td>
+<td>44.2</td>
+<td>mean magnitude of the synthetic int8 activations of the checks</td>
+<td>measured</td>
+<td>results/lane_verify.json:stimulus.synthetic_activations.mean_abs</td>
+</tr>
+<tr>
+<td>realZeroPct</td>
+<td>0.7 %</td>
+<td>share of zeros among the activations from the model run</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.real_activations.zero_share</td>
+</tr>
+<tr>
+<td>synZeroPct</td>
+<td>0.7 %</td>
+<td>share of zeros among the synthetic activations of the checks</td>
+<td>measured</td>
+<td>results/lane_verify.json:stimulus.synthetic_activations.share_zero</td>
+</tr>
+<tr>
+<td>p31BasisGbit</td>
+<td>6 Gbit</td>
+<td>SRAM per die of the Inkling design, the basis of prediction P31</td>
+<td>arithmetic</td>
+<td>data/preregistration.yaml P31.basis</td>
+</tr>
+<tr>
+<td>hadOverLane</td>
+<td>4 ratio</td>
+<td>estimated Hadamard add or subtract over one weight term in R1</td>
+<td>estimated</td>
+<td>h1024E / r1Energy</td>
+</tr>
+<tr>
+<td>r2DieSide</td>
+<td>47.1 µm</td>
+<td>side of R2's square die</td>
+<td>arithmetic</td>
+<td>sqrt(results/lane.json:designs.R2.die_area_um2)</td>
+</tr>
+<tr>
+<td>r2Pins</td>
+<td>1,339 pins</td>
+<td>pins of R2</td>
+<td>measured</td>
+<td>results/lane.json:designs.R2.pins</td>
+</tr>
+</tbody>
+</table></div></section></main><script>
+const links=[...document.querySelectorAll('nav a[href^="#"]')];
+const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+const obs=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){links.forEach(a=>
+a.classList.remove('on'));const a=map.get(e.target.id);if(a)a.classList.add('on');}}},
+{rootMargin:'0px 0px -75% 0px'});
+document.querySelectorAll('section.doc[id], section.doc h2[id]').forEach(el=>obs.observe(el));
+const nav=document.querySelector('nav'),btn=document.querySelector('.toggle');
+btn.addEventListener('click',()=>{nav.classList.toggle('closed');btn.textContent=nav.classList.contains(
+'closed')?'Contents':'Hide contents';});
+if(matchMedia('(max-width:900px)').matches){nav.classList.add('closed');btn.textContent='Contents';}
+</script></body></html>

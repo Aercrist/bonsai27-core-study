@@ -1,5 +1,5 @@
 PY ?= python3
-.PHONY: reproduce test manifest tools
+.PHONY: reproduce test manifest tools report
 
 ## Regenerate every number and doc from the committed inputs (no network; seconds).
 reproduce:
@@ -16,3 +16,7 @@ manifest:
 ## Install the simulators, Yosys and the place-and-route image on a fresh machine.
 tools:
 	tools/bootstrap.sh
+
+## Every document in one HTML file with navigation (docs/report.html; needs the markdown package).
+report:
+	$(PY) tools/build_report.py
