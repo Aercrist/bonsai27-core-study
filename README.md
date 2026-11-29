@@ -19,8 +19,8 @@ In short:
   (1.75 bits per weight) is what makes the SRAM design fit.
 - **Freezing every weight into logic**, in the plain form tried here, needs 81 dies: a negative result.
 
-The write-up is the technical note
-[We laid out the ternary inner loop of PrismML's Ternary Bonsai 2.5 27B](https://aercrist.com/blog/ternary-bonsai-lane-asap7).
+The write-up, a short account followed by the full technical note, is
+[We designed hardware around PrismML's Ternary Bonsai to see what it changes](https://aercrist.com/blog/ternary-bonsai-lane-asap7).
 Every number in it is listed with its source in [docs/note_factsheet.md](docs/note_factsheet.md).
 
 **Working with us.** Aercrist designs chips around specific models. If you train models, or run Ternary
