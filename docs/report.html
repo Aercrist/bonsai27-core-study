@@ -51,7 +51,7 @@ tr{break-inside:avoid}a{color:inherit}}
 <button class="toggle" type="button">Hide contents</button>
 <nav aria-label="Contents"><p class="title">Ternary Bonsai 2.5 27B on purpose-built silicon</p>
 <p class="meta">All documents of <a href="https://github.com/Aercrist/bonsai27-core-study">Aercrist/bonsai27-core-study</a>
-at 028242e, in one file</p><ol><li><a href="#readme">Overview (README)</a><ol><li><a href="#readme-what-is-here-now">What is here now</a></li><li><a href="#readme-reproduce">Reproduce</a></li><li><a href="#readme-layout">Layout</a></li><li><a href="#readme-acknowledgments">Acknowledgments</a></li></ol></li><li><a href="#hypotheses">00 · Hypotheses</a><ol><li><a href="#hypotheses-scorecard">Scorecard</a></li><li><a href="#hypotheses-the-hypotheses">The hypotheses</a></li><li><a href="#hypotheses-the-designs">The designs</a></li><li><a href="#hypotheses-operating-points">Operating points</a></li><li><a href="#hypotheses-what-the-predictions-rest-on">What the predictions rest on</a></li><li><a href="#hypotheses-predictions">Predictions</a></li></ol></li><li><a href="#workload">01 · Workload</a><ol><li><a href="#workload-1-what-was-read">1. What was read</a></li><li><a href="#workload-2-the-model-in-numbers-derived">2. The model in numbers (derived)</a></li><li><a href="#workload-3-storage-derived">3. Storage (derived)</a></li><li><a href="#workload-4-one-decoded-token-derived">4. One decoded token (derived)</a></li><li><a href="#workload-5-what-each-request-carries-derived">5. What each request carries (derived)</a></li><li><a href="#workload-6-the-draft-head-derived">6. The draft head (derived)</a></li><li><a href="#workload-7-what-the-weights-look-like-measured">7. What the weights look like (measured)</a></li><li><a href="#workload-8-from-bonsai-2-to-bonsai-25-derived">8. From Bonsai 2 to Bonsai 2.5 (derived)</a></li><li><a href="#workload-9-the-family-derived">9. The family (derived)</a></li><li><a href="#workload-10-open-points">10. Open points</a></li></ol></li><li><a href="#budget">02 · Budget</a><ol><li><a href="#budget-1-the-three-points">1. The three points</a></li><li><a href="#budget-2-the-table">2. The table</a></li><li><a href="#budget-3-what-rests-on-the-estimate">3. What rests on the estimate</a></li><li><a href="#budget-4-inputs">4. Inputs</a></li><li><a href="#budget-5-method-in-plain-words">5. Method in plain words</a></li><li><a href="#budget-6-what-ifs">6. What-ifs</a></li><li><a href="#budget-7-first-order-checks">7. First-order checks</a></li><li><a href="#budget-8-not-included">8. Not included</a></li><li><a href="#budget-9-predictions">9. Predictions</a></li></ol></li><li><a href="#sources">Sources</a><ol><li><a href="#sources-the-model-primary-sources">The model (primary sources)</a></li><li><a href="#sources-constants-of-the-budget-table-docs02_budgetmd">Constants of the budget table (docs/02_budget.md)</a></li><li><a href="#sources-our-earlier-studies">Our earlier studies</a></li><li><a href="#sources-how-we-checked-the-copied-figures">How we checked the copied figures</a></li></ol></li><li><a href="#factsheet">Fact sheet of the note</a></li></ol></nav>
+at a6be659, in one file</p><ol><li><a href="#readme">Overview (README)</a><ol><li><a href="#readme-what-is-here-now">What is here now</a></li><li><a href="#readme-reproduce">Reproduce</a></li><li><a href="#readme-layout">Layout</a></li><li><a href="#readme-acknowledgments">Acknowledgments</a></li></ol></li><li><a href="#hypotheses">00 · Hypotheses</a><ol><li><a href="#hypotheses-scorecard">Scorecard</a></li><li><a href="#hypotheses-the-hypotheses">The hypotheses</a></li><li><a href="#hypotheses-the-designs">The designs</a></li><li><a href="#hypotheses-operating-points">Operating points</a></li><li><a href="#hypotheses-what-the-predictions-rest-on">What the predictions rest on</a></li><li><a href="#hypotheses-predictions">Predictions</a></li></ol></li><li><a href="#workload">01 · Workload</a><ol><li><a href="#workload-1-what-was-read">1. What was read</a></li><li><a href="#workload-2-the-model-in-numbers-derived">2. The model in numbers (derived)</a></li><li><a href="#workload-3-storage-derived">3. Storage (derived)</a></li><li><a href="#workload-4-one-decoded-token-derived">4. One decoded token (derived)</a></li><li><a href="#workload-5-what-each-request-carries-derived">5. What each request carries (derived)</a></li><li><a href="#workload-6-the-draft-head-derived">6. The draft head (derived)</a></li><li><a href="#workload-7-what-the-weights-look-like-measured">7. What the weights look like (measured)</a></li><li><a href="#workload-8-from-bonsai-2-to-bonsai-25-derived">8. From Bonsai 2 to Bonsai 2.5 (derived)</a></li><li><a href="#workload-9-the-family-derived">9. The family (derived)</a></li><li><a href="#workload-10-open-points">10. Open points</a></li></ol></li><li><a href="#budget">02 · Budget</a><ol><li><a href="#budget-1-the-three-points">1. The three points</a></li><li><a href="#budget-2-the-table">2. The table</a></li><li><a href="#budget-3-what-rests-on-the-estimate">3. What rests on the estimate</a></li><li><a href="#budget-4-inputs">4. Inputs</a></li><li><a href="#budget-5-method-in-plain-words">5. Method in plain words</a></li><li><a href="#budget-6-what-ifs">6. What-ifs</a></li><li><a href="#budget-7-first-order-checks">7. First-order checks</a></li><li><a href="#budget-8-not-included">8. Not included</a></li><li><a href="#budget-9-predictions">9. Predictions</a></li></ol></li><li><a href="#sources">Sources</a><ol><li><a href="#sources-the-model-primary-sources">The model (primary sources)</a></li><li><a href="#sources-constants-of-the-budget-table-docs02_budgetmd">Constants of the budget table (docs/02_budget.md)</a></li><li><a href="#sources-our-earlier-studies">Our earlier studies</a></li><li><a href="#sources-how-we-checked-the-copied-figures">How we checked the copied figures</a></li></ol></li><li><a href="#factsheet">Fact sheet of the note</a></li></ol></nav>
 <main><section class="doc" id="readme"><p class="docpath">README.md</p><h1 id="readme-ternary-bonsai-25-27b-on-purpose-built-silicon">Ternary Bonsai 2.5 27B on purpose-built silicon</h1>
 <p>This is a hardware-architecture study by Aercrist. The study is about a chip built around
 <a href="https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF">Ternary Bonsai 2.5 27B</a>, a
@@ -64,7 +64,9 @@ and Inkling 2 Small, and it follows their rules:</p>
 <li>We wrote the predictions before we simulated anything.</li>
 </ul>
 <p>This study is independent. It is not affiliated with or endorsed by PrismML or the Qwen team.</p>
-<p><strong>Status: in work.</strong> We fabricated nothing, and we measured nothing on hardware. What we did
+<p><strong>Status.</strong> Complete: the ASAP7 block layouts (lanes, multipliers, the Hadamard unit at N = 64 and 256)
+and the per-token decode budget. Not done: full-model numerics, the layout of the Hadamard unit at
+N = 1024, and the GPU baselines. We fabricated nothing, and we measured nothing on hardware. What we did
 measure, we measured on layouts: blocks of the chip through synthesis, placement and routing in
 ASAP7, a predictive 7 nm kit, with power from gate-level simulation of the routed netlists without
 delays.</p>
@@ -119,7 +121,7 @@ delays.</p>
 </tr>
 <tr>
 <td><a href="#hypotheses">docs/00_hypotheses.md</a></td>
-<td>the hypotheses and the predictions, frozen on 2026-11-24</td>
+<td>the hypotheses and the predictions, frozen on 2026-11-24: 11 of 15 scored are inside their range, 28 pending</td>
 </tr>
 <tr>
 <td><a href="#sources">docs/sources.md</a></td>
@@ -140,6 +142,10 @@ delays.</p>
 <tr>
 <td><code>results/budget.json</code></td>
 <td>every line of the budget, with its evidence class and source</td>
+</tr>
+<tr>
+<td><code>results/scorecard.json</code></td>
+<td>every prediction against what the experiments obtained (<code>results/predictions.json</code> keeps the weight counts only)</td>
 </tr>
 <tr>
 <td><code>results/*_verify.json</code></td>
@@ -187,18 +193,20 @@ tests/        invariants
 </code></pre>
 <h2 id="readme-acknowledgments">Acknowledgments</h2>
 <p>This study uses the public work of PrismML (the Ternary Bonsai models, their whitepapers and their
-llama.cpp fork) and of the Qwen team (Qwen3.8-27B). The errors are ours. We welcome corrections.</p>
+llama.cpp fork) and of the Qwen team (Qwen3.8-27B, the base model the Bonsai 2.5 whitepaper names; the GGUF
+files carry <code>qwen35</code>, llama.cpp's name for the architecture). The errors are ours. We welcome corrections.</p>
 <p>Ben Blaine, Aercrist.</p></section><section class="doc" id="hypotheses"><p class="docpath">docs/00_hypotheses.md</p><h1 id="hypotheses-00-hypotheses-and-pre-registered-predictions">00 · Hypotheses and pre-registered predictions</h1>
 <p><strong>Frozen on 2026-11-24, before any simulation of Ternary Bonsai 2.5 27B, before any circuit,
 and before we counted the 27B weights.</strong> We wrote the predictions below from the file headers, the
 figures that PrismML published and first-order arithmetic (<a href="#workload">01 · Workload</a>). They
 are in <a href="https://github.com/Aercrist/bonsai27-core-study/blob/main/data/preregistration.yaml"><code>data/preregistration.yaml</code></a>. We did not edit them after the
 commit that added them (<code>make test</code> checks a hash). <code>experiments/predictions.py</code> fills the
-"observed" column from <code>results/predictions.json</code>.</p>
+"observed" column into <code>results/scorecard.json</code>, from the weight counts and the budget
+(<a href="#budget">02 · Budget</a>).</p>
 <p>Three things were known when we wrote them, and the file says so: the header arithmetic, a first
 count of the 2B sibling's weights, and a reading of the runtime's source.</p>
 <h2 id="hypotheses-scorecard">Scorecard</h2>
-<p><strong>2 of 3 scored predictions are inside their range</strong>; 40 are pending.</p>
+<p><strong>11 of 15 scored predictions are inside their range</strong>; 28 are pending.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -225,17 +233,17 @@ count of the 2B sibling's weights, and a reading of the runtime's source.</p>
 </tr>
 <tr>
 <td>H2</td>
-<td>0 / 0</td>
+<td>3 / 4</td>
 <td>6</td>
 </tr>
 <tr>
 <td>H3</td>
-<td>0 / 0</td>
+<td>2 / 4</td>
 <td>4</td>
 </tr>
 <tr>
 <td>H4</td>
-<td>0 / 0</td>
+<td>4 / 4</td>
 <td>4</td>
 </tr>
 <tr>
@@ -253,6 +261,9 @@ count of the 2B sibling's weights, and a reading of the runtime's source.</p>
 <h3 id="hypotheses-why-the-misses-missed">Why the misses missed</h3>
 <ul>
 <li><strong>P03</strong> Spread of the group scales inside one output row: 95th percentile over rows of log2(largest / smallest non-zero scale): predicted 2 (1 to 4), observed 0.625. We guessed from the spread over a whole tensor. Inside one output row the scales are much closer.</li>
+<li><strong>P25</strong> Hadamard transforms as a share of arithmetic energy per token, one request at 8K context: predicted 0.01 (0.003 to 0.05), observed 0.00153. The rest of the arithmetic costs more than we assumed (lane R1 at 66 fJ per weight, the MACs at 0.9 pJ), so the 22M Hadamard adds are a smaller share. The N = 1024 energy is estimated.</li>
+<li><strong>P29</strong> Fixed-weight store as logic on ASAP7: weights per mm2 of placed and routed cells: predicted 35 (15 to 70), observed 0.229. Each hard-wired weight costs about 4.4 um2 of cells (2.7 without the lane's registers), not the 0.03 um2 the guess implied: the lane is an adder tree, not a ROM.</li>
+<li><strong>P30</strong> Silicon area of D2 relative to D3 (cost of reloadable weights): predicted 3 (1.5 to 6), observed 0.101. It rests on P29's density; at the measured density D3 takes about ten times D2's area, not a third of it.</li>
 </ul>
 <h2 id="hypotheses-the-hypotheses">The hypotheses</h2>
 <div class="scroll"><table>
@@ -609,32 +620,32 @@ count of the 2B sibling's weights, and a reading of the runtime's source.</p>
 <td>Share of arithmetic energy per token that is not ternary add/subtract, one request at 8K context, FP16 KV cache [share]</td>
 <td><strong>0.6</strong> (0.35 to 0.85)</td>
 <td>About 17B cheap adds per token against 1.6B attention multiply-adds, 0.2B scale multiplies and 0.15B state multiplies. One multiply costs about 25 adds.</td>
-<td>pending</td>
-<td>pending</td>
+<td><strong>0.569</strong> (budget, docs/02_budget.md: (scale, 5 per group, + Hadamard + attention + state) / (those + ternary lanes R1), 8,192 tokens; memory and leakage excluded (includes the N = 1024 estimate, which cannot change the verdict))</td>
+<td>inside</td>
 </tr>
 <tr>
 <td>P23</td>
 <td>Context length at which attention arithmetic uses as much energy as ternary arithmetic, FP16 KV cache [tokens]</td>
 <td><strong>5,000</strong> (2,000 to 13,000)</td>
 <td>Operation counts are equal at 130,000 tokens. A multiply costs many adds, so energy crosses far sooner.</td>
-<td>pending</td>
-<td>pending</td>
+<td><strong>9,368</strong> (budget, docs/02_budget.md: ternary lane energy R1 / (attention MACs per context token x MAC energy) (arithmetic))</td>
+<td>inside</td>
 </tr>
 <tr>
 <td>P24</td>
 <td>DeltaNet state arithmetic as a share of arithmetic energy per token, one request at 8K context [share]</td>
 <td><strong>0.08</strong> (0.03 to 0.2)</td>
 <td>151M multiplies per token on a wide state, the same at every context length.</td>
-<td>pending</td>
-<td>pending</td>
+<td><strong>0.0353</strong> (budget, docs/02_budget.md: state / arithmetic energy, lanes R1, 8,192 tokens (includes the N = 1024 estimate, which cannot change the verdict))</td>
+<td>inside</td>
 </tr>
 <tr>
 <td>P25</td>
 <td>Hadamard transforms as a share of arithmetic energy per token, one request at 8K context [share]</td>
 <td><strong>0.01</strong> (0.003 to 0.05)</td>
 <td>21.7M add/subtract per token when shared, against 17B for the weights. The adds are wider.</td>
-<td>pending</td>
-<td>pending</td>
+<td><strong>0.00153</strong> (budget, docs/02_budget.md: Hadamard / arithmetic energy, lanes R1, 8,192 tokens; N = 1024 estimated (estimated))</td>
+<td>below</td>
 </tr>
 <tr>
 <td>P26</td>
@@ -672,32 +683,32 @@ count of the 2B sibling's weights, and a reading of the runtime's source.</p>
 <td>Area of a lane hard-wired to one real group of 128 weights, relative to a reloadable lane (both placed and routed on ASAP7, one group per clock)</td>
 <td><strong>0.5x</strong> (0.3x to 0.8x)</td>
 <td>A fixed group drops the 42 zero inputs and the select logic. The adder tree stays. For 4-bit multipliers the Inkling study measured 0.88.</td>
-<td>pending</td>
-<td>pending</td>
+<td><strong>0.462x</strong> (budget, docs/02_budget.md: mean cell area of F0..F7 / cell area of R2 (measured))</td>
+<td>inside</td>
 </tr>
 <tr>
 <td>P29</td>
 <td>Fixed-weight store as logic on ASAP7: weights per mm2 of placed and routed cells [million weights per mm2]</td>
 <td><strong>35</strong> (15 to 70)</td>
 <td>TOM reports 15 MB/mm2 at 7 nm, about 60 million weights per mm2, for weights with more zeros than these. Fewer zeros means more logic.</td>
-<td>pending</td>
-<td>pending</td>
+<td><strong>0.229</strong> (budget, docs/02_budget.md: 128 weights / mean cell area of F0..F7 (um2), = million weights per mm2 (measured))</td>
+<td>below</td>
 </tr>
 <tr>
 <td>P30</td>
 <td>Silicon area of D2 relative to D3 (cost of reloadable weights)</td>
 <td><strong>3x</strong> (1.5x to 6x)</td>
 <td>SRAM at about 1.75 bits per weight against logic at about 35 million weights per mm2. The Inkling study found 5.6x for 4-bit weights.</td>
-<td>pending</td>
-<td>pending</td>
+<td><strong>0.101x</strong> (budget, docs/02_budget.md: D2 area total / D3 area total, SRAM at the shipped-product density (includes the N = 1024 estimate, which cannot change the verdict))</td>
+<td>below</td>
 </tr>
 <tr>
 <td>P31</td>
 <td>Dies in D2 (all 26.9B weights reloadable on the die) [dies]</td>
 <td><strong>6</strong> (3 to 10)</td>
 <td>47 Gbit of SRAM. The Inkling design held about 6 Gbit per die and needed 521 dies for 393 GB.</td>
-<td>pending</td>
-<td>pending</td>
+<td><strong>9</strong> (budget, docs/02_budget.md: ceil(D2 area total / one exposure field), SRAM at the shipped-product density (includes the N = 1024 estimate, which cannot change the verdict))</td>
+<td>inside</td>
 </tr>
 </tbody>
 </table></div>
@@ -719,32 +730,32 @@ count of the 2B sibling's weights, and a reading of the runtime's source.</p>
 <td>Energy of the reloadable ternary lane per weight, placed and routed on ASAP7, activity from real activations [fJ per weight]</td>
 <td><strong>20</strong> (8 to 60)</td>
 <td>A 128-input tree of narrow adders plus input registers. The 4-bit multiplier lane of the Inkling study used 123 fJ per weight.</td>
-<td>pending</td>
-<td>pending</td>
+<td><strong>55.2</strong> (budget, docs/02_budget.md: R2 energy per weight, real activations (measured))</td>
+<td>inside</td>
 </tr>
 <tr>
 <td>P33</td>
 <td>Energy of the fixed ternary lane per weight, same conditions [fJ per weight]</td>
 <td><strong>10</strong> (4 to 30)</td>
 <td>A third of the inputs are gone and nothing selects.</td>
-<td>pending</td>
-<td>pending</td>
+<td><strong>25.2</strong> (budget, docs/02_budget.md: mean of F0..F7 energy per weight, real activations (measured))</td>
+<td>inside</td>
 </tr>
 <tr>
 <td>P34</td>
 <td>Minimum clock period of the reloadable lane on ASAP7 (typical corner) [ps]</td>
 <td><strong>1,100</strong> (700 to 1,800)</td>
 <td>Seven levels of adders after the select stage. The Inkling lane closed at 1,800 ps with a multiplier in the path.</td>
-<td>pending</td>
-<td>pending</td>
+<td><strong>920</strong> (budget, docs/02_budget.md: R2 clock period: the smallest that closed among those tried (10 ps grid, at most 5 runs) (measured))</td>
+<td>inside</td>
 </tr>
 <tr>
 <td>P35</td>
 <td>Energy of one 16x16-bit multiply relative to one ternary weight in the reloadable lane</td>
 <td><strong>25x</strong> (10x to 60x)</td>
 <td>A 16x16 array multiplier is about 250 full adders. A ternary weight is about one narrow adder plus a share of a register.</td>
-<td>pending</td>
-<td>pending</td>
+<td><strong>13x</strong> (budget, docs/02_budget.md: mult_s16x16 energy, uniform operands / R2 energy per weight (measured))</td>
+<td>inside</td>
 </tr>
 </tbody>
 </table></div>
@@ -1582,7 +1593,7 @@ difference.</p>
 <li><strong>The scales in one output row are close together.</strong> In half of the rows, the largest scale is
    less than 2^0.44 times the smallest. In 95% of the rows it
    is less than 2^0.62 times. This suggests one scale per row
-   with a small correction per group. The numerics page (02) tests it.</li>
+   with a small correction per group. A later numerics page tests it.</li>
 </ol>
 <p>The shares are the same in every kind of matrix:</p>
 <div class="scroll"><table>
@@ -1784,7 +1795,7 @@ number of blocks.</p>
 <li>The file sets the sampling default <code>min_p</code> to 0.05. The table in the whitepaper prints 0. The
   demo repository names 0.05 as the newer default.</li>
 <li>We read the arithmetic of a decode step from the runtime's source. It is not on this page yet. We
-  publish it on the numerics page (02), when our own model reproduces the runtime's output.</li>
+  publish it on a later numerics page, when our own model reproduces the runtime's output.</li>
 </ul></section><section class="doc" id="budget"><p class="docpath">docs/02_budget.md</p><h1 id="budget-02-budget">02 · Budget</h1>
 <p>One table for the whole chip, per decoded token, for three ways to hold the weights. Each line is
 <strong>measured</strong> by us (<code>results/lane.json</code>, <code>results/mult.json</code>, <code>results/fwht.json</code>), <strong>cited</strong> (a key in
@@ -3150,9 +3161,9 @@ changed by this step either.</p>
 </tr>
 <tr>
 <td>bonsai25-whitepaper</td>
-<td>parameter totals, context, the plain and draft speed tables, how the speeds were measured, kernel validation figures</td>
+<td>the base model (Qwen3.8-27B), parameter totals, context, the plain and draft speed tables, how the speeds were measured, kernel validation figures</td>
 <td><code>bonsai-2-5-27b-whitepaper.pdf</code> in github.com/PrismML-Eng/Bonsai-demo at <code>71cbcc8</code></td>
-<td>"24.35B language (64 blocks) + 0.47B vision tower (27 blocks) + 2.54B embedding/lm-head = 27.36B total"; "Decode is llama-bench tg128 and prefill is pp2048, batch 1, one GPU, flash attention on, five repetitions in two order-swapped runs (run-to-run spread under 1%)."; "bits per weight is file size over the 26.9B language-model parameters."</td>
+<td>"24.35B language (64 blocks) + 0.47B vision tower (27 blocks) + 2.54B embedding/lm-head = 27.36B total"; "Decode is llama-bench tg128 and prefill is pp2048, batch 1, one GPU, flash attention on, five repetitions in two order-swapped runs (run-to-run spread under 1%)."; "bits per weight is file size over the 26.9B language-model parameters."; "It keeps the Qwen3.8-27B [2] hybrid-attention architecture and the ternary weight format of Bonsai 2"; Table 1, base model: "Qwen3.8-27B [2], a 27B hybrid-attention causal language model"</td>
 <td>V</td>
 </tr>
 <tr>
@@ -3299,6 +3310,8 @@ changed by this step either.</p>
 <p><code>tools/check_published.py</code> extracts the text of the two whitepapers with <code>pdftotext</code> and confirms
 that each table row in <code>data/published.yaml</code> is in the PDF with the same numbers. The result is in
 <code>results/published_check.json</code>.</p></section><section class="doc" id="factsheet"><p class="docpath">docs/note_factsheet.md</p><h1 id="factsheet-fact-sheet-of-the-technical-note-on-the-ternary-bonsai-lane">Fact sheet of the technical note on the Ternary Bonsai lane</h1>
+<p>This file is copied in from the website repository, where <code>scripts/export_bonsai_note.py</code> lives; that
+script is not in this repository, so the file is not regenerated here.</p>
 <p>One row per number in the note, generated by <code>scripts/export_bonsai_note.py</code> from the committed files of
 <code>Aercrist/bonsai27-core-study</code> at <code>8493619</code>. Table rows on the page (lanes, units, budget lines,
 predictions) are generated from the same files; their sources are the result paths named in the rows below.</p>
