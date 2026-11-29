@@ -28,6 +28,15 @@ MODELS = orfs.SCRATCH / "asap7_verilog"
 CELL_MODELS = ["asap7sc7p5t_AO_RVT_TT_201020.v", "asap7sc7p5t_INVBUF_RVT_TT_201020.v", "asap7sc7p5t_OA_RVT_TT_201020.v",
                "asap7sc7p5t_SIMPLE_RVT_TT_201020.v", "dff.v", "empty.v"]
 NOT_LOGIC = ("fill_cell", "tap_cell")
+# One cell instance of a netlist: the cell type, then the instance name (plain or an escaped identifier,
+# which starts with a backslash and ends at white space), then the opening parenthesis of its pins.
+INSTANCE = re.compile(r"^\s*([A-Za-z_]\w*)\s+(?:\\\S+\s+|[A-Za-z_][\w$]*\s*)\(", re.M)
+NOT_CELLS = {"module", "macromodule", "primitive"}
+
+
+def cell_types(netlist_text: str) -> collections.Counter:
+    """Instances per cell type in a structural Verilog netlist."""
+    return collections.Counter(m for m in INSTANCE.findall(netlist_text) if m not in NOT_CELLS)
 
 STA_TCL = """
 foreach lib [lsort [glob /work/out/objects/binary_libs/{platform}/*.blib]] {{ read_liberty $lib }}
@@ -44,6 +53,7 @@ puts "@@vectorless"
 report_power -digits 6
 puts "@@vectorless_ports"
 report_power -digits 6 -instances [get_cells -quiet {{input* output*}}]
+puts "@@vectorless_end"
 {vcd_cmds}
 """
 VCD_CMDS = """read_vcd -scope {scope} /work/power/{name}.vcd
@@ -76,7 +86,7 @@ def collect(tag: str) -> dict:
     cells = {k.split("class:")[1]: v for k, v in rep.items() if k.startswith("finish__design__instance__count__class:")}
     logic_area = sum(v for k, v in area.items() if k not in NOT_LOGIC)
     period = float(re.search(r"set clk_period ([\d.]+)", (orfs.WORK / tag / "constraint.sdc").read_text()).group(1))
-    types = collections.Counter(re.findall(r"^ (\w+) \S+ +\(", (orfs.stage_dir(tag, "results") / "6_final.v").read_text(), re.M))
+    types = cell_types((orfs.stage_dir(tag, "results") / "6_final.v").read_text())
     return {
         "tag": tag, "clock_period_ps": period,
         "setup_slack_ps": g("timing__setup__ws"), "hold_slack_ps": g("timing__hold__ws"),
@@ -138,8 +148,13 @@ def sta(tag: str, vcds: dict) -> dict:
         vcd_cmds="".join(VCD_CMDS.format(name=n, scope=s) for n, s in vcds.items())))
     r = orfs.in_container(work, "openroad -no_init -exit /work/power/sta.tcl > /work/power/sta.log 2>&1; chmod -R a+rwX /work/power")
     log = (work / "power" / "sta.log").read_text()
-    if "@@vectorless_ports" not in log or any(f"@@end {n}" not in log for n in vcds):
+    if "@@vectorless_end" not in log or any(f"@@end {n}" not in log for n in vcds):
         raise RuntimeError(f"OpenSTA failed for {tag}: see {work}/power/sta.log\n{log[-1500:]}\n{r.stderr[-500:]}")
+    return parse_sta_log(log, vcds)
+
+
+def parse_sta_log(log: str, vcds: dict) -> dict:
+    """The figures of an OpenSTA log written by STA_TCL; works with no VCD at all."""
     part = lambda a, b: log.split(a)[1].split(b)[0]  # noqa: E731
     m = re.search(r"period_min = ([\d.]+) fmax = ([\d.]+)", part("@@min_period", "@@critical_path"))
     path = re.search(r"Startpoint: (\S+).*?Endpoint: (\S+)", part("@@critical_path", "@@vectorless"), re.S)
@@ -148,7 +163,7 @@ def sta(tag: str, vcds: dict) -> dict:
            "min_period_ps": float(m.group(1)), "fmax_mhz": float(m.group(2)),
            "critical_path": {"from": path.group(1), "to": path.group(2)},
            "vectorless": _power_table(part("@@vectorless", "@@vectorless_ports")),
-           "vectorless_port_buffers_w": _instance_power(log.split("@@vectorless_ports")[1].split("@@activity")[0]),
+           "vectorless_port_buffers_w": _instance_power(part("@@vectorless_ports", "@@vectorless_end")),
            "vcd": {}}
     for n in vcds:
         ann = dict(re.findall(r"^(\w+)\s+(\d+)\s*$", part(f"@@activity {n}", f"@@power {n}"), re.M))
