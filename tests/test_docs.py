@@ -23,4 +23,4 @@ def test_wording_rules():
         assert "—" not in text, f"{name}: em dash"
     readme = (ROOT / "README.md").read_text()
     assert "not affiliated with" in readme
-    assert "We fabricated nothing" in readme
+    assert "Nothing was taped out or measured on silicon" in readme
