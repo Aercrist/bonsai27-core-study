@@ -20,7 +20,7 @@ In short:
 - **Freezing every weight into logic**, in the plain form tried here, needs 81 dies: a negative result.
 
 The write-up, a short account followed by the full technical note, is
-[We designed hardware around PrismML's Ternary Bonsai to see what it changes](https://aercrist.com/blog/ternary-bonsai-lane-asap7).
+[We designed hardware around PrismML's Ternary Bonsai to see what it changes](https://aercrist.com/blog/ternary-bonsai-27b-silicon).
 Every number in it is listed with its source in [docs/note_factsheet.md](docs/note_factsheet.md).
 
 **Working with us.** Aercrist designs chips around specific models. If you train models, or run Ternary
