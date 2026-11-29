@@ -269,7 +269,7 @@ Four things follow for a chip.
 4. **The scales in one output row are close together.** In half of the rows, the largest scale is
    less than 2^0.44 times the smallest. In 95% of the rows it
    is less than 2^0.62 times. This suggests one scale per row
-   with a small correction per group. The numerics page (02) tests it.
+   with a small correction per group. A later numerics page tests it.
 
 The shares are the same in every kind of matrix:
 
@@ -322,4 +322,4 @@ number of blocks.
 - The file sets the sampling default `min_p` to 0.05. The table in the whitepaper prints 0. The
   demo repository names 0.05 as the newer default.
 - We read the arithmetic of a decode step from the runtime's source. It is not on this page yet. We
-  publish it on the numerics page (02), when our own model reproduces the runtime's output.
+  publish it on a later numerics page, when our own model reproduces the runtime's output.
