@@ -100,6 +100,9 @@ def rng(p):
 # One line on why each prediction that missed did so (docs/00_hypotheses.md). Text only; the numbers are rendered.
 WHY = {
     "P03": "We guessed from the spread over a whole tensor. Inside one output row the scales are much closer.",
+    "P25": "The rest of the arithmetic costs more than we assumed (lane R1 at 66 fJ per weight, the MACs at 0.9 pJ), so the 22M Hadamard adds are a smaller share. The N = 1024 energy is estimated.",
+    "P29": "Each hard-wired weight costs about 4.4 um2 of cells (2.7 without the lane's registers), not the 0.03 um2 the guess implied: the lane is an adder tree, not a ROM.",
+    "P30": "It rests on P29's density; at the measured density D3 takes about ten times D2's area, not a third of it.",
 }
 
 
@@ -153,7 +156,7 @@ def context() -> dict:
     groups = {}
     for p in pre["predictions"]:
         groups.setdefault(p["group"], []).append(p)
-    pr = load("predictions.json")
+    pr = load("scorecard.json")
     return {"W": load("workload.json"), "WT": load("weights.json"), "PC": load("published_check.json"), "PRE": pre, "PG": groups,
             "PR": pr, "PRD": {r["id"]: r for r in pr["rows"]}, "PUB": read_yaml("data/published.yaml"), "WHY": WHY,
             "BU": load("budget.json"), "LANE": load("lane.json"), "MULT": load("mult.json"), "FWHT": load("fwht.json")}

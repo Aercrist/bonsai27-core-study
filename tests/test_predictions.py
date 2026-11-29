@@ -22,3 +22,16 @@ def test_predictions_are_frozen():
     lock = ROOT / "data" / "preregistration.sha256"
     digest = hashlib.sha256((ROOT / "data" / "preregistration.yaml").read_bytes()).hexdigest()
     assert lock.read_text().split()[0] == digest, "data/preregistration.yaml was edited after it was frozen"
+
+
+def test_scorecard_takes_the_budget_verdicts():
+    """The master scorecard scores what the weights and the budget test; results/predictions.json keeps the weight counts only."""
+    import json
+    sc = json.loads((ROOT / "results" / "scorecard.json").read_text())
+    bu = json.loads((ROOT / "results" / "budget.json").read_text())["predictions"]
+    rows = {r["id"]: r for r in sc["rows"]}
+    for r in bu["tested"]:
+        assert rows[r["id"]]["verdict"] == r["verdict"] and rows[r["id"]]["observed"] == r["obtained"]
+    old = json.loads((ROOT / "results" / "predictions.json").read_text())
+    assert sc["scored"] == old["scored"] + bu["scored"] and sc["inside"] == old["inside"] + bu["inside"]
+    assert sc["total"] - sc["scored"] == sum(r["verdict"] == "pending" for r in sc["rows"])

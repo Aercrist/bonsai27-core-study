@@ -9,8 +9,8 @@ def main() -> None:
     from experiments import budget, predictions, render_docs, weights, workload
     steps = [("workload from the file headers", workload.main),
              ("what the weights look like", weights.main),
-             ("score the pre-registered predictions", predictions.main),
              ("the budget table from the measured blocks", budget.main),
+             ("score the pre-registered predictions (after the budget, which scores 12 of them)", predictions.main),
              ("render docs from results", render_docs.main)]
     for name, fn in steps:
         t = time.time()

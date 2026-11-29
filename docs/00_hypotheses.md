@@ -6,29 +6,33 @@ and before we counted the 27B weights.** We wrote the predictions below from the
 figures that PrismML published and first-order arithmetic ([01 · Workload](01_workload.md)). They
 are in [`data/preregistration.yaml`](../data/preregistration.yaml). We did not edit them after the
 commit that added them (`make test` checks a hash). `experiments/predictions.py` fills the
-"observed" column from `results/predictions.json`.
+"observed" column into `results/scorecard.json`, from the weight counts and the budget
+([02 · Budget](02_budget.md)).
 
 Three things were known when we wrote them, and the file says so: the header arithmetic, a first
 count of the 2B sibling's weights, and a reading of the runtime's source.
 
 ## Scorecard
 
-**2 of 3 scored predictions are inside their range**; 40 are pending.
+**11 of 15 scored predictions are inside their range**; 28 are pending.
 
 | group | inside / scored | predictions |
 |---|---|---|
 | workload | 2 / 3 | 7 |
 | baseline | 0 / 0 | 5 |
 | H1 | 0 / 0 | 9 |
-| H2 | 0 / 0 | 6 |
-| H3 | 0 / 0 | 4 |
-| H4 | 0 / 0 | 4 |
+| H2 | 3 / 4 | 6 |
+| H3 | 2 / 4 | 4 |
+| H4 | 4 / 4 | 4 |
 | H5 | 0 / 0 | 6 |
 | method | 0 / 0 | 2 |
 
 ### Why the misses missed
 
 - **P03** Spread of the group scales inside one output row: 95th percentile over rows of log2(largest / smallest non-zero scale): predicted 2 (1 to 4), observed 0.625. We guessed from the spread over a whole tensor. Inside one output row the scales are much closer.
+- **P25** Hadamard transforms as a share of arithmetic energy per token, one request at 8K context: predicted 0.01 (0.003 to 0.05), observed 0.00153. The rest of the arithmetic costs more than we assumed (lane R1 at 66 fJ per weight, the MACs at 0.9 pJ), so the 22M Hadamard adds are a smaller share. The N = 1024 energy is estimated.
+- **P29** Fixed-weight store as logic on ASAP7: weights per mm2 of placed and routed cells: predicted 35 (15 to 70), observed 0.229. Each hard-wired weight costs about 4.4 um2 of cells (2.7 without the lane's registers), not the 0.03 um2 the guess implied: the lane is an adder tree, not a ROM.
+- **P30** Silicon area of D2 relative to D3 (cost of reloadable weights): predicted 3 (1.5 to 6), observed 0.101. It rests on P29's density; at the measured density D3 takes about ten times D2's area, not a third of it.
 
 ## The hypotheses
 
@@ -125,10 +129,10 @@ Four facts from the workload page are the most important. We render all of them 
 
 | id | prediction | predicted (range) | why | observed | verdict |
 |---|---|---|---|---|---|
-| P22 | Share of arithmetic energy per token that is not ternary add/subtract, one request at 8K context, FP16 KV cache [share] | **0.6** (0.35 to 0.85) | About 17B cheap adds per token against 1.6B attention multiply-adds, 0.2B scale multiplies and 0.15B state multiplies. One multiply costs about 25 adds. | pending | pending |
-| P23 | Context length at which attention arithmetic uses as much energy as ternary arithmetic, FP16 KV cache [tokens] | **5,000** (2,000 to 13,000) | Operation counts are equal at 130,000 tokens. A multiply costs many adds, so energy crosses far sooner. | pending | pending |
-| P24 | DeltaNet state arithmetic as a share of arithmetic energy per token, one request at 8K context [share] | **0.08** (0.03 to 0.2) | 151M multiplies per token on a wide state, the same at every context length. | pending | pending |
-| P25 | Hadamard transforms as a share of arithmetic energy per token, one request at 8K context [share] | **0.01** (0.003 to 0.05) | 21.7M add/subtract per token when shared, against 17B for the weights. The adds are wider. | pending | pending |
+| P22 | Share of arithmetic energy per token that is not ternary add/subtract, one request at 8K context, FP16 KV cache [share] | **0.6** (0.35 to 0.85) | About 17B cheap adds per token against 1.6B attention multiply-adds, 0.2B scale multiplies and 0.15B state multiplies. One multiply costs about 25 adds. | **0.569** (budget, docs/02_budget.md: (scale, 5 per group, + Hadamard + attention + state) / (those + ternary lanes R1), 8,192 tokens; memory and leakage excluded (includes the N = 1024 estimate, which cannot change the verdict)) | inside |
+| P23 | Context length at which attention arithmetic uses as much energy as ternary arithmetic, FP16 KV cache [tokens] | **5,000** (2,000 to 13,000) | Operation counts are equal at 130,000 tokens. A multiply costs many adds, so energy crosses far sooner. | **9,368** (budget, docs/02_budget.md: ternary lane energy R1 / (attention MACs per context token x MAC energy) (arithmetic)) | inside |
+| P24 | DeltaNet state arithmetic as a share of arithmetic energy per token, one request at 8K context [share] | **0.08** (0.03 to 0.2) | 151M multiplies per token on a wide state, the same at every context length. | **0.0353** (budget, docs/02_budget.md: state / arithmetic energy, lanes R1, 8,192 tokens (includes the N = 1024 estimate, which cannot change the verdict)) | inside |
+| P25 | Hadamard transforms as a share of arithmetic energy per token, one request at 8K context [share] | **0.01** (0.003 to 0.05) | 21.7M add/subtract per token when shared, against 17B for the weights. The adds are wider. | **0.00153** (budget, docs/02_budget.md: Hadamard / arithmetic energy, lanes R1, 8,192 tokens; N = 1024 estimated (estimated)) | below |
 | P26 | D1 speed at 102,400 tokens of context relative to 8K, one request, FP16 KV cache in the same HBM | **0.5x** (0.35x to 0.65x) | Traffic per token grows from 6.5 GB to 12.7 GB when the KV cache is read from the same memory. | pending | pending |
 | P27 | G0 speed at 102,400 tokens of context relative to 8K, one request | **0.7x** (0.5x to 0.85x) | The GPU step is mostly fixed latency at 8K, so 6 GB more traffic slows it less than it slows D1. | pending | pending |
 
@@ -136,19 +140,19 @@ Four facts from the workload page are the most important. We render all of them 
 
 | id | prediction | predicted (range) | why | observed | verdict |
 |---|---|---|---|---|---|
-| P28 | Area of a lane hard-wired to one real group of 128 weights, relative to a reloadable lane (both placed and routed on ASAP7, one group per clock) | **0.5x** (0.3x to 0.8x) | A fixed group drops the 42 zero inputs and the select logic. The adder tree stays. For 4-bit multipliers the Inkling study measured 0.88. | pending | pending |
-| P29 | Fixed-weight store as logic on ASAP7: weights per mm2 of placed and routed cells [million weights per mm2] | **35** (15 to 70) | TOM reports 15 MB/mm2 at 7 nm, about 60 million weights per mm2, for weights with more zeros than these. Fewer zeros means more logic. | pending | pending |
-| P30 | Silicon area of D2 relative to D3 (cost of reloadable weights) | **3x** (1.5x to 6x) | SRAM at about 1.75 bits per weight against logic at about 35 million weights per mm2. The Inkling study found 5.6x for 4-bit weights. | pending | pending |
-| P31 | Dies in D2 (all 26.9B weights reloadable on the die) [dies] | **6** (3 to 10) | 47 Gbit of SRAM. The Inkling design held about 6 Gbit per die and needed 521 dies for 393 GB. | pending | pending |
+| P28 | Area of a lane hard-wired to one real group of 128 weights, relative to a reloadable lane (both placed and routed on ASAP7, one group per clock) | **0.5x** (0.3x to 0.8x) | A fixed group drops the 42 zero inputs and the select logic. The adder tree stays. For 4-bit multipliers the Inkling study measured 0.88. | **0.462x** (budget, docs/02_budget.md: mean cell area of F0..F7 / cell area of R2 (measured)) | inside |
+| P29 | Fixed-weight store as logic on ASAP7: weights per mm2 of placed and routed cells [million weights per mm2] | **35** (15 to 70) | TOM reports 15 MB/mm2 at 7 nm, about 60 million weights per mm2, for weights with more zeros than these. Fewer zeros means more logic. | **0.229** (budget, docs/02_budget.md: 128 weights / mean cell area of F0..F7 (um2), = million weights per mm2 (measured)) | below |
+| P30 | Silicon area of D2 relative to D3 (cost of reloadable weights) | **3x** (1.5x to 6x) | SRAM at about 1.75 bits per weight against logic at about 35 million weights per mm2. The Inkling study found 5.6x for 4-bit weights. | **0.101x** (budget, docs/02_budget.md: D2 area total / D3 area total, SRAM at the shipped-product density (includes the N = 1024 estimate, which cannot change the verdict)) | below |
+| P31 | Dies in D2 (all 26.9B weights reloadable on the die) [dies] | **6** (3 to 10) | 47 Gbit of SRAM. The Inkling design held about 6 Gbit per die and needed 521 dies for 393 GB. | **9** (budget, docs/02_budget.md: ceil(D2 area total / one exposure field), SRAM at the shipped-product density (includes the N = 1024 estimate, which cannot change the verdict)) | inside |
 
 ### H4 · The circuit blocks
 
 | id | prediction | predicted (range) | why | observed | verdict |
 |---|---|---|---|---|---|
-| P32 | Energy of the reloadable ternary lane per weight, placed and routed on ASAP7, activity from real activations [fJ per weight] | **20** (8 to 60) | A 128-input tree of narrow adders plus input registers. The 4-bit multiplier lane of the Inkling study used 123 fJ per weight. | pending | pending |
-| P33 | Energy of the fixed ternary lane per weight, same conditions [fJ per weight] | **10** (4 to 30) | A third of the inputs are gone and nothing selects. | pending | pending |
-| P34 | Minimum clock period of the reloadable lane on ASAP7 (typical corner) [ps] | **1,100** (700 to 1,800) | Seven levels of adders after the select stage. The Inkling lane closed at 1,800 ps with a multiplier in the path. | pending | pending |
-| P35 | Energy of one 16x16-bit multiply relative to one ternary weight in the reloadable lane | **25x** (10x to 60x) | A 16x16 array multiplier is about 250 full adders. A ternary weight is about one narrow adder plus a share of a register. | pending | pending |
+| P32 | Energy of the reloadable ternary lane per weight, placed and routed on ASAP7, activity from real activations [fJ per weight] | **20** (8 to 60) | A 128-input tree of narrow adders plus input registers. The 4-bit multiplier lane of the Inkling study used 123 fJ per weight. | **55.2** (budget, docs/02_budget.md: R2 energy per weight, real activations (measured)) | inside |
+| P33 | Energy of the fixed ternary lane per weight, same conditions [fJ per weight] | **10** (4 to 30) | A third of the inputs are gone and nothing selects. | **25.2** (budget, docs/02_budget.md: mean of F0..F7 energy per weight, real activations (measured)) | inside |
+| P34 | Minimum clock period of the reloadable lane on ASAP7 (typical corner) [ps] | **1,100** (700 to 1,800) | Seven levels of adders after the select stage. The Inkling lane closed at 1,800 ps with a multiplier in the path. | **920** (budget, docs/02_budget.md: R2 clock period: the smallest that closed among those tried (10 ps grid, at most 5 runs) (measured)) | inside |
+| P35 | Energy of one 16x16-bit multiply relative to one ternary weight in the reloadable lane | **25x** (10x to 60x) | A 16x16 array multiplier is about 250 full adders. A ternary weight is about one narrow adder plus a share of a register. | **13x** (budget, docs/02_budget.md: mult_s16x16 energy, uniform operands / R2 energy per weight (measured)) | inside |
 
 ### H5 · Energy, cost and the edge
 

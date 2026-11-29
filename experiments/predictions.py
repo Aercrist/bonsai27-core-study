@@ -1,7 +1,11 @@
 """Score the pre-registered predictions (data/preregistration.yaml, frozen before any simulation)
-against what the experiments produced. Writes results/predictions.json.
+against what the experiments produced.
 
-Nothing here changes a prediction. A prediction whose experiment has not run is reported as pending.
+Writes results/scorecard.json: the master scorecard, with every verdict the experiments give, the
+weight counts (results/weights.json) and the budget (results/budget.json, so the budget runs first).
+Also writes results/predictions.json, which holds the weight counts only, as it did when it was first
+committed; it is kept unchanged on purpose. Nothing here changes a prediction. A prediction whose
+experiment has not run is reported as pending.
 """
 from __future__ import annotations
 
@@ -20,19 +24,24 @@ def _load(name: str) -> dict:
     return json.loads(p.read_text()) if p.exists() else {}
 
 
-def observed() -> dict:
+WEIGHTS_NOTE = "counted over all 26.87B ternary weights"
+
+
+def observed(with_budget: bool = True) -> dict:
     """Prediction id -> (observed value or None, note). Each experiment publishes its own
-    `predictions` block; this only collects them."""
+    `predictions` block; this only collects them. The budget's verdicts carry their evidence class."""
     out = {}
-    for name, note in (("weights.json", "counted over all 26.87B ternary weights"),):
-        for pid, v in _load(name).get("predictions", {}).items():
-            out[pid] = (v, note)
+    for pid, v in _load("weights.json").get("predictions", {}).items():
+        out[pid] = (v, WEIGHTS_NOTE)
+    if with_budget:
+        for r in _load("budget.json").get("predictions", {}).get("tested", []):
+            dep = r.get("depends_on_estimate")
+            ev = r["evidence"] if dep is None else ("estimated" if dep else "includes the N = 1024 estimate, which cannot change the verdict")
+            out[r["id"]] = (r["obtained"], f"budget, docs/02_budget.md: {r['how']} ({ev})")
     return out
 
 
-def main() -> dict:
-    pre = yaml.safe_load((ROOT / "data" / "preregistration.yaml").read_text())
-    obs = observed()
+def score(pre: dict, obs: dict) -> dict:
     rows, hit, scored = [], 0, 0
     for p in pre["predictions"]:
         v, note = obs.get(p["id"], (None, ""))
@@ -53,9 +62,16 @@ def main() -> dict:
         if r["verdict"] not in ("pending", "untestable"):
             g["scored"] += 1
             g["inside"] += r["verdict"] == "inside"
-    out = {"label": "predictions frozen before simulation; an observed value is modeled unless its note says it is measured",
-           "frozen_on": str(pre["frozen_on"]), "rows": rows, "inside": hit, "scored": scored, "total": len(rows), "by_group": by_group}
-    save_json(out, RESULTS / "predictions.json")
+    return {"label": "predictions frozen before simulation; an observed value is modeled unless its note says it is measured",
+            "frozen_on": str(pre["frozen_on"]), "rows": rows, "inside": hit, "scored": scored, "total": len(rows), "by_group": by_group}
+
+
+def main() -> dict:
+    pre = yaml.safe_load((ROOT / "data" / "preregistration.yaml").read_text())
+    save_json(score(pre, observed(with_budget=False)), RESULTS / "predictions.json")
+    out = score(pre, observed())
+    save_json(out, RESULTS / "scorecard.json")
+    rows, hit, scored = out["rows"], out["inside"], out["scored"]
     for r in rows:
         if r["observed"] is not None:
             print(f"{r['id']} {r['verdict']:8s} predicted {r['central']:>7g} ({r['low']:g}-{r['high']:g}) observed {r['observed']:.3g}  {r['claim'][:70]}")

@@ -15,7 +15,8 @@ and before we counted the 27B weights.** We wrote the predictions below from the
 figures that PrismML published and first-order arithmetic ([01 · Workload](01_workload.md)). They
 are in [`data/preregistration.yaml`](../data/preregistration.yaml). We did not edit them after the
 commit that added them (`make test` checks a hash). `experiments/predictions.py` fills the
-"observed" column from `results/predictions.json`.
+"observed" column into `results/scorecard.json`, from the weight counts and the budget
+([02 · Budget](02_budget.md)).
 
 Three things were known when we wrote them, and the file says so: the header arithmetic, a first
 count of the 2B sibling's weights, and a reading of the runtime's source.
