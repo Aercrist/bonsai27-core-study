@@ -3,13 +3,9 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 
 import yaml
-
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
@@ -21,6 +17,9 @@ PALETTE = {"G0": "#7f8c8d", "G1": "#34495e", "E": "#d68910", "D1": "#2471a3", "D
 
 
 def style() -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
     plt.rcParams.update({
         "figure.dpi": 110, "savefig.dpi": 160, "font.size": 9, "axes.titlesize": 10,
         "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True,
@@ -47,17 +46,19 @@ def save_json(obj, path: pathlib.Path) -> None:
     path.write_text(json.dumps(_clean(obj), indent=1, default=float) + "\n")
 
 
+SCIENTIFIC = re.compile(r"[+-]?(?:\d+\.?\d*|\.\d+)[eE][+-]?\d+")
+
+
 def _numeric(x):
-    """PyYAML (YAML 1.1) reads `8.0e12` as a string; coerce such scalars to float."""
+    """PyYAML (YAML 1.1) reads `8.0e12` as a string; coerce such scalars to float. Only literals in
+    scientific notation are coerced: "inf", "nan", "1_000" and other strings float() would accept stay
+    strings. A hex prefix made only of digits around one e (such as "83957023e1") still matches."""
     if isinstance(x, dict):
         return {k: _numeric(v) for k, v in x.items()}
     if isinstance(x, list):
         return [_numeric(v) for v in x]
-    if isinstance(x, str):
-        try:
-            return float(x)
-        except ValueError:
-            return x
+    if isinstance(x, str) and SCIENTIFIC.fullmatch(x.strip()):
+        return float(x)
     return x
 
 
