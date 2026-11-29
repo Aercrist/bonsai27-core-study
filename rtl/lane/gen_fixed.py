@@ -15,9 +15,13 @@ from __future__ import annotations
 import json
 import pathlib
 
+import sys
+
 import numpy as np
 
-import ref
+if __package__ in (None, ""):   # run as a file (python3 path/to/script.py): put the repository root on the path
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+from rtl.lane import ref  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / "generated"

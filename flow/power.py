@@ -20,8 +20,9 @@ import sys
 
 import numpy as np
 
-import orfs
-import simlib
+if __package__ in (None, ""):   # run as a file (python3 path/to/script.py): put the repository root on the path
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from flow import orfs, simlib  # noqa: E402
 
 MODELS = orfs.SCRATCH / "asap7_verilog"
 # dff.v and empty.v are ORFS's own: plain flip-flops (the PDK's use UDP tables) and bodiless tap and fill cells

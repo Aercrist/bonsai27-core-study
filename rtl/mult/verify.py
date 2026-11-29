@@ -26,11 +26,12 @@ import time
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
+if __package__ in (None, ""):   # run as a file (python3 path/to/script.py): put the repository root on the path
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
 from rtl.mult import designs as D   # noqa: E402
 from rtl.mult import ref            # noqa: E402
-import simlib as S                  # noqa: E402
+from flow import simlib as S       # noqa: E402
 
 RESULT = ROOT / "results" / "mult_verify.json"
 SEED = 20261126

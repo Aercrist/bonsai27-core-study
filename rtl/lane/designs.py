@@ -3,24 +3,19 @@
 R2 is ternary_lane.sv (two-bit weight codes), R1 is ternary_lane_packed.sv (PTQ1_0 bytes), and
 F0 .. F7 are the fixed lanes of generated/manifest.json. Each design is a flow/simlib.py `Dut`: one
 input word and one output word per clock. Used by verify.py, layout.py and tests/test_rtl_lane.py.
-Importing this module puts flow/ on the import path.
 """
 from __future__ import annotations
 
 import json
 import pathlib
-import sys
 
 import numpy as np
 
+from flow.simlib import Dut
+from rtl.lane import gen_fixed, ref
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT / "flow"))
-sys.path.insert(0, str(HERE))
-
-import gen_fixed            # noqa: E402
-import ref                  # noqa: E402
-from simlib import Dut      # noqa: E402
 
 BUILD = HERE / "build"
 XW, SW = gen_fixed.XW, gen_fixed.SW     # bits of an activation and of a sum

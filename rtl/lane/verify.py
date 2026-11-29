@@ -24,14 +24,15 @@ import ctypes
 import json
 import os
 import pathlib
+import sys
 import time
 
 import numpy as np
 
-import designs as D
-import gen_fixed
-import ref
-import simlib as S
+if __package__ in (None, ""):   # run as a file (python3 path/to/script.py): put the repository root on the path
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+from flow import simlib as S                     # noqa: E402
+from rtl.lane import designs as D, gen_fixed, ref  # noqa: E402
 
 RESULT = D.ROOT / "results" / "lane_verify.json"
 LLAMA_BUILD = pathlib.Path(os.environ.get("BONSAI_LLAMA_BUILD", ref.SCRATCH / "llama-build"))

@@ -27,16 +27,14 @@ import time
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
+if __package__ in (None, ""):   # run as a file (python3 path/to/script.py): put the repository root on the path
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
 from rtl.mult import designs as D   # noqa: E402
 from rtl.mult import ref            # noqa: E402
 from rtl.mult import verify as V    # noqa: E402
-import orfs                         # noqa: E402
-import pnr_jobs                     # noqa: E402
-import search_summary                 # noqa: E402
-import power                        # noqa: E402
-import simlib as S                  # noqa: E402
+from flow import orfs, pnr_jobs, power, search_summary  # noqa: E402
+from flow import simlib as S        # noqa: E402
 
 RESULT = ROOT / "results" / "mult.json"
 SEED = 20261127
@@ -67,10 +65,9 @@ def scale_operands() -> dict:
     The groups are the first SCALE_GROUPS_PER_TENSOR of each tensor of the walk that rtl/lane/layout.py
     uses for the R lanes (stream and real_activations): group i of a weight row with group i of a
     token. The four sums of a group follow one another, one per clock."""
-    sys.path.insert(0, str(LANE))               # the lane's modules are top-level modules of their own directory
-    import layout as lane_layout                # noqa: E402
-    import ref as lane_ref                      # noqa: E402
-    import gen_fixed                            # noqa: E402
+    from rtl.lane import gen_fixed
+    from rtl.lane import layout as lane_layout
+    from rtl.lane import ref as lane_ref
     weights = lane_ref.Weights()
     n = lane_layout.POWER_CLOCKS
     blocks = lane_layout.stream(weights, n, lane_layout.STREAM_ROW)

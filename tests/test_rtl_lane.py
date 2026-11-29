@@ -2,18 +2,16 @@
 import json
 import pathlib
 import shutil
-import sys
 
 import numpy as np
 import pytest
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "rtl" / "lane"))
+from flow import simlib as S
+from rtl.lane import designs as D
+from rtl.lane import ref
+from rtl.lane import verify as V
 
-import designs as D     # noqa: E402
-import ref              # noqa: E402
-import simlib as S      # noqa: E402
-import verify as V      # noqa: E402
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 needs_icarus = pytest.mark.skipif(shutil.which("iverilog") is None, reason="iverilog is not installed")
 

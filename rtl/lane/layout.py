@@ -20,19 +20,18 @@ from __future__ import annotations
 
 import hashlib
 import json
+import pathlib
+import sys
 import time
 
 import numpy as np
 
-import designs as D
-import gen_fixed
-import orfs
-import pnr_jobs
-import search_summary
-import power
-import ref
-import simlib as S
-import verify as V
+if __package__ in (None, ""):   # run as a file (python3 path/to/script.py): put the repository root on the path
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+from flow import orfs, pnr_jobs, power, search_summary  # noqa: E402
+from flow import simlib as S                            # noqa: E402
+from rtl.lane import designs as D, gen_fixed, ref        # noqa: E402
+from rtl.lane import verify as V                        # noqa: E402
 
 RESULT = D.ROOT / "results" / "lane.json"
 SEED = 20261125

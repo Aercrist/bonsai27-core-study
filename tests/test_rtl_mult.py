@@ -9,7 +9,7 @@ import pytest
 from rtl.mult import designs as D
 from rtl.mult import ref
 from rtl.mult import verify as V
-import simlib as S      # flow/ is on the path once rtl.mult.designs is imported
+from flow import simlib as S
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 needs_icarus = pytest.mark.skipif(shutil.which("iverilog") is None, reason="iverilog is not installed")

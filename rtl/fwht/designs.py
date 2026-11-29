@@ -2,23 +2,19 @@
 
 Each size is a flow/simlib.py `Dut`. The unit is not a pipeline, but it is driven the same way: one
 input word (x and start) and one output word (y and done) per clock, the output taken right after
-the edge that took the input. Used by verify.py, layout.py and tests/test_rtl_fwht.py. Importing
-this module puts flow/ on the import path.
+the edge that took the input. Used by verify.py, layout.py and tests/test_rtl_fwht.py.
 """
 from __future__ import annotations
 
 import pathlib
-import sys
 
 import numpy as np
 
+from flow.simlib import Dut
+from rtl.fwht import ref
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT / "flow"))
-sys.path.insert(0, str(ROOT))
-
-from rtl.fwht import ref    # noqa: E402
-from simlib import Dut      # noqa: E402
 
 BUILD = HERE / "build"
 SIZES = ref.SIZES

@@ -34,16 +34,14 @@ import time
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
+if __package__ in (None, ""):   # run as a file (python3 path/to/script.py): put the repository root on the path
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
 from rtl.fwht import designs as D   # noqa: E402
 from rtl.fwht import ref            # noqa: E402
 from rtl.fwht import verify as V    # noqa: E402
-import orfs                         # noqa: E402
-import pnr_jobs                     # noqa: E402
-import search_summary                 # noqa: E402
-import power                        # noqa: E402
-import simlib as S                  # noqa: E402
+from flow import orfs, pnr_jobs, power, search_summary  # noqa: E402
+from flow import simlib as S        # noqa: E402
 
 RESULT = ROOT / "results" / "fwht.json"
 SEED = 20261128

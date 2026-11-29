@@ -12,8 +12,8 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "flow"))
-import search_summary as S  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from flow import search_summary as S  # noqa: E402
 
 
 def main() -> None:

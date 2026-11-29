@@ -1,20 +1,18 @@
 """The four multiplier designs and how operands map to their pins.
 
 Each design is a flow/simlib.py `Dut`: one input word and one output word per clock. Used by
-verify.py, layout.py and tests/test_rtl_mult.py. Importing this module puts flow/ on the import path.
+verify.py, layout.py and tests/test_rtl_mult.py.
 """
 from __future__ import annotations
 
 import pathlib
-import sys
 
 import numpy as np
 
+from flow.simlib import Dut
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT / "flow"))
-
-from simlib import Dut      # noqa: E402
 
 BUILD = HERE / "build"
 # name: (kind, bits of a, bits of b, bits of the result)

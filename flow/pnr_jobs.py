@@ -14,10 +14,12 @@ from __future__ import annotations
 
 import concurrent.futures as cf
 import math
+import pathlib
 import sys
 
-import orfs
-import power
+if __package__ in (None, ""):   # run as a file (python3 path/to/script.py): put the repository root on the path
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from flow import orfs, power  # noqa: E402
 
 STEP = 10       # ps: periods are multiples of this
 SHRINK = 0.92   # aim this far under the minimum period of a run that closed
