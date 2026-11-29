@@ -18,7 +18,9 @@ This study is independent. It is not affiliated with or endorsed by PrismML or t
 {% set MD = MULT.designs %}
 {% set FD = FWHT.designs %}
 {% set BP = BU.points %}
-**Status: in work.** We fabricated nothing, and we measured nothing on hardware. What we did
+**Status.** Complete: the ASAP7 block layouts (lanes, multipliers, the Hadamard unit at N = 64 and 256)
+and the per-token decode budget. Not done: full-model numerics, the layout of the Hadamard unit at
+N = 1024, and the GPU baselines. We fabricated nothing, and we measured nothing on hardware. What we did
 measure, we measured on layouts: blocks of the chip through synthesis, placement and routing in
 ASAP7, a predictive 7 nm kit, with power from gate-level simulation of the routed netlists without
 delays.
@@ -125,6 +127,7 @@ tests/        invariants
 ## Acknowledgments
 
 This study uses the public work of PrismML (the Ternary Bonsai models, their whitepapers and their
-llama.cpp fork) and of the Qwen team (Qwen3.8-27B). The errors are ours. We welcome corrections.
+llama.cpp fork) and of the Qwen team (Qwen3.8-27B, the base model the Bonsai 2.5 whitepaper names; the GGUF
+files carry `qwen35`, llama.cpp's name for the architecture). The errors are ours. We welcome corrections.
 
 Ben Blaine, Aercrist.
