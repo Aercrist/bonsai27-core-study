@@ -63,12 +63,13 @@ The repository also holds the workload, read from the file headers and counted f
 |---|---|
 | [docs/02_budget.md](docs/02_budget.md) | the budget table: time, energy and area per token for three design points, the first-order checks, and verdicts on {{ BU.predictions.scored }} predictions |
 | [docs/01_workload.md](docs/01_workload.md) | the model from its file headers and its weights: {{ W.cross_checks_passed }} of {{ W.cross_checks_total }} published figures reproduced |
-| [docs/00_hypotheses.md](docs/00_hypotheses.md) | the hypotheses and the predictions, frozen on {{ PRE.frozen_on }} |
+| [docs/00_hypotheses.md](docs/00_hypotheses.md) | the hypotheses and the predictions, frozen on {{ PRE.frozen_on }}: {{ PR.inside }} of {{ PR.scored }} scored are inside their range, {{ PR.total - PR.scored }} pending |
 | [docs/sources.md](docs/sources.md) | every source by key |
 | `results/lane.json` | the ten lanes: clock, area, power, energy per weight |
 | `results/mult.json` | the four multiplier designs |
 | `results/fwht.json` | the Hadamard unit at N = 64 and 256, and the N = 1024 attempt |
 | `results/budget.json` | every line of the budget, with its evidence class and source |
+| `results/scorecard.json` | every prediction against what the experiments obtained (`results/predictions.json` keeps the weight counts only) |
 | `results/*_verify.json` | each block checked against its reference in two simulators |
 
 Three facts from the workload page set the direction of the study:
