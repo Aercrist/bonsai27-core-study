@@ -18,7 +18,7 @@ import pathlib
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SCRATCH = pathlib.Path(os.environ.get("BONSAI_SCRATCH", "/home/user/scratch/bonsai"))
+SCRATCH = pathlib.Path(os.environ.get("BONSAI_SCRATCH", pathlib.Path.home() / "scratch" / "bonsai"))
 MANIFEST = ROOT / "data" / "bonsai25_27b" / "Ternary-Bonsai-2.5-27B-PTQ1_0-mtp"
 GGUF = pathlib.Path(os.environ.get("BONSAI_GGUF", SCRATCH / "models" / (MANIFEST.name + ".gguf")))
 

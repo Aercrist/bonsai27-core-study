@@ -9,7 +9,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-SCRATCH="${BONSAI_SCRATCH:-/home/user/scratch/bonsai}"
+SCRATCH="${BONSAI_SCRATCH:-$HOME/scratch/bonsai}"
 IMAGE="${BONSAI_ORFS_IMAGE:-openroad/orfs:latest}"
 mkdir -p "$SCRATCH"
 

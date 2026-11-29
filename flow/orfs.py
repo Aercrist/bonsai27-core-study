@@ -3,7 +3,7 @@
     python flow/orfs.py <tag> <top> <clock_ps> <source.sv> [<source.sv> ...]
 
 Needs a running Docker daemon and the image `openroad/orfs` (tools/bootstrap.sh starts and pulls
-both). Work files go to $BONSAI_SCRATCH/orfs_work/<tag> (default /home/user/scratch/bonsai), never
+both). Work files go to $BONSAI_SCRATCH/orfs_work/<tag> (default ~/scratch/bonsai), never
 into the repo. A finished run is reused while its sources and constraints are unchanged.
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ import subprocess
 import sys
 import time
 
-SCRATCH = pathlib.Path(os.environ.get("BONSAI_SCRATCH", "/home/user/scratch/bonsai"))
+SCRATCH = pathlib.Path(os.environ.get("BONSAI_SCRATCH", pathlib.Path.home() / "scratch" / "bonsai"))
 WORK = SCRATCH / "orfs_work"
 IMAGE = os.environ.get("BONSAI_ORFS_IMAGE", "openroad/orfs:latest")
 PLATFORM = "asap7"
@@ -126,7 +126,7 @@ def versions() -> dict:
          "echo 'puts \"opensta [sta::version]\"' > /tmp/v.tcl; openroad -no_init -exit /tmp/v.tcl 2>&1 | grep '^opensta'"],
         capture_output=True, text=True).stdout.splitlines()
     pick = lambda prefix: next((x.strip() for x in r if x.startswith(prefix)), "not found")  # noqa: E731
-    return {"orfs_image": IMAGE, "orfs_image_digest": inspect("{{index .RepoDigests 0}}"),
+    return {"orfs_image": IMAGE, "orfs_image_digest": inspect("{{if .RepoDigests}}{{index .RepoDigests 0}}{{else}}{{.Id}}{{end}}"),
             "orfs_image_created": inspect("{{.Created}}"), "yosys": pick("Yosys"),
             "openroad_version_reported": pick("openroad").removeprefix("openroad").strip(),
             "opensta": pick("opensta").removeprefix("opensta").strip(), "platform": PLATFORM, "corner": CORNER}
