@@ -51,23 +51,45 @@ tr{break-inside:avoid}a{color:inherit}}
 <button class="toggle" type="button">Hide contents</button>
 <nav aria-label="Contents"><p class="title">Ternary Bonsai 2.5 27B on purpose-built silicon</p>
 <p class="meta">All documents of <a href="https://github.com/Aercrist/bonsai27-core-study">Aercrist/bonsai27-core-study</a>
-at 80a58e3, in one file</p><ol><li><a href="#readme">Overview (README)</a><ol><li><a href="#readme-what-is-here-now">What is here now</a></li><li><a href="#readme-reproduce">Reproduce</a></li><li><a href="#readme-layout">Layout</a></li><li><a href="#readme-acknowledgments">Acknowledgments</a></li></ol></li><li><a href="#hypotheses">00 · Hypotheses</a><ol><li><a href="#hypotheses-scorecard">Scorecard</a></li><li><a href="#hypotheses-the-hypotheses">The hypotheses</a></li><li><a href="#hypotheses-the-designs">The designs</a></li><li><a href="#hypotheses-operating-points">Operating points</a></li><li><a href="#hypotheses-what-the-predictions-rest-on">What the predictions rest on</a></li><li><a href="#hypotheses-predictions">Predictions</a></li></ol></li><li><a href="#workload">01 · Workload</a><ol><li><a href="#workload-1-what-was-read">1. What was read</a></li><li><a href="#workload-2-the-model-in-numbers-derived">2. The model in numbers (derived)</a></li><li><a href="#workload-3-storage-derived">3. Storage (derived)</a></li><li><a href="#workload-4-one-decoded-token-derived">4. One decoded token (derived)</a></li><li><a href="#workload-5-what-each-request-carries-derived">5. What each request carries (derived)</a></li><li><a href="#workload-6-the-draft-head-derived">6. The draft head (derived)</a></li><li><a href="#workload-7-what-the-weights-look-like-measured">7. What the weights look like (measured)</a></li><li><a href="#workload-8-from-bonsai-2-to-bonsai-25-derived">8. From Bonsai 2 to Bonsai 2.5 (derived)</a></li><li><a href="#workload-9-the-family-derived">9. The family (derived)</a></li><li><a href="#workload-10-open-points">10. Open points</a></li></ol></li><li><a href="#budget">02 · Budget</a><ol><li><a href="#budget-1-the-three-points">1. The three points</a></li><li><a href="#budget-2-the-table">2. The table</a></li><li><a href="#budget-3-what-rests-on-the-estimate">3. What rests on the estimate</a></li><li><a href="#budget-4-inputs">4. Inputs</a></li><li><a href="#budget-5-method-in-plain-words">5. Method in plain words</a></li><li><a href="#budget-6-what-ifs">6. What-ifs</a></li><li><a href="#budget-7-first-order-checks">7. First-order checks</a></li><li><a href="#budget-8-not-included">8. Not included</a></li><li><a href="#budget-9-predictions">9. Predictions</a></li></ol></li><li><a href="#sources">Sources</a><ol><li><a href="#sources-the-model-primary-sources">The model (primary sources)</a></li><li><a href="#sources-constants-of-the-budget-table-docs02_budgetmd">Constants of the budget table (docs/02_budget.md)</a></li><li><a href="#sources-our-earlier-studies">Our earlier studies</a></li><li><a href="#sources-how-we-checked-the-copied-figures">How we checked the copied figures</a></li></ol></li><li><a href="#factsheet">Fact sheet of the note</a></li></ol></nav>
+at 52801bc, in one file</p><ol><li><a href="#readme">Overview (README)</a><ol><li><a href="#readme-what-is-in-this-repository">What is in this repository</a></li><li><a href="#readme-reproduce">Reproduce</a></li><li><a href="#readme-layout">Layout</a></li><li><a href="#readme-acknowledgments">Acknowledgments</a></li></ol></li><li><a href="#hypotheses">00 · Hypotheses</a><ol><li><a href="#hypotheses-scorecard">Scorecard</a></li><li><a href="#hypotheses-the-hypotheses">The hypotheses</a></li><li><a href="#hypotheses-the-designs">The designs</a></li><li><a href="#hypotheses-operating-points">Operating points</a></li><li><a href="#hypotheses-what-the-predictions-rest-on">What the predictions rest on</a></li><li><a href="#hypotheses-predictions">Predictions</a></li></ol></li><li><a href="#workload">01 · Workload</a><ol><li><a href="#workload-1-what-was-read">1. What was read</a></li><li><a href="#workload-2-the-model-in-numbers-derived">2. The model in numbers (derived)</a></li><li><a href="#workload-3-storage-derived">3. Storage (derived)</a></li><li><a href="#workload-4-one-decoded-token-derived">4. One decoded token (derived)</a></li><li><a href="#workload-5-what-each-request-carries-derived">5. What each request carries (derived)</a></li><li><a href="#workload-6-the-draft-head-derived">6. The draft head (derived)</a></li><li><a href="#workload-7-what-the-weights-look-like-measured">7. What the weights look like (measured)</a></li><li><a href="#workload-8-from-bonsai-2-to-bonsai-25-derived">8. From Bonsai 2 to Bonsai 2.5 (derived)</a></li><li><a href="#workload-9-the-family-derived">9. The family (derived)</a></li><li><a href="#workload-10-open-points">10. Open points</a></li></ol></li><li><a href="#budget">02 · Budget</a><ol><li><a href="#budget-1-the-three-points">1. The three points</a></li><li><a href="#budget-2-the-table">2. The table</a></li><li><a href="#budget-3-what-rests-on-the-estimate">3. What rests on the estimate</a></li><li><a href="#budget-4-inputs">4. Inputs</a></li><li><a href="#budget-5-method-in-plain-words">5. Method in plain words</a></li><li><a href="#budget-6-what-ifs">6. What-ifs</a></li><li><a href="#budget-7-first-order-checks">7. First-order checks</a></li><li><a href="#budget-8-not-included">8. Not included</a></li><li><a href="#budget-9-predictions">9. Predictions</a></li></ol></li><li><a href="#sources">Sources</a><ol><li><a href="#sources-the-model-primary-sources">The model (primary sources)</a></li><li><a href="#sources-constants-of-the-budget-table-docs02_budgetmd">Constants of the budget table (docs/02_budget.md)</a></li><li><a href="#sources-our-earlier-studies">Our earlier studies</a></li><li><a href="#sources-how-we-checked-the-copied-figures">How we checked the copied figures</a></li></ol></li><li><a href="#factsheet">Fact sheet of the note</a></li></ol></nav>
 <main><section class="doc" id="readme"><p class="docpath">README.md</p><h1 id="readme-ternary-bonsai-25-27b-on-purpose-built-silicon">Ternary Bonsai 2.5 27B on purpose-built silicon</h1>
-<p>This is a hardware-architecture study by Aercrist. The study is about a chip built around
-<a href="https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF">Ternary Bonsai 2.5 27B</a>, a
-26.9B-parameter language model whose weights are -1, 0 or +1. It is
-the sequel to our studies of <a href="https://github.com/Aercrist/dsv41-accel-study">DeepSeek-V4.1-Flash</a>
-and Inkling 2 Small, and it follows their rules:</p>
+<p>What does a 27-billion-parameter language model look like as a chip when every weight is −1, 0 or +1?
+This repository is Aercrist's answer for <a href="https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF">Ternary Bonsai 2.5 27B</a>
+from PrismML: the model's inner loop written as hardware, checked against PrismML's own kernel, placed
+and routed on ASAP7 (an open, predictive 7 nm kit), and added up into a budget per token for a whole chip.</p>
+<p>In short:</p>
 <ul>
-<li>We render every number from <code>results/*.json</code>.</li>
+<li><strong>No weight needs a multiplier.</strong> One decoded token is 25.6B additions or
+  subtractions. At 1,000 tokens per second for one user, all of them run on 318 lanes,
+  0.48 mm2 of logic.</li>
+<li><strong>So the chip is mostly memory, and where the weights live decides it.</strong> Streaming them from HBM costs
+  212 mJ per token. Keeping them in on-chip SRAM next to the lanes costs
+  19 mJ, about 11 times less,
+  on 9 reticle-sized dies (SRAM leakage not counted).</li>
+<li><strong>The weights stay reloadable.</strong> A new checkpoint is a load, not a new chip, and PrismML's PTQ1_0 packing
+  (1.75 bits per weight) is what makes the SRAM design fit.</li>
+<li><strong>Freezing every weight into logic</strong>, in the plain form tried here, needs 81 dies: a negative result.</li>
+</ul>
+<p>The write-up is the technical note
+<a href="https://aercrist.com/blog/ternary-bonsai-lane-asap7">We laid out the ternary inner loop of PrismML's Ternary Bonsai 2.5 27B</a>.
+Every number in it is listed with its source in <a href="#factsheet">docs/note_factsheet.md</a>.</p>
+<p><strong>Working with us.</strong> Aercrist designs chips around specific models. If you train models, or run Ternary
+Bonsai or another model in a product where speed or energy per token decides the economics, and you
+want to know what your model looks like as an ASIC, write to partners@aercrist.com.</p>
+<p>Names used below: <strong>R1</strong> and <strong>R2</strong> are the reloadable lanes (R2 takes two-bit weight codes, R1 the
+PTQ1_0 bytes as the file stores them); <strong>F0 to F7</strong> are lanes hard-wired to one real group of weights
+each; <strong>D1, D2 and D3</strong> are the three design points (weights in HBM, in on-die SRAM, fixed as logic).</p>
+<p>How the study is run, as in our <a href="https://github.com/Aercrist/inkling2-core-study">Inkling 2 Small study</a>:</p>
+<ul>
+<li>Every number is rendered from <code>results/*.json</code>.</li>
 <li>Every constant has a source or a sweep.</li>
-<li>We wrote the predictions before we simulated anything.</li>
+<li>The predictions were written before anything was simulated.</li>
 </ul>
 <p>This study is independent. It is not affiliated with or endorsed by PrismML or the Qwen team.</p>
 <p><strong>Status.</strong> Complete: the ASAP7 block layouts (lanes, multipliers, the Hadamard unit at N = 64 and 256)
 and the per-token decode budget. Not done: full-model numerics, the layout of the Hadamard unit at
-N = 1024, and the GPU baselines. We fabricated nothing, and we measured nothing on hardware. What we did
-measure, we measured on layouts: blocks of the chip through synthesis, placement and routing in
+N = 1024, and the GPU baselines. Nothing was taped out or measured on silicon. Every measurement is on
+layouts: blocks of the chip through synthesis, placement and routing in
 ASAP7, a predictive 7 nm kit, with power from gate-level simulation of the routed netlists without
 delays.</p>
 <p>What was laid out and measured:</p>
@@ -94,15 +116,14 @@ delays.</p>
 <p>What was not:</p>
 <ul>
 <li><strong>The Hadamard unit at N = 1024</strong>, the size the model uses. Its place-and-route run stopped at its
-  time limit in placement on this machine. Every number that depends on it is marked estimated.</li>
+  one-hour limit during placement on a 15 GB machine; it needs a larger one. Every number that depends on it is marked estimated.</li>
 <li><strong>The DeltaNet block</strong> in fixed point, and the rest of the non-ternary datapath beyond the
   multipliers.</li>
 <li><strong>Numerics</strong>: no check that the integer units keep the model's output.</li>
-<li>No fabrication, and nothing measured on hardware.</li>
 </ul>
 <p>The repository also holds the workload, read from the file headers and counted from the weights, and
 43 frozen predictions.</p>
-<h2 id="readme-what-is-here-now">What is here now</h2>
+<h2 id="readme-what-is-in-this-repository">What is in this repository</h2>
 <div class="scroll"><table>
 <thead>
 <tr>

@@ -2,15 +2,44 @@
 {% set B = WT.bonsai25_27b %}
 # Ternary Bonsai 2.5 27B on purpose-built silicon
 
-This is a hardware-architecture study by Aercrist. The study is about a chip built around
-[Ternary Bonsai 2.5 27B](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF), a
-{{ bn(W.params.language_model, 1) }}-parameter language model whose weights are -1, 0 or +1. It is
-the sequel to our studies of [DeepSeek-V4.1-Flash](https://github.com/Aercrist/dsv41-accel-study)
-and Inkling 2 Small, and it follows their rules:
+What does a 27-billion-parameter language model look like as a chip when every weight is −1, 0 or +1?
+This repository is Aercrist's answer for [Ternary Bonsai 2.5 27B](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF)
+from PrismML: the model's inner loop written as hardware, checked against PrismML's own kernel, placed
+and routed on ASAP7 (an open, predictive 7 nm kit), and added up into a budget per token for a whole chip.
 
-- We render every number from `results/*.json`.
+{% set BP0 = BU.points %}
+{% set LANES = (BP0.D1.time | selectattr("key", "equalto", "lanes") | first).value %}
+{% set LANE_MM2 = (BP0.D1.area | selectattr("key", "equalto", "lanes") | first).value %}
+In short:
+
+- **No weight needs a multiplier.** One decoded token is {{ bn(PT.weight_ops_upper_bound, 1) }} additions or
+  subtractions. At {{ n(BU.framing.tokens_per_s) }} tokens per second for one user, all of them run on {{ n(LANES) }} lanes,
+  {{ sig(LANE_MM2, 2) }} mm2 of logic.
+- **So the chip is mostly memory, and where the weights live decides it.** Streaming them from HBM costs
+  {{ sig(BP0.D1.energy_total.value, 3) }} mJ per token. Keeping them in on-chip SRAM next to the lanes costs
+  {{ sig(BP0.D2.energy_total.value, 2) }} mJ, about {{ "%.0f" | format(BP0.D1.energy_total.value / BP0.D2.energy_total.value) }} times less,
+  on {{ BU.checks.D2.dies }} reticle-sized dies (SRAM leakage not counted).
+- **The weights stay reloadable.** A new checkpoint is a load, not a new chip, and PrismML's PTQ1_0 packing
+  ({{ sig(W.storage.packings.PTQ1_0.ternary_bits_per_weight, 3) }} bits per weight) is what makes the SRAM design fit.
+- **Freezing every weight into logic**, in the plain form tried here, needs {{ BU.checks.D3.dies }} dies: a negative result.
+
+The write-up is the technical note
+[We laid out the ternary inner loop of PrismML's Ternary Bonsai 2.5 27B](https://aercrist.com/blog/ternary-bonsai-lane-asap7).
+Every number in it is listed with its source in [docs/note_factsheet.md](docs/note_factsheet.md).
+
+**Working with us.** Aercrist designs chips around specific models. If you train models, or run Ternary
+Bonsai or another model in a product where speed or energy per token decides the economics, and you
+want to know what your model looks like as an ASIC, write to partners@aercrist.com.
+
+Names used below: **R1** and **R2** are the reloadable lanes (R2 takes two-bit weight codes, R1 the
+PTQ1_0 bytes as the file stores them); **F0 to F7** are lanes hard-wired to one real group of weights
+each; **D1, D2 and D3** are the three design points (weights in HBM, in on-die SRAM, fixed as logic).
+
+How the study is run, as in our [Inkling 2 Small study](https://github.com/Aercrist/inkling2-core-study):
+
+- Every number is rendered from `results/*.json`.
 - Every constant has a source or a sweep.
-- We wrote the predictions before we simulated anything.
+- The predictions were written before anything was simulated.
 
 This study is independent. It is not affiliated with or endorsed by PrismML or the Qwen team.
 
@@ -20,8 +49,8 @@ This study is independent. It is not affiliated with or endorsed by PrismML or t
 {% set BP = BU.points %}
 **Status.** Complete: the ASAP7 block layouts (lanes, multipliers, the Hadamard unit at N = 64 and 256)
 and the per-token decode budget. Not done: full-model numerics, the layout of the Hadamard unit at
-N = 1024, and the GPU baselines. We fabricated nothing, and we measured nothing on hardware. What we did
-measure, we measured on layouts: blocks of the chip through synthesis, placement and routing in
+N = 1024, and the GPU baselines. Nothing was taped out or measured on silicon. Every measurement is on
+layouts: blocks of the chip through synthesis, placement and routing in
 ASAP7, a predictive 7 nm kit, with power from gate-level simulation of the routed netlists without
 delays.
 
@@ -50,16 +79,15 @@ What was laid out and measured:
 What was not:
 
 - **The Hadamard unit at N = 1024**, the size the model uses. Its place-and-route run stopped at its
-  time limit in placement on this machine. Every number that depends on it is marked estimated.
+  one-hour limit during placement on a 15 GB machine; it needs a larger one. Every number that depends on it is marked estimated.
 - **The DeltaNet block** in fixed point, and the rest of the non-ternary datapath beyond the
   multipliers.
 - **Numerics**: no check that the integer units keep the model's output.
-- No fabrication, and nothing measured on hardware.
 
 The repository also holds the workload, read from the file headers and counted from the weights, and
 {{ PRE.predictions | length }} frozen predictions.
 
-## What is here now
+## What is in this repository
 
 | page or file | what it is |
 |---|---|
