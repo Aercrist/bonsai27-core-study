@@ -16,15 +16,18 @@
 
 static const size_t IN_BYTES = (IN_W + 7) / 8, OUT_BYTES = (OUT_W + 7) / 8;
 
-// A port is an integer up to 64 bits or an array of 32-bit words.
+// A port is an integer up to 64 bits or an array of 32-bit words. The bits of the last input byte
+// above IN_W are masked off, so a port is never driven with bits it does not have.
 template <typename T> static void put(T& port, const uint8_t* p) {
   uint64_t v = 0;
   for (size_t i = 0; i < IN_BYTES; ++i) v |= (uint64_t)p[i] << (8 * i);
+  v &= (IN_W < 64) ? ((1ULL << (IN_W % 64)) - 1) : ~0ULL;
   port = (T)v;
 }
 template <std::size_t N> static void put(VlWide<N>& port, const uint8_t* p) {
   for (size_t i = 0; i < N; ++i) port[i] = 0;
   for (size_t i = 0; i < IN_BYTES; ++i) port[i / 4] |= (uint32_t)p[i] << (8 * (i % 4));
+  port[(IN_W - 1) / 32] &= (IN_W % 32) ? ((1U << (IN_W % 32)) - 1) : ~0U;
 }
 template <typename T> static void get(const T& port, uint8_t* p) {
   for (size_t i = 0; i < OUT_BYTES; ++i) p[i] = (uint8_t)((uint64_t)port >> (8 * i));
